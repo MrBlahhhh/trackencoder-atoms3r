@@ -70,74 +70,38 @@ Same discipline as the carrier, different list.
 
 ## 2. What to buy
 
-Call it $50 if you own none of it.
+About $70 of new parts. The Atom and the transceivers are already here.
 
-| # | Part | Why this one |
+| # | Item | Status | ~$ | Notes |
+|---|---|---|---|---|
+| 1 | **M5Stack AtomS3R Ext** | have | — | ESP32-S3-PICO-1-N8R8, BMI270 + BMM150 |
+| 2 | **SN65HVD230 "VP230" breakout ×3** | have | — | The carrier's exact transceiver. Check `Rs` before use |
+| 3 | **GOOUUU MAX-M10S board** | buy | 18 | `MAX-M10S-00B-01`, u.FL, **PPS on a pin**, backup cell. Ships with a bench antenna and a 5-pin header to solder |
+| 4 | **USB-CAN adapter** — CANable 2.0 | buy | 30 | Second node, traffic generator, reference decode. The one thing not to skip |
+| 5 | **u.FL → SMA female bulkhead pigtail**, 10–15 cm, ×2 | buy | 8 | One for the box, one for when the first gets damaged |
+| 6 | **Dupont jumper set** M-M / M-F / F-F | buy | 8 | The Atom's bottom header is sockets, so male ends |
+| 7 | 2 × 62 Ω, 1 × 120 Ω, 1 × 4.7 nF | buy | 5 | T5, the termination test |
+| 8 | **Active magnetic-mount GPS antenna**, SMA male, 3 m | **wait** | 12 | Order it *after* the bias measurement below. SMA male, never RP-SMA |
+| 9 | PETG or ASA, M3 heat-set inserts | enclosure | — | Not PLA. A parked car in the sun goes past 70 °C |
+
+**In a hurry?** Item 3 from AliExpress is three weeks out. DigiKey stocks the
+SparkFun MAX-M10S breakout (GPS-18037) at $46 for delivery this week. If the rig
+is what gates the board order, three weeks of waiting to save $28 is the wrong
+trade.
+
+**Item 8 depends on a measurement, not on a spec sheet.** Power the GPS board,
+put a meter on the u.FL centre pin against ground: about 3.3 V means the board
+feeds bias and an active antenna works. 0 V means passive only, so buy a passive
+patch and keep the coax short, or put an inline bias-tee in the run. The module
+ships with a small antenna that is good enough for every bench test here, so
+nothing is blocked while you find out.
+
+Optional, and both worth it if you are placing an order anyway:
+
+| Item | ~$ | What it buys |
 |---|---|---|
-| 1 | **Matek M10Q-5883** + its GH-6P cable | The production part. Buy it now either way, this just uses it early. See below before substituting |
-| 2 | **SN65HVD230 breakout** ("VP230" blue board), ~$3 each | The carrier's exact transceiver. A CAN base with a different chip proves a different thing. **Have it** |
-| 3 | **USB-CAN adapter** — CANable 2.0 / candleLight, or a USB-CAN Analyzer, ~$20 | Second node, traffic generator and reference decoder in one. Do not skip it |
-| 4 | Grove HY2.0-4P to bare-wire cable | GPS power and UART, no soldering to the Atom |
-| 5 | 2 x 62 Ω, 1 x 4.7 nF, 1 x 120 Ω | To reproduce the carrier's split termination, and to *not* reproduce it. See §6, T5 |
-| 6 | Header pins, dupont wire | Proto area |
-
-### The one filter that settles every GPS listing
-
-**The chip has to be u-blox.** The whole GPS half of this rig is a
-`CFG-VALSET` block and a `UBX-NAV-PVT` parser, and neither exists on anything
-else. `ATGM332D`, `AT6558`, `TAU1201`, `L76K`, `Air530`, `ATGM336H` are all real
-GNSS parts and all speak NMEA or a house protocol, so any of them throws the
-firmware away and caps the rate long before 25 Hz.
-
-Listings that name four chips in one title — "M10 ... TAU1201 ATGM332D
-NEO-M9N" — are baseboards sold in variants. The title is written for the search
-box. Read the variant you are actually adding to the cart, and if the answer is
-a bare `NEO-M9N` at a low price, assume a relabelled M8 until `UBX-MON-VER`
-says otherwise.
-
-M9N is fine on the merits, incidentally: 25 Hz single-constellation, same UBX
-config, same parser. It is just the most counterfeited GNSS part sold.
-
-### If you go external-antenna instead
-
-The `-5883` modules all have the patch soldered on, so an SMA antenna means a
-different module: a **u-blox MAX-M10S breakout**, SparkFun GPS-18037 or similar.
-Same M10 silicon, same `CFG-VALSET` block, same parser, plus PPS. No compass,
-which costs nothing here because the Atom has a magnetometer of its own.
-
-**It changes one wire on this rig.** That board is 3.3 V and the Grove port
-carries 5 V. Take power from the bottom header's `3V3` pin and use the Grove
-port for `G1`/`G2` only, or cut the red wire out of the Grove lead so it cannot
-be plugged in wrong. The carrier has the same trap in a worse place: its GPS
-socket feeds 5 V on pin 1.
-
-Buy it a passive magnetic-mount antenna. The SparkFun board has no bias-tee, so
-an active antenna gets no power up the coax.
-
-### On buying an HGLRC M100-5883 instead
-
-On the bench it is fine, and it is cheaper. Same u-blox M10, same QMC5883L, same
-JST-GH-6P, 3.3–5 V in. It ships at 115200 and 10 Hz where the Matek ships at
-9600 and 1 Hz NMEA, and both need the `CFG-VALSET` block regardless.
-
-Its silkscreen order is **`SCL / SDA / RX / TX / 5V / GND`**, which is not
-Matek's `5V / GND / RX / TX / CL / DA` and does not become it when reversed.
-Wire it by colour and ignore position:
-
-| Wire | Module | Atom |
-|---|---|---|
-| red | `5V` | Grove 5 V |
-| black | `GND` | Grove GND |
-| green | `TX` | **`G1`** |
-| orange | `RX` | **`G2`** |
-| white | `SCL` | **`G39`** |
-| blue | `SDA` | **`G38`** |
-
-**It is not a substitute for the carrier's socket**, which is drawn to Matek's
-order. Reverse the HGLRC to line the power up and every pair still comes out
-swapped, the supply included, so the wrong cable in the wrong module is a dead
-module rather than a dead link. Buying one module to serve both the bench and
-the board means buying the Matek.
+| 6-pin microSD module, `3v3/CS/MOSI/CLK/MISO/GND` | 2 | The write-latency test. Biggest single risk to the 40 ms budget, and the only reason to go outside the brief |
+| MCP2515 SOIC-18 + 16 MHz crystal | 3 | Stage 2, §8. Bare parts only — the 5 V TJA1050 modules prove nothing about this design |
 
 If you already own the **M5Stack Atomic CANBus Base**, it stacks under the Atom
 and lands CAN on `G5`/`G6`, which is why the table below uses those pins. It is
