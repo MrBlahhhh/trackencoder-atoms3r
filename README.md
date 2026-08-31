@@ -70,7 +70,9 @@ Same discipline as the carrier, different list.
 
 ## 2. What to buy
 
-About $70 of new parts. The Atom and the transceivers are already here.
+About $65 of new parts. The Atom and the transceivers are already here, and
+there are no terminators to buy: the car terminates its own bus, and the two
+bench talkers come with theirs fitted.
 
 | # | Item | Status | ~$ | Notes |
 |---|---|---|---|---|
@@ -80,9 +82,8 @@ About $70 of new parts. The Atom and the transceivers are already here.
 | 4 | **USB-CAN adapter** — CANable 2.0 | buy | 30 | Second node, traffic generator, reference decode. The one thing not to skip |
 | 5 | **u.FL → SMA female bulkhead pigtail**, 10–15 cm, ×2 | buy | 8 | One for the box, one for when the first gets damaged |
 | 6 | **Dupont jumper set** M-M / M-F / F-F | buy | 8 | The Atom's bottom header is sockets, so male ends. No Grove lead needed |
-| 7 | 2 × 62 Ω, 1 × 120 Ω, 1 × 4.7 nF | buy | 5 | T5, the termination test |
-| 8 | **Active magnetic-mount GPS antenna**, SMA male, 3 m | **wait** | 12 | Order it *after* the bias measurement below. SMA male, never RP-SMA |
-| 9 | PETG or ASA, M3 heat-set inserts | enclosure | — | Not PLA. A parked car in the sun goes past 70 °C |
+| 7 | **Active magnetic-mount GPS antenna**, SMA male, 3 m | **wait** | 12 | Order it *after* the bias measurement below. SMA male, never RP-SMA |
+| 8 | PETG or ASA, M3 heat-set inserts | enclosure | — | Not PLA. A parked car in the sun goes past 70 °C |
 
 **In a hurry?** Item 3 from AliExpress is three weeks out. DigiKey stocks the
 SparkFun MAX-M10S breakout (GPS-18037) at $46 for delivery this week. If the rig
@@ -120,11 +121,12 @@ carrier does. If there is a 10 k slope-control resistor in there instead, it
 will not carry 500 kbps, and the failure looks like a flaky bus rather than a
 wrong resistor. Replace it with a link.
 
-**One of the three needs its 120 Ω removed.** The car bus is already terminated
-at both ends and the tap is mid-bus, so a third terminator does not belong on
-it. Take the resistor off one board, mark it, and keep that one for car work.
-Leave the other two stock for the bench, where a two-node bus does need a
-terminator at each end.
+**One of the three needs its 120 Ω removed, and it is a removal, not a purchase.**
+The R53 terminates its own bus at both ends, and the OBD port is a spur off it,
+so this node never terminates anything. Take the resistor off one board, mark
+it, and keep that one for car work. Leave the other two stock: on the bench they
+are the two ends of the test bus, and their fitted resistors are exactly what
+that needs.
 
 The carrier gets this right already: R7, R8, R11, R12 and C10, C15 are
 footprints marked **NOT FITTED, bench use only** in its BOM. The pads are there
