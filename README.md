@@ -81,6 +81,23 @@ Call it $50 if you own none of it.
 | 5 | 2 x 62 Ω, 1 x 4.7 nF, 1 x 120 Ω | To reproduce the carrier's split termination, and to *not* reproduce it. See §6, T5 |
 | 6 | Header pins, dupont wire | Proto area |
 
+### The one filter that settles every GPS listing
+
+**The chip has to be u-blox.** The whole GPS half of this rig is a
+`CFG-VALSET` block and a `UBX-NAV-PVT` parser, and neither exists on anything
+else. `ATGM332D`, `AT6558`, `TAU1201`, `L76K`, `Air530`, `ATGM336H` are all real
+GNSS parts and all speak NMEA or a house protocol, so any of them throws the
+firmware away and caps the rate long before 25 Hz.
+
+Listings that name four chips in one title — "M10 ... TAU1201 ATGM332D
+NEO-M9N" — are baseboards sold in variants. The title is written for the search
+box. Read the variant you are actually adding to the cart, and if the answer is
+a bare `NEO-M9N` at a low price, assume a relabelled M8 until `UBX-MON-VER`
+says otherwise.
+
+M9N is fine on the merits, incidentally: 25 Hz single-constellation, same UBX
+config, same parser. It is just the most counterfeited GNSS part sold.
+
 ### If you go external-antenna instead
 
 The `-5883` modules all have the patch soldered on, so an SMA antenna means a
