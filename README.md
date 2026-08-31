@@ -100,17 +100,27 @@ an active antenna gets no power up the coax.
 ### On buying an HGLRC M100-5883 instead
 
 On the bench it is fine, and it is cheaper. Same u-blox M10, same QMC5883L, same
-JST-GH-6P, 3.3–5 V in, and on jumper wire the pin order does not matter because
-you land each wire against the silkscreen anyway. It ships at 115200 and 10 Hz
-where the Matek ships at 9600 and 1 Hz NMEA, and both need the `CFG-VALSET`
-block regardless.
+JST-GH-6P, 3.3–5 V in. It ships at 115200 and 10 Hz where the Matek ships at
+9600 and 1 Hz NMEA, and both need the `CFG-VALSET` block regardless.
 
-**It is not a substitute for the carrier's socket.** That socket is drawn to
-Matek's published order, `5V / GND / RX / TX / CL / DA`. HGLRC does not publish
-a reachable pinout and the third-party listings that do give
-`5V / GND / TX / RX / SDA / SCL` — Matek's order with TX/RX swapped and the
-compass pins swapped. Unverified in both directions. If you are buying one
-module to serve the bench and the board, buy the Matek.
+Its silkscreen order is **`SCL / SDA / RX / TX / 5V / GND`**, which is not
+Matek's `5V / GND / RX / TX / CL / DA` and does not become it when reversed.
+Wire it by colour and ignore position:
+
+| Wire | Module | Atom |
+|---|---|---|
+| red | `5V` | Grove 5 V |
+| black | `GND` | Grove GND |
+| green | `TX` | **`G1`** |
+| orange | `RX` | **`G2`** |
+| white | `SCL` | **`G39`** |
+| blue | `SDA` | **`G38`** |
+
+**It is not a substitute for the carrier's socket**, which is drawn to Matek's
+order. Reverse the HGLRC to line the power up and every pair still comes out
+swapped, the supply included, so the wrong cable in the wrong module is a dead
+module rather than a dead link. Buying one module to serve both the bench and
+the board means buying the Matek.
 
 If you already own the **M5Stack Atomic CANBus Base**, it stacks under the Atom
 and lands CAN on `G5`/`G6`, which is why the table below uses those pins. It is

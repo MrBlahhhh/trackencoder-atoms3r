@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 790" width="1280" height="790" font-family="ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
-  <rect width="1280" height="790" fill="#fbfaf8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 850" width="1280" height="850" font-family="ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1280" height="850" fill="#fbfaf8"/>
   <style>
     .box  { fill:#ffffff; stroke:#2a2a2a; stroke-width:2 }
     .dash { fill:#f6f6f4; stroke:#8a8a8a; stroke-width:1.5; stroke-dasharray:5 4 }
@@ -140,7 +140,7 @@
   <text x="1060" y="742" text-anchor="middle" class="s">twisted pair, short. See the termination diagram.</text>
 
   <!-- ================= NOTES ================= -->
-  <rect class="box" x="40" y="398" width="392" height="336" rx="10"/>
+  <rect class="box" x="40" y="398" width="392" height="428" rx="10"/>
   <text x="60" y="428" class="t">Four things that bite</text>
 
   <text x="60" y="458" class="nb">1. The module’s RX/TX are named for the MCU.</text>
@@ -160,4 +160,8 @@
   <text x="60" y="692" class="nb">4. The GPS pins are named for the GPS.</text>
   <text x="60" y="710" class="note">Its RX takes the ESP32’s TX. The compass gets its own bus</text>
   <text x="60" y="728" class="note">on G38/G39 — G0/G45 is internal and off limits.</text>
+  <text x="60" y="752" class="note">An HGLRC M100-5883 reads SCL/SDA/RX/TX/5V/GND instead,</text>
+  <text x="60" y="770" class="note">which is not Matek’s order and does not become it when</text>
+  <text x="60" y="788" class="note">reversed. Wire by colour: red 5V, black GND, green TX,</text>
+  <text x="60" y="806" class="note">orange RX, white SCL, blue SDA.</text>
 </svg>
