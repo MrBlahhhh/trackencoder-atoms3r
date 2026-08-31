@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1120" width="2000" height="1120" font-family="ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect width="2000" height="1120" fill="#fdf8ef"/>
+<style>.ttl{font-size:21px;font-weight:700;fill:#1b1b1b}.sub{font-size:13.5px;fill:#6b6b6b}.wl{font-size:14px;font-weight:600}.pw{font-size:12.5px;font-weight:700;fill:#fff}.pb{font-size:13px;font-weight:700;fill:#1b1b1b}.nt{font-size:13.5px;fill:#4b4b4b}.nb{font-size:14px;font-weight:700}.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.bus{fill:none;stroke-width:6;stroke-linecap:round}</style>
+<text x="60" y="62" class="ttl">Roof antenna</text>
+<text x="60" y="82" class="sub">magnetic mount &#183; 3 m &#183; SMA male, never RP-SMA</text>
+<rect x="60" y="100" width="180" height="86" rx="10" fill="#1b1b1b"/>
+<rect x="80" y="120" width="90" height="46" rx="6" fill="#c9cdd2"/>
+<text x="190" y="150" class="pw">SMA</text>
+<rect x="330" y="60" width="18" height="230" rx="3" fill="#d9d2c4" stroke="#b3aa98" stroke-width="2"/>
+<text x="366" y="108" class="nb" fill="#8a5a00">SMA bulkhead in the printed wall</text>
+<text x="366" y="130" class="nt">6.35 mm hole &#183; 3 mm wall &#183; top face, away from any switcher</text>
+<circle cx="339" cy="160" r="15" fill="#e8a33d" stroke="#a5701f" stroke-width="2"/>
+<path class="w" d="M240 143 H339 V160" stroke="#7c3aed"/>
+<path class="w" d="M339 160 V240 H601 V300" stroke="#7c3aed"/>
+<text x="470" y="232" class="wl" fill="#7c3aed">u.FL pigtail, 10&#8211;15 cm</text>
+<text x="430" y="286" class="ttl">GOOUUU MAX-M10S</text>
+<rect x="430" y="300" width="220" height="270" rx="12" fill="#1b1b1b"/>
+<rect x="586" y="304" width="30" height="24" rx="4" fill="#c9cdd2"/>
+<text x="601" y="348" class="pw" text-anchor="middle">u.FL</text>
+<rect x="452" y="366" width="140" height="150" rx="6" fill="#e9e9e6" stroke="#b9b9b4" stroke-width="2"/>
+<text x="522" y="424" class="pb" text-anchor="middle">u-blox</text>
+<text x="522" y="448" class="pb" text-anchor="middle">MAX-M10S</text>
+<text x="522" y="470" class="sub" text-anchor="middle">00B-01</text>
+<circle cx="470" cy="542" r="16" fill="#b9a06a" stroke="#8a7440" stroke-width="2"/>
+<text x="496" y="547" class="sub" fill="#c9c9c4">backup cell</text>
+<rect x="637.0" y="332.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="632" y="345" class="pw" text-anchor="end">VCC</text>
+<rect x="637.0" y="372.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="632" y="385" class="pw" text-anchor="end">GND</text>
+<rect x="637.0" y="412.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="632" y="425" class="pw" text-anchor="end">TX</text>
+<rect x="637.0" y="452.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="632" y="465" class="pw" text-anchor="end">RX</text>
+<rect x="637.0" y="492.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="632" y="505" class="pw" text-anchor="end">PPS</text>
+<text x="430" y="604" class="nb" fill="#0f9b8e">PPS on a pin &#8212; the reason to buy this one</text>
+<text x="430" y="626" class="nt">TX and RX are the module&#8217;s names: its RX takes the ESP32&#8217;s TX</text>
+<text x="430" y="648" class="nt">VCC is 3.3 V. The chip is a 1.76&#8211;3.6 V part, so never feed it 5 V</text>
+<text x="830" y="266" class="ttl">M5Stack AtomS3R Ext</text>
+<rect x="830" y="280" width="350" height="360" rx="18" fill="#1b1b1b"/>
+<rect x="960" y="270" width="90" height="18" rx="5" fill="#c9cdd2"/>
+<text x="1005" y="260" class="sub" text-anchor="middle">USB-C</text>
+<rect x="880" y="330" width="250" height="118" rx="10" fill="#2a2a2a" stroke="#454545" stroke-width="2"/>
+<text x="1005" y="372" class="pw" text-anchor="middle">ESP32-S3-PICO-1-N8R8</text>
+<text x="1005" y="400" class="sub" text-anchor="middle" fill="#9a9a9a">BMI270 + BMM150 inside,</text>
+<text x="1005" y="420" class="sub" text-anchor="middle" fill="#9a9a9a">on G0 / G45 &#8212; nothing to wire</text>
+<text x="1005" y="508" class="sub" text-anchor="middle" fill="#9a9a9a">bottom header, drawn split.</text>
+<text x="1005" y="528" class="sub" text-anchor="middle" fill="#9a9a9a">It is one strip underneath</text>
+<text x="1005" y="610" class="sub" text-anchor="middle" fill="#7a7a7a">G39, the Grove port and the proto area stay free</text>
+<rect x="817.0" y="392.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="848" y="405" class="pw">G8</text>
+<rect x="817.0" y="442.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="848" y="455" class="pw">G38</text>
+<rect x="817.0" y="492.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="848" y="505" class="pw">G7</text>
+<rect x="1167.0" y="332.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="1162" y="345" class="pw" text-anchor="end">3V3</text>
+<rect x="1167.0" y="382.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="1162" y="395" class="pw" text-anchor="end">GND</text>
+<rect x="1167.0" y="432.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="1162" y="445" class="pw" text-anchor="end">G5</text>
+<rect x="1167.0" y="482.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="1162" y="495" class="pw" text-anchor="end">G6</text>
+<text x="830" y="678" class="nb" fill="#e02424">Grove port stays unplugged</text>
+<text x="830" y="700" class="nt">It carries 5 V, and G1 / G2 are the only pins on it. Everything here lands on the bottom header instead.</text>
+<path class="w" d="M650 340 H690 V230 H1240 V340 H1180" stroke="#e02424"/>
+<path class="w" d="M1180 340 H1420" stroke="#e02424"/>
+<circle cx="1240" cy="340" r="7" fill="#e02424"/>
+<text x="700" y="220" class="wl" fill="#e02424">3.3 V rail &#8212; one 3V3 socket, two loads. Bus them on the proto board</text>
+<path class="w" d="M650 420 H742 V400 H830" stroke="#9aa0a6"/>
+<text x="672" y="392" class="wl" fill="#6b7076">module TX &#8594; G8</text>
+<path class="w" d="M650 460 H762 V450 H830" stroke="#f0b429"/>
+<text x="672" y="502" class="wl" fill="#a5751a">G38 &#8594; module RX</text>
+<path class="w" d="M650 500 H830" stroke="#0f9b8e"/>
+<text x="676" y="526" class="wl" fill="#0f9b8e">PPS &#8594; G7</text>
+<path class="w" d="M1180 440 H1300 V430 H1420" stroke="#9aa0a6"/>
+<text x="1200" y="424" class="wl" fill="#6b7076">G5 &#183; TWAI RX &#8594; RX</text>
+<path class="w" d="M1180 490 H1330 V470 H1420" stroke="#ef6ea8"/>
+<text x="1200" y="518" class="wl" fill="#c94f86">G6 &#183; TWAI TX &#8594; TX</text>
+<text x="1420" y="286" class="ttl">SN65HVD230 &#8220;VP230&#8221;</text>
+<rect x="1420" y="300" width="250" height="270" rx="12" fill="#1c62c9"/>
+<rect x="1478" y="374" width="130" height="86" rx="6" fill="#111"/>
+<text x="1543" y="424" class="pw" text-anchor="middle">65HVD230</text>
+<rect x="1407.0" y="332.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="1438" y="345" class="pw">3.3V</text>
+<rect x="1407.0" y="382.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="1438" y="395" class="pw">GND</text>
+<rect x="1407.0" y="422.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="1438" y="435" class="pw">RX</text>
+<rect x="1407.0" y="462.5" width="26" height="15" rx="4" fill="#e8a33d" stroke="#a5701f" stroke-width="1"/>
+<text x="1438" y="475" class="pw">TX</text>
+<rect x="1500" y="486" width="130" height="58" rx="6" fill="#1f8a4c"/>
+<circle cx="1532" cy="515" r="12" fill="#e8a33d"/>
+<circle cx="1598" cy="515" r="12" fill="#e8a33d"/>
+<text x="1532" y="566" class="pw" text-anchor="middle">CAN H</text>
+<text x="1598" y="566" class="pw" text-anchor="middle">CAN L</text>
+<text x="1420" y="614" class="nb" fill="#a33d00">Take its on-board 120 &#937; terminator OFF</text>
+<text x="1420" y="636" class="nt">This node taps mid-bus, and the car terminates both ends already.</text>
+<text x="1420" y="658" class="nt">Mark that board, keep it for car work. RX / TX go straight across, not crossed.</text>
+<text x="1420" y="680" class="nt">Meter Rs to ground first: 0 &#937; is high speed, a 10 k slope resistor is not.</text>
+<path class="bus" d="M600 800 H1560" stroke="#6b4a2f"/>
+<path class="w" d="M650 380 H610 V800" stroke="#6b4a2f"/>
+<circle cx="610" cy="800" r="7" fill="#6b4a2f"/>
+<path class="w" d="M1180 390 H1256 V800" stroke="#6b4a2f"/>
+<circle cx="1256" cy="800" r="7" fill="#6b4a2f"/>
+<path class="w" d="M1420 390 H1372 V762 H1500 V800" stroke="#6b4a2f"/>
+<circle cx="1500" cy="800" r="7" fill="#6b4a2f"/>
+<text x="700" y="828" class="nb" fill="#6b4a2f">ground bus &#8212; every ground here is one node</text>
+<path class="w" d="M1532 544 V930" stroke="#22a35a"/>
+<path class="w" d="M1598 544 V884 H1640 V980" stroke="#22a35a"/>
+<path class="bus" d="M300 930 H1740" stroke="#22a35a"/>
+<path class="bus" d="M300 980 H1740" stroke="#22a35a" stroke-dasharray="16 10"/>
+<circle cx="1532" cy="930" r="7" fill="#22a35a"/>
+<circle cx="1640" cy="980" r="7" fill="#22a35a"/>
+<text x="1120" y="920" class="wl" fill="#1a7d45">CAN H</text>
+<text x="1120" y="1006" class="wl" fill="#1a7d45">CAN L</text>
+<text x="1290" y="876" class="nb" fill="#1c62c9">silent tap &#183; no terminator</text>
+<rect x="60" y="874" width="240" height="140" rx="12" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+<text x="180" y="912" class="pb" text-anchor="middle">spare ESP32 + VP230</text>
+<text x="180" y="938" class="nt" text-anchor="middle">talker 1 &#183; terminated</text>
+<text x="180" y="962" class="nt" text-anchor="middle">stock board, 120 &#937; left on</text>
+<text x="180" y="992" class="nb" text-anchor="middle" fill="#a33d00">120 &#937;</text>
+<rect x="1740" y="874" width="220" height="140" rx="12" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+<text x="1850" y="912" class="pb" text-anchor="middle">USB-CAN adapter</text>
+<text x="1850" y="938" class="nt" text-anchor="middle">talker 2 &#183; terminated</text>
+<text x="1850" y="962" class="nt" text-anchor="middle">load + reference decode</text>
+<text x="1850" y="992" class="nb" text-anchor="middle" fill="#a33d00">120 &#937;</text>
+<text x="300" y="1062" class="nb" fill="#1c62c9">Two talkers, because a listen-only node never acknowledges anything.</text>
+<text x="300" y="1086" class="nt">One transmitter alone with a silent partner gets no ACK, retries, goes error-passive and stops &#8212; which reads as a receive failure and is not one.</text>
+</svg>

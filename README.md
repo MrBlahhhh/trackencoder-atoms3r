@@ -134,10 +134,13 @@ if an install ever puts the board at a bus end. Nothing is populated.
 
 ## 3. Wiring
 
-Pictures: [`docs/wiring.svg`](docs/wiring.svg) for the rig,
-[`docs/termination.svg`](docs/termination.svg) for the bus, and
-[`docs/gps-maxm10s.svg`](docs/gps-maxm10s.svg) if the GPS is a MAX-M10S
-breakout rather than a Matek.
+Pictures: **[`docs/wiring-full.svg`](docs/wiring-full.svg)** is the whole rig,
+[`docs/termination.svg`](docs/termination.svg) is the bus and why it needs two
+talkers, and [`docs/wiring.svg`](docs/wiring.svg) is the older Matek-on-Grove
+variant, kept for `GPS_ON_GROVE = 1`.
+
+`tools/draw_wiring.py` draws the first one. The script is the source; the SVG is
+a build output.
 
 Same table as `include/pins.h`. If they ever disagree, the header is right.
 
