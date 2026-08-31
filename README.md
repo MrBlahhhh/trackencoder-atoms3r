@@ -81,6 +81,22 @@ Call it $50 if you own none of it.
 | 5 | 2 x 62 Ω, 1 x 4.7 nF, 1 x 120 Ω | To reproduce the carrier's split termination, and to *not* reproduce it. See §6, T5 |
 | 6 | Header pins, dupont wire | Proto area |
 
+### If you go external-antenna instead
+
+The `-5883` modules all have the patch soldered on, so an SMA antenna means a
+different module: a **u-blox MAX-M10S breakout**, SparkFun GPS-18037 or similar.
+Same M10 silicon, same `CFG-VALSET` block, same parser, plus PPS. No compass,
+which costs nothing here because the Atom has a magnetometer of its own.
+
+**It changes one wire on this rig.** That board is 3.3 V and the Grove port
+carries 5 V. Take power from the bottom header's `3V3` pin and use the Grove
+port for `G1`/`G2` only, or cut the red wire out of the Grove lead so it cannot
+be plugged in wrong. The carrier has the same trap in a worse place: its GPS
+socket feeds 5 V on pin 1.
+
+Buy it a passive magnetic-mount antenna. The SparkFun board has no bias-tee, so
+an active antenna gets no power up the coax.
+
 ### On buying an HGLRC M100-5883 instead
 
 On the bench it is fine, and it is cheaper. Same u-blox M10, same QMC5883L, same
