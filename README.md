@@ -78,7 +78,7 @@ bench talkers come with theirs fitted.
 |---|---|---|---|---|
 | 1 | **M5Stack AtomS3R Ext** | have | — | ESP32-S3-PICO-1-N8R8, BMI270 + BMM150 |
 | 2 | **SN65HVD230 "VP230" breakout ×3** | have | — | The carrier's exact transceiver. Check `Rs` before use |
-| 3 | **GOOUUU MAX-M10S board** | buy | 18 | `MAX-M10S-00B-01`, u.FL, **PPS on a pin**, backup cell. Ships with a bench antenna and a 5-pin header to solder |
+| 3 | **GOOUUU MAX-M10S board** | buy | 18 | `MAX-M10S-00B-01`, u.FL, **PPS on a pin**, backup cell. Ships with a bench antenna and a 5-pin header to solder. Deliberately the cheap one — see below |
 | 4 | **USB-CAN adapter** — CANable 2.0 | buy | 30 | Second node, traffic generator, reference decode. The one thing not to skip |
 | 5 | **u.FL → SMA female bulkhead pigtail**, 10–15 cm, ×2 | buy | 8 | One for the box, one for when the first gets damaged |
 | 6 | **Dupont jumper set** M-M / M-F / F-F | buy | 8 | The Atom's bottom header is sockets, so male ends. No Grove lead needed |
@@ -109,6 +109,42 @@ and lands CAN on `G5`/`G6`, which is why the table below uses those pins. It is
 a CA-IS3050G with DC-DC isolation, not an SN65HVD230, so it is a fine way to get
 frames moving on day one and a poor way to decide anything about the carrier's
 transceiver. Use it for the first hour, then swap to the bare breakout.
+
+### Why the cheap GPS, and what it is deciding
+
+The install runs an **external antenna at both ends**, bench and car, which puts
+every `-5883` module out of the design: their patch antennas are soldered on and
+there is no connector to feed. The replacement is a MAX-M10S breakout, and that
+makes the carrier's GPS socket wrong as drawn — wrong connector, wrong rail, two
+compass pins that no longer exist, and a PPS pin that is not on it.
+
+No two MAX-M10S breakouts share a pin order. GOOUUU is `VCC GND TX RX PPS`,
+Uputronics is `TX RX TP SDA SCL GND`, SparkFun's PTH row is different again. So
+that socket has to be drawn for one named module, which is the same discipline
+that caught the HGLRC M100-5883 shipping `SCL SDA RX TX 5V GND` against Matek's
+`5V GND RX TX CL DA`.
+
+**Which module is undecided until this rig has run**, and that decision is what
+gates the board order. See the carrier repo, `docs/gps-and-imu.md`.
+
+Which is the whole reason the rig starts on an $18 board on flying leads: pin
+order costs nothing on a bench. When the socket does get drawn, the candidates
+are the **Uputronics 5 V** board — 4.5–30 V in, so the carrier keeps its 5 V
+rail, and the only one that feeds an active antenna — and the **SparkFun
+GPS-18037**, in stock and documented, but 3.3 V and passive-antenna only.
+
+### The one filter that settles every GPS listing
+
+**The chip has to be u-blox.** This whole half of the rig is a `CFG-VALSET`
+block and a `UBX-NAV-PVT` parser, and neither exists on anything else.
+`ATGM332D`, `AT6558`, `TAU1201`, `L76K`, `Air530` and `ATGM336H` are all real
+GNSS parts that speak NMEA or a house protocol, so any of them throws the
+firmware away and caps the rate long before 25 Hz.
+
+Listings naming four chips at once — "M10 ... TAU1201 ATGM332D NEO-M9N" — are
+baseboards sold in variants, and the title is written for the search box. Check
+the variant in the cart. `UBX-MON-VER` on arrival settles it either way: a real
+M10 reports SPG 5.x.
 
 ### The board on the bench
 
