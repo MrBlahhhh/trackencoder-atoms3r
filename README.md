@@ -79,7 +79,7 @@ About $70 of new parts. The Atom and the transceivers are already here.
 | 3 | **GOOUUU MAX-M10S board** | buy | 18 | `MAX-M10S-00B-01`, u.FL, **PPS on a pin**, backup cell. Ships with a bench antenna and a 5-pin header to solder |
 | 4 | **USB-CAN adapter** — CANable 2.0 | buy | 30 | Second node, traffic generator, reference decode. The one thing not to skip |
 | 5 | **u.FL → SMA female bulkhead pigtail**, 10–15 cm, ×2 | buy | 8 | One for the box, one for when the first gets damaged |
-| 6 | **Dupont jumper set** M-M / M-F / F-F | buy | 8 | The Atom's bottom header is sockets, so male ends |
+| 6 | **Dupont jumper set** M-M / M-F / F-F | buy | 8 | The Atom's bottom header is sockets, so male ends. No Grove lead needed |
 | 7 | 2 × 62 Ω, 1 × 120 Ω, 1 × 4.7 nF | buy | 5 | T5, the termination test |
 | 8 | **Active magnetic-mount GPS antenna**, SMA male, 3 m | **wait** | 12 | Order it *after* the bias measurement below. SMA male, never RP-SMA |
 | 9 | PETG or ASA, M3 heat-set inserts | enclosure | — | Not PLA. A parked car in the sun goes past 70 °C |
@@ -147,12 +147,24 @@ Same table as `include/pins.h`. If they ever disagree, the header is right.
 | `CAN1_RX` | **`G5`** (bottom) | module **`RX`** pad | |
 | VP230 power | 3V3 / GND (bottom) | module `3.3V` / `GND` | 3.3 V part, no shifting, same as the carrier |
 | `CANH` / `CANL` | — | screw terminal to the adapter | twisted pair, keep it short |
-| `GPS_TX` (S3 out) | **`G2`** Grove yellow | module **RX** | module's names, so TX goes to RX |
-| `GPS_RX` (S3 in) | **`G1`** Grove white | module **TX** | 3.3 V logic out of the M10, safe |
-| GPS power | Grove 5 V / GND | module 5 V / GND | module takes 4–9 V, draws ~50 mA |
-| `QMC5883L SCL` | **`G39`** | module `CL` | second I2C bus in software |
-| `QMC5883L SDA` | **`G38`** | module `DA` | |
+| `GPS_TX` (S3 out) | **`G38`** (bottom) | module **`RX`** | module's names, so TX goes to RX |
+| `GPS_RX` (S3 in) | **`G8`** (bottom) | module **`TX`** | 3.3 V logic out of the M10, safe |
+| `GPS_PPS` | **`G7`** (bottom) | module `PPS` | carrier keeps GPIO2 for this |
+| GPS power | 3V3 / GND (bottom) | module `VCC` / `GND` | **not Grove.** Grove is 5 V and the MAX-M10S is a 1.76–3.6 V part |
 | IMU | internal | — | nothing to wire |
+
+**No Grove cable, and the Grove port stays empty.** `G1` and `G2` live on that
+connector and nowhere else, so using them would mean a Grove lead for two
+signals and a 5 V pin sitting next to a 3.3 V module. Putting the GPS UART on
+`G8`/`G38` instead puts the whole rig on the bottom header, and an unplugged 5 V
+connector cannot be plugged in wrong. `G39` is the only bottom pin left over.
+
+That header has one `3V3` socket and one `GND` socket, and two things that need
+both. Solder a strip into the proto area and bus the rails there — it is what
+the proto board is for.
+
+Set `GPS_ON_GROVE` to 1 in `pins.h` if you end up with a Matek instead. It takes
+4–9 V, so the Grove port suits it, and then you do want the cable.
 
 The CAN module's `RX` and `TX` are named for the MCU, not for the transceiver,
 so they go straight across: `G6` is the TWAI transmit pin and it lands on `TX`.

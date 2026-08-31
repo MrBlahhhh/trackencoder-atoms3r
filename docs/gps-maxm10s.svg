@@ -39,11 +39,12 @@
   <rect class="box" x="640" y="110" width="280" height="300" rx="12"/>
   <text x="780" y="142" text-anchor="middle" class="t">AtomS3R Ext</text>
   <text x="780" y="162" text-anchor="middle" class="s">bottom header</text>
-  <text x="780" y="188" text-anchor="middle" class="s">Grove stays unplugged: it carries 5 V</text>
+  <text x="780" y="188" text-anchor="middle" class="s">everything on one connector.</text>
+  <text x="780" y="206" text-anchor="middle" class="s">Grove stays unplugged: it carries 5 V</text>
   <text x="652" y="264" class="p">3V3</text>
   <text x="652" y="296" class="p">GND</text>
-  <text x="652" y="328" class="p">G1</text>
-  <text x="652" y="360" class="p">G2</text>
+  <text x="652" y="328" class="p">G8</text>
+  <text x="652" y="360" class="p">G38</text>
   <text x="652" y="392" class="p">G7</text>
   <circle class="pin" cx="640" cy="260" r="5"/>
   <circle class="pin" cx="640" cy="292" r="5"/>
@@ -56,9 +57,9 @@
   <path class="w" stroke="#1f2937" d="M290 292 H640"/>
   <text x="465" y="284" text-anchor="middle" class="wl">GND</text>
   <path class="w" stroke="#6b7280" d="M290 324 H640"/>
-  <text x="465" y="316" text-anchor="middle" class="wl">module TX → G1 (UART1 RX)</text>
+  <text x="465" y="316" text-anchor="middle" class="wl">module TX → G8 (UART1 RX)</text>
   <path class="w" stroke="#ca8a04" d="M290 356 H640"/>
-  <text x="465" y="348" text-anchor="middle" class="wl" fill="#a16207">module RX ← G2 (UART1 TX)</text>
+  <text x="465" y="348" text-anchor="middle" class="wl" fill="#a16207">module RX ← G38 (UART1 TX)</text>
   <path class="w" stroke="#0f766e" d="M208 388 H640"/>
   <text x="424" y="380" text-anchor="middle" class="wl" fill="#0f766e">PPS → G7 · carrier keeps GPIO2 for this</text>
 
