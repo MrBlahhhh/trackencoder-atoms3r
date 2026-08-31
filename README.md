@@ -74,12 +74,27 @@ Call it $50 if you own none of it.
 
 | # | Part | Why this one |
 |---|---|---|
-| 1 | **Matek M10Q-5883** + its GH-6P cable | The production part. Buy it now either way, this just uses it early |
+| 1 | **Matek M10Q-5883** + its GH-6P cable | The production part. Buy it now either way, this just uses it early. See below before substituting |
 | 2 | **SN65HVD230 breakout** ("VP230" blue board), ~$3 each | The carrier's exact transceiver. A CAN base with a different chip proves a different thing. **Have it** |
 | 3 | **USB-CAN adapter** — CANable 2.0 / candleLight, or a USB-CAN Analyzer, ~$20 | Second node, traffic generator and reference decoder in one. Do not skip it |
 | 4 | Grove HY2.0-4P to bare-wire cable | GPS power and UART, no soldering to the Atom |
 | 5 | 2 x 62 Ω, 1 x 4.7 nF, 1 x 120 Ω | To reproduce the carrier's split termination, and to *not* reproduce it. See §6, T5 |
 | 6 | Header pins, dupont wire | Proto area |
+
+### On buying an HGLRC M100-5883 instead
+
+On the bench it is fine, and it is cheaper. Same u-blox M10, same QMC5883L, same
+JST-GH-6P, 3.3–5 V in, and on jumper wire the pin order does not matter because
+you land each wire against the silkscreen anyway. It ships at 115200 and 10 Hz
+where the Matek ships at 9600 and 1 Hz NMEA, and both need the `CFG-VALSET`
+block regardless.
+
+**It is not a substitute for the carrier's socket.** That socket is drawn to
+Matek's published order, `5V / GND / RX / TX / CL / DA`. HGLRC does not publish
+a reachable pinout and the third-party listings that do give
+`5V / GND / TX / RX / SDA / SCL` — Matek's order with TX/RX swapped and the
+compass pins swapped. Unverified in both directions. If you are buying one
+module to serve the bench and the board, buy the Matek.
 
 If you already own the **M5Stack Atomic CANBus Base**, it stacks under the Atom
 and lands CAN on `G5`/`G6`, which is why the table below uses those pins. It is
