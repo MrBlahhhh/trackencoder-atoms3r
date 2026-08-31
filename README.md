@@ -120,11 +120,15 @@ carrier does. If there is a 10 k slope-control resistor in there instead, it
 will not carry 500 kbps, and the failure looks like a flaky bus rather than a
 wrong resistor. Replace it with a link.
 
-**Know that the 120 Ω is not removable without a soldering iron.** On the bench
-that is fine, it is one end of a two-node bus. It stops being fine the moment
-you tap a car bus that is already terminated at both ends, which is the whole
-point of T5. The carrier has the same problem in a worse form: its 62 Ω / 62 Ω /
-4.7 nF split is permanent, no jumper, no DNP.
+**One of the three needs its 120 Ω removed.** The car bus is already terminated
+at both ends and the tap is mid-bus, so a third terminator does not belong on
+it. Take the resistor off one board, mark it, and keep that one for car work.
+Leave the other two stock for the bench, where a two-node bus does need a
+terminator at each end.
+
+The carrier gets this right already: R7, R8, R11, R12 and C10, C15 are
+footprints marked **NOT FITTED, bench use only** in its BOM. The pads are there
+if an install ever puts the board at a bus end. Nothing is populated.
 
 ---
 
@@ -240,17 +244,28 @@ Numbers, not impressions. Ten minute runs unless stated.
 | T2 | GPS epoch cadence, clear sky | period 40 ms, p99 jitter under 5 ms; **zero** UBX checksum failures; 8+ sats, pDOP under 3 |
 | T3 | GPS cold start | 3D fix inside 60 s from cold, GPS-only |
 | T4 | CAN at 500 kbps, adapter holding 50 % bus load | zero RX queue overruns, zero bus-off, no error-passive alerts |
-| T5 | **Termination** | see below |
+| T5 | **Listen-only off an unterminated tap** | see below |
 | T6 | Combined loop | worst-case loop under 40 ms; no skipped GPS epoch; RX queue high-water under 25 % |
 | T7 | Soak, 1 hour | nothing above degrades; no resets, no heap loss |
 
-**T5 is the one that is really about the carrier.** The carrier terminates
-permanently: 62 Ω + 62 Ω + 4.7 nF, no jumper, no DNP. A car bus is already
-terminated at both ends, and hanging a third terminator on it puts roughly 40 Ω
-across a transceiver specified into 60. Set that case up here — adapter
-terminated, 120 Ω at the far end, then add the split network — and put a scope
-on the pair. If the differential swing collapses or the error counters move,
-that is a board change, and it is much cheaper to find now than after assembly.
+**T5 is the one that is really about the car.** The install is receive-only on
+a bus that is already terminated at both ends, and the board taps it mid-run.
+So the case to prove is not "does our terminator fit" — nothing is fitted — it
+is "does a silent, unterminated node read this bus cleanly".
+
+Build it as three nodes: the USB adapter and a spare ESP32 with a second VP230
+at the two ends, both terminated and both transmitting, and the Atom hung off
+the middle with **its VP230's 120 Ω removed** and the driver in
+`TWAI_MODE_LISTEN_ONLY`. Pass is every frame the two talkers send appearing in
+the log, zero RX errors, and a stub short enough not to show on a scope.
+
+Two talkers, not one, because a listen-only node never acknowledges anything. A
+single transmitter with nothing to ACK it retries, goes error-passive, and stops
+— which looks exactly like a receive failure and is not one.
+
+Then prove the silence: kill the other two nodes, leave the Atom running, and
+watch the pair on a scope. Listen-only should put nothing on the wire, ever.
+That is the property the car is relying on.
 
 Log to CSV over serial and keep the runs. "It felt fine" is not a result you can
 compare against the next one.
