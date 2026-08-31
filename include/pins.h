@@ -28,6 +28,11 @@
 #define PIN_GPS_RX 1    // Grove white  <- module TX. carrier: GPIO18
 #define GPS_BAUD   115200
 
+// Only if the module breaks PPS out, which the -5883 modules do not and a
+// MAX-M10S breakout does. G7 is free and so is the carrier's GPIO2, which is
+// reserved for exactly this and is its only spare pin.
+#define PIN_GPS_PPS 7   // carrier: GPIO2
+
 // ---------------------------------------------------------------------------
 // QMC5883L compass, on the GPS module's CL/DA pads
 // ---------------------------------------------------------------------------
