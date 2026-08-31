@@ -167,7 +167,9 @@ point of T5. The carrier has the same problem in a worse form: its 62 Ω / 62 Ω
 ## 3. Wiring
 
 Pictures: [`docs/wiring.svg`](docs/wiring.svg) for the rig,
-[`docs/termination.svg`](docs/termination.svg) for the bus.
+[`docs/termination.svg`](docs/termination.svg) for the bus, and
+[`docs/gps-maxm10s.svg`](docs/gps-maxm10s.svg) if the GPS is a MAX-M10S
+breakout rather than a Matek.
 
 Same table as `include/pins.h`. If they ever disagree, the header is right.
 
