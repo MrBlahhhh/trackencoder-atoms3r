@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 720" width="1180" height="720" font-family="ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1180" height="720" fill="#fbfaf8"/>
+  <style>
+    .box  { fill:#ffffff; stroke:#2a2a2a; stroke-width:2 }
+    .t    { font-size:14.5px; font-weight:600; fill:#111 }
+    .s    { font-size:12px; fill:#555 }
+    .h    { font-size:16px; font-weight:700; fill:#111 }
+    .note { font-size:13px; fill:#222 }
+    .bus  { fill:none; stroke:#1f2937; stroke-width:3 }
+    .term { fill:#fff7ed; stroke:#c2410c; stroke-width:2 }
+    .tl   { font-size:12.5px; font-weight:600; fill:#9a3412 }
+    .ok   { font-size:13.5px; font-weight:700; fill:#15803d }
+    .bad  { font-size:13.5px; font-weight:700; fill:#b91c1c }
+  </style>
+
+  <text x="40" y="46" font-size="22" font-weight="700" fill="#111">CAN termination — T5, the test that is really about the board</text>
+  <text x="40" y="70" class="s">A terminator is a property of the bus, not of a node. The mock-up is where you find out what the carrier’s permanent one costs.</text>
+
+  <!-- ================= CASE A ================= -->
+  <text x="40" y="118" class="h">On the bench — two nodes, and this is correct</text>
+  <rect class="box" x="60" y="140" width="170" height="86" rx="8"/>
+  <text x="145" y="170" text-anchor="middle" class="t">Atom + VP230</text>
+  <text x="145" y="190" text-anchor="middle" class="s">120 Ω fitted on</text>
+  <text x="145" y="208" text-anchor="middle" class="s">the module</text>
+
+  <rect class="box" x="900" y="140" width="180" height="86" rx="8"/>
+  <text x="990" y="170" text-anchor="middle" class="t">USB-CAN adapter</text>
+  <text x="990" y="190" text-anchor="middle" class="s">its own 120 Ω</text>
+  <text x="990" y="208" text-anchor="middle" class="s">(check the jumper)</text>
+
+  <path class="bus" d="M230 183 H900"/>
+  <rect class="term" x="252" y="167" width="62" height="32" rx="5"/>
+  <text x="283" y="188" text-anchor="middle" class="tl">120 Ω</text>
+  <rect class="term" x="816" y="167" width="62" height="32" rx="5"/>
+  <text x="847" y="188" text-anchor="middle" class="tl">120 Ω</text>
+  <text x="565" y="176" text-anchor="middle" class="s">twisted pair</text>
+  <text x="565" y="234" text-anchor="middle" class="ok">120 ∥ 120 = 60 Ω. What the transceiver is specified into.</text>
+
+  <!-- ================= CASE B ================= -->
+  <text x="40" y="300" class="h">On a car bus — the carrier makes a third terminator</text>
+  <rect class="box" x="60" y="322" width="170" height="86" rx="8"/>
+  <text x="145" y="352" text-anchor="middle" class="t">ECU</text>
+  <text x="145" y="372" text-anchor="middle" class="s">one end of the bus,</text>
+  <text x="145" y="390" text-anchor="middle" class="s">terminated</text>
+
+  <rect class="box" x="900" y="322" width="180" height="86" rx="8"/>
+  <text x="990" y="352" text-anchor="middle" class="t">far node</text>
+  <text x="990" y="372" text-anchor="middle" class="s">the other end,</text>
+  <text x="990" y="390" text-anchor="middle" class="s">also terminated</text>
+
+  <path class="bus" d="M230 365 H900"/>
+  <rect class="term" x="252" y="349" width="62" height="32" rx="5"/>
+  <text x="283" y="370" text-anchor="middle" class="tl">120 Ω</text>
+  <rect class="term" x="816" y="349" width="62" height="32" rx="5"/>
+  <text x="847" y="370" text-anchor="middle" class="tl">120 Ω</text>
+
+  <path class="bus" d="M565 365 V430"/>
+  <rect class="box" x="425" y="430" width="280" height="96" rx="8"/>
+  <text x="565" y="458" text-anchor="middle" class="t">Socketed Autosports carrier</text>
+  <text x="565" y="478" text-anchor="middle" class="s">62 Ω + 62 Ω + 4.7 nF split = 124 Ω</text>
+  <text x="565" y="498" text-anchor="middle" class="s">fitted permanently — no jumper, no DNP</text>
+  <text x="565" y="516" text-anchor="middle" class="s">and Rs to GND through 0 Ω</text>
+
+  <text x="565" y="556" text-anchor="middle" class="bad">60 ∥ 124 ≈ 40 Ω, across a driver specified into 60.</text>
+  <text x="565" y="576" text-anchor="middle" class="s">Differential swing drops. Whether it drops enough to matter is a measurement, not an opinion.</text>
+
+  <!-- ================= CASE C ================= -->
+  <rect class="box" x="60" y="606" width="1020" height="94" rx="10"/>
+  <text x="82" y="634" class="t">Reproduce case B on the bench, scope the pair, and read the error counters</text>
+  <text x="82" y="658" class="note">Adapter terminated, a loose 120 Ω at the far end, then add the 62/62/4.7nF network. If the swing collapses or the counters move, the</text>
+  <text x="82" y="678" class="note">carrier needs the split on a jumper before boards are ordered. Same test, in reverse, tells you when to unsolder the module’s own 120 Ω.</text>
+</svg>

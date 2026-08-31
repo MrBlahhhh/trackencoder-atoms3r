@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 790" width="1280" height="790" font-family="ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1280" height="790" fill="#fbfaf8"/>
+  <style>
+    .box  { fill:#ffffff; stroke:#2a2a2a; stroke-width:2 }
+    .dash { fill:#f6f6f4; stroke:#8a8a8a; stroke-width:1.5; stroke-dasharray:5 4 }
+    .t    { font-size:15px; font-weight:600; fill:#111 }
+    .s    { font-size:12px; fill:#555 }
+    .p    { font-size:12.5px; fill:#111 }
+    .grp  { font-size:11.5px; font-weight:600; fill:#444; letter-spacing:.4px }
+    .w    { fill:none; stroke-width:2.5 }
+    .wl   { font-size:11px; fill:#333 }
+    .pin  { stroke:#2a2a2a; stroke-width:1.5; fill:#fff }
+    .note { font-size:12.5px; fill:#222 }
+    .nb   { font-size:12.5px; font-weight:700; fill:#111 }
+  </style>
+
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#111">AtomS3R Ext mock-up — wiring</text>
+  <text x="40" y="68" class="s">CAN + GPS + the built-in IMU. No K-line. Everything runs at 3.3 V except the GPS, which takes 5 V from the Grove port.</text>
+
+  <!-- ================= GPS ================= -->
+  <rect class="box" x="40" y="110" width="220" height="250" rx="10"/>
+  <text x="150" y="140" text-anchor="middle" class="t">Matek M10Q-5883</text>
+  <text x="150" y="160" text-anchor="middle" class="s">u-blox M10 + QMC5883L</text>
+  <text x="150" y="178" text-anchor="middle" class="s">JST-GH-6P · 4–9 V in</text>
+  <text x="150" y="196" text-anchor="middle" class="s">25 Hz, GPS-only</text>
+
+  <text x="252" y="210" text-anchor="end" class="p">5V</text>
+  <text x="252" y="238" text-anchor="end" class="p">GND</text>
+  <text x="252" y="266" text-anchor="end" class="p">RX</text>
+  <text x="252" y="294" text-anchor="end" class="p">TX</text>
+  <text x="252" y="322" text-anchor="end" class="p">CL</text>
+  <text x="252" y="350" text-anchor="end" class="p">DA</text>
+  <circle class="pin" cx="260" cy="206" r="5"/>
+  <circle class="pin" cx="260" cy="234" r="5"/>
+  <circle class="pin" cx="260" cy="262" r="5"/>
+  <circle class="pin" cx="260" cy="290" r="5"/>
+  <circle class="pin" cx="260" cy="318" r="5"/>
+  <circle class="pin" cx="260" cy="346" r="5"/>
+
+  <!-- ================= ATOM ================= -->
+  <rect class="box" x="470" y="90" width="320" height="470" rx="12"/>
+  <text x="630" y="124" text-anchor="middle" class="t">M5Stack AtomS3R Ext</text>
+  <text x="630" y="144" text-anchor="middle" class="s">ESP32-S3-PICO-1-N8R8 · 8 MB flash · 8 MB octal PSRAM</text>
+  <text x="630" y="162" text-anchor="middle" class="s">no display — the Ext is the proto kit</text>
+
+  <rect class="dash" x="512" y="182" width="236" height="60" rx="8"/>
+  <text x="630" y="204" text-anchor="middle" class="t">BMI270 + BMM150</text>
+  <text x="630" y="224" text-anchor="middle" class="s">internal I²C on G0 / G45 — nothing to wire</text>
+
+  <text x="482" y="278" class="grp">GROVE HY2.0-4P</text>
+  <text x="482" y="310" class="p">5V</text>
+  <text x="482" y="338" class="p">GND</text>
+  <text x="482" y="366" class="p">G2</text>
+  <text x="482" y="394" class="p">G1</text>
+  <circle class="pin" cx="470" cy="306" r="5"/>
+  <circle class="pin" cx="470" cy="334" r="5"/>
+  <circle class="pin" cx="470" cy="362" r="5"/>
+  <circle class="pin" cx="470" cy="390" r="5"/>
+
+  <text x="482" y="430" class="grp">BOTTOM HEADER</text>
+  <text x="482" y="458" class="p">G39</text>
+  <text x="482" y="486" class="p">G38</text>
+  <circle class="pin" cx="470" cy="454" r="5"/>
+  <circle class="pin" cx="470" cy="482" r="5"/>
+
+  <text x="778" y="278" text-anchor="end" class="grp">BOTTOM HEADER</text>
+  <text x="778" y="310" text-anchor="end" class="p">3V3</text>
+  <text x="778" y="338" text-anchor="end" class="p">GND</text>
+  <text x="778" y="366" text-anchor="end" class="p">G5</text>
+  <text x="778" y="394" text-anchor="end" class="p">G6</text>
+  <circle class="pin" cx="790" cy="306" r="5"/>
+  <circle class="pin" cx="790" cy="334" r="5"/>
+  <circle class="pin" cx="790" cy="362" r="5"/>
+  <circle class="pin" cx="790" cy="390" r="5"/>
+  <text x="778" y="428" text-anchor="end" class="s">G7, G8 and the proto area stay free</text>
+  <text x="778" y="446" text-anchor="end" class="s">(drawn split — it is one strip)</text>
+
+  <rect x="606" y="552" width="48" height="16" rx="4" fill="#ddd" stroke="#2a2a2a" stroke-width="1.5"/>
+  <path class="w" stroke="#555" d="M630 568 V706"/>
+  <text x="646" y="700" class="note">USB-C to the laptop: power, flashing, and every</text>
+  <text x="646" y="718" class="note">result the rig produces, over CDC serial.</text>
+
+  <!-- ================= VP230 ================= -->
+  <rect class="box" x="950" y="250" width="220" height="212" rx="10"/>
+  <text x="1060" y="280" text-anchor="middle" class="t">SN65HVD230 “VP230”</text>
+  <text x="1060" y="299" text-anchor="middle" class="s">3.3 V transceiver · 120 Ω fitted</text>
+  <text x="962" y="330" class="p">3.3V</text>
+  <text x="962" y="358" class="p">GND</text>
+  <text x="962" y="386" class="p">RX</text>
+  <text x="962" y="414" class="p">TX</text>
+  <circle class="pin" cx="950" cy="326" r="5"/>
+  <circle class="pin" cx="950" cy="354" r="5"/>
+  <circle class="pin" cx="950" cy="382" r="5"/>
+  <circle class="pin" cx="950" cy="410" r="5"/>
+  <text x="1158" y="342" text-anchor="end" class="p">CANH</text>
+  <text x="1158" y="402" text-anchor="end" class="p">CANL</text>
+  <circle class="pin" cx="1170" cy="338" r="5"/>
+  <circle class="pin" cx="1170" cy="398" r="5"/>
+  <text x="1060" y="446" text-anchor="middle" class="s">screw terminal</text>
+
+  <!-- ================= ADAPTER ================= -->
+  <rect class="box" x="950" y="586" width="220" height="120" rx="10"/>
+  <text x="1060" y="616" text-anchor="middle" class="t">USB-CAN adapter</text>
+  <text x="1060" y="635" text-anchor="middle" class="s">second node + traffic</text>
+  <text x="1060" y="653" text-anchor="middle" class="s">generator + reference decode</text>
+  <text x="1158" y="678" text-anchor="end" class="p">CANH</text>
+  <text x="1158" y="700" text-anchor="end" class="p">CANL</text>
+  <circle class="pin" cx="1170" cy="674" r="5"/>
+  <circle class="pin" cx="1170" cy="696" r="5"/>
+
+  <!-- ================= WIRES: GPS -> ATOM ================= -->
+  <path class="w" stroke="#d92d20" d="M260 206 H365 V306 H470"/>
+  <text x="300" y="199" class="wl" fill="#d92d20">5 V (red)</text>
+  <path class="w" stroke="#1f2937" d="M260 234 H382 V334 H470"/>
+  <text x="300" y="227" class="wl">GND (black)</text>
+  <path class="w" stroke="#ca8a04" d="M470 362 H399 V262 H260"/>
+  <text x="286" y="255" class="wl" fill="#a16207">G2 → module RX (yellow)</text>
+  <path class="w" stroke="#6b7280" d="M260 290 H416 V390 H470"/>
+  <text x="286" y="283" class="wl">module TX → G1 (white)</text>
+  <path class="w" stroke="#2563eb" d="M260 318 H340 V454 H470"/>
+  <text x="270" y="340" class="wl" fill="#2563eb">CL → G39</text>
+  <path class="w" stroke="#2563eb" d="M260 346 H320 V482 H470"/>
+  <text x="270" y="368" class="wl" fill="#2563eb">DA → G38</text>
+
+  <!-- ================= WIRES: ATOM -> VP230 ================= -->
+  <path class="w" stroke="#d92d20" d="M790 306 H868 V326 H950"/>
+  <text x="812" y="300" class="wl" fill="#d92d20">3V3</text>
+  <path class="w" stroke="#1f2937" d="M790 334 H886 V354 H950"/>
+  <text x="812" y="328" class="wl">GND</text>
+  <path class="w" stroke="#16a34a" d="M790 362 H904 V382 H950"/>
+  <text x="812" y="356" class="wl" fill="#15803d">G5 (TWAI RX) → module RX</text>
+  <path class="w" stroke="#0f766e" d="M790 390 H922 V410 H950"/>
+  <text x="812" y="384" class="wl" fill="#0f766e">G6 (TWAI TX) → module TX</text>
+
+  <!-- ================= WIRES: BUS ================= -->
+  <path class="w" stroke="#c2410c" d="M1170 338 H1228 V674 H1170"/>
+  <path class="w" stroke="#0f766e" d="M1170 398 H1254 V696 H1170"/>
+  <text x="1222" y="520" text-anchor="end" class="wl" fill="#c2410c">CANH</text>
+  <text x="1248" y="545" text-anchor="end" class="wl" fill="#0f766e">CANL</text>
+  <text x="1060" y="742" text-anchor="middle" class="s">twisted pair, short. See the termination diagram.</text>
+
+  <!-- ================= NOTES ================= -->
+  <rect class="box" x="40" y="398" width="392" height="336" rx="10"/>
+  <text x="60" y="428" class="t">Four things that bite</text>
+
+  <text x="60" y="458" class="nb">1. The module’s RX/TX are named for the MCU.</text>
+  <text x="60" y="476" class="note">Straight through, not crossed: G6 (TWAI TX) → TX,</text>
+  <text x="60" y="494" class="note">G5 (TWAI RX) → RX. Cross them and the bus is silent.</text>
+
+  <text x="60" y="524" class="nb">2. Check Rs before you trust 500 kbps.</text>
+  <text x="60" y="542" class="note">Meter the chip’s pin 8 to GND. 0 Ω is high speed and is</text>
+  <text x="60" y="560" class="note">what the carrier does. A 10 k slope-control resistor will</text>
+  <text x="60" y="578" class="note">not carry 500 kbps.</text>
+
+  <text x="60" y="608" class="nb">3. The 120 Ω is already fitted, and here that is right.</text>
+  <text x="60" y="626" class="note">This board is one end of the bench bus, the adapter is the</text>
+  <text x="60" y="644" class="note">other. 60 Ω total. It stops being right the moment you tap</text>
+  <text x="60" y="662" class="note">a car bus that is already terminated at both ends.</text>
+
+  <text x="60" y="692" class="nb">4. The GPS pins are named for the GPS.</text>
+  <text x="60" y="710" class="note">Its RX takes the ESP32’s TX. The compass gets its own bus</text>
+  <text x="60" y="728" class="note">on G38/G39 — G0/G45 is internal and off limits.</text>
+</svg>
