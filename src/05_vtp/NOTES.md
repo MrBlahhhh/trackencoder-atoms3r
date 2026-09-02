@@ -137,18 +137,21 @@ rate before deciding what the app should subscribe to.
 
 ## Numbers to write down
 
-| | want | where |
-|---|---|---|
-| IMU samples/s at 1600 | 1600 ± 1, `drop=0`, `i2cerr=0`, `ovf=0` over 10 min | console |
-| IMU period estimate | 625.00 µs ± 0.05, no steps | console `per=` |
-| IMU notifications/s | ~89 at MTU 247, none failed | console `tx=` |
-| CAN rx vs sent | equal, `miss=0`, `drop=0` at 500 f/s and at 1000 f/s | console + CANable log |
-| CAN ring depth | high-water well under 256 with the phone connected | console `ring=` |
-| Haltech frame rate | whatever it is, per identifier | console `rx=`, CANable log |
-| CAN timestamp jitter | under 1 ms end-of-frame to stamp | scope on RX, or PPS-stamped generator later |
-| Connection interval | what the Moto grants; requested 15 ms | console `onConnParamsUpdate` |
-| Heap | `min` flat after the first minute | console |
-| Harness | exit 0 | report.md |
+| | want | measured 2026-09-02 | where |
+|---|---|---|---|
+| IMU samples/s at 1600 | 1600 ± 1, `drop=0`, `i2cerr=0`, `ovf=0` over 10 min | **1616–1621/s**, all three zero over ~7 min. The BMI270's oscillator runs ~1.2 % fast; that is the chip, not a bug | console |
+| IMU period estimate | the chip's true period, no steps | settling at **622.5 µs** (1606 Hz) after 5 min, still converging toward ~618. No steps. The 625.00 written here before was the nominal, not the chip | console `per=` |
+| IMU notifications/s | ~89 at MTU 247, none failed | **90/s**, `fail=0`; phone sees 89.2/s arrive | console `tx=` |
+| CAN rx vs sent | equal, `miss=0`, `drop=0` at 500 f/s and at 1000 f/s | not run, no bus. `pass=1 BUS-NOT-OK` with nothing attached is expected | console + CANable log |
+| CAN ring depth | high-water well under 256 with the phone connected | not run | console `ring=` |
+| Haltech frame rate | whatever it is, per identifier | not run | console `rx=`, CANable log |
+| CAN timestamp jitter | under 1 ms end-of-frame to stamp | not run | scope on RX, or PPS-stamped generator later |
+| Connection interval | what the Moto grants; requested 15 ms | **15.00 ms**, latency 0, timeout 5000 ms. Android walks 7.5 → 45 → 15 across the first two seconds | console `onConnParamsUpdate` |
+| PHY | 2M if the phone will | **1M.** No PHY update event fired; the `setDefaultPhy` preference alone does not negotiate one | console `onPhyUpdate` |
+| TIME_SYNC delay floor | a number | **34.9 ms** and 41.7 ms on two connections; device processing 19–22 µs | phone logcat |
+| Reconnect | seq 0, no gap, table empty | clean twice. Disconnect reason 531 (remote terminated) | both |
+| Heap | `min` flat after the first minute | **204 KB free, min 202 KB**, flat across three connections | console |
+| Harness | exit 0 | not run | report.md |
 
 ## Compromises, stated
 
