@@ -32,7 +32,7 @@ void status_line() {
 
   Serial.printf("[vtp] t=%lu.%01lus conn=%d mtu=%u"
                 " | imu %uHz smp=%lu/s per=%.2fus seq=%u tx=%lu/s drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
-                " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s"
+                " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu ring=%u<=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s"
                 " | ctrl req=%lu busy=%lu sent=%lu fail=%lu inert=%lu"
                 " | heap %lu min %lu\n",
                 (unsigned long)(now / 1000000ULL), (unsigned long)((now / 100000ULL) % 10),
@@ -41,6 +41,7 @@ void status_line() {
                 (unsigned long)i.dropped, (unsigned long)i.fifo_max_bytes, (unsigned long)i.i2c_errors,
                 (unsigned long)i.overflows,
                 (unsigned long)can_rx, (unsigned long)can_fwd, (unsigned long)can_tx, (unsigned long)c.dropped,
+                c.ring_held, (unsigned long)c.ring_max,
                 c.subs_installed, (unsigned long)c.bus_errors, (unsigned long)c.err_passive,
                 (unsigned long)c.bus_off, (unsigned long)(c.rx_missed + c.rx_overrun),
                 c.bus_ok ? "" : " BUS-NOT-OK",

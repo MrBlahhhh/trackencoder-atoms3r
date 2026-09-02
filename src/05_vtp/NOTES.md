@@ -23,7 +23,7 @@ this. Expect a first build to shake out a few names.
 | `vtp_device.h` | tuning constants, the µs clock (`esp_timer`), per-stream seq/dropped state, `g_dev` |
 | `vtp_ble.cpp` | NimBLE server: the seven characteristics, DIS, Control request/indicate machinery, connection lifecycle |
 | `vtp_imu.cpp` | BMI270 at register level through M5Unified's I2C device: FIFO in headerless acc+gyr mode, sample-schedule estimator, batch encoder |
-| `vtp_can.cpp` | TWAI listen-only 500 kbps, subscription table with masks and periodic mode, batch encoder |
+| `vtp_can.cpp` | TWAI listen-only at 1 Mbit/s, subscription table with masks and periodic mode, the ring, batch encoder |
 | `main.cpp` | boot order and the one-line-a-second console status |
 | `../../lib/vtp1/` | vendored `vtp1.h`, `vtp1_generated.h`, `vtp1_encode.[ch]` |
 
@@ -39,21 +39,39 @@ Both sensors run at their own ceiling. There is no shared tick.
   chip's discrete set {25, 50, 100, 200, 400, 800, 1600} and 0 to stop.
   Anything else gets `bad_params`, above 1600 gets `rate_exceeded`. Info
   reports `imu_max_rate_hz = 1600` and the current rate.
-- **CAN, every frame.** No rate cap. Batches are flushed every 10 ms or when
-  the batch is full, whichever first. Info reports 16 subscription slots and
+- **CAN, every frame.** No rate cap. Batches go out when they fill, or when
+  the oldest frame in one is 20 ms old. Info reports 16 subscription slots and
   a 2000 frame/s figure that is a budget claim, not a measurement. Measure it
   (see below) and correct the constant if it lies.
 
+**The bus is 1 Mbit/s**, set by `VTP_CAN_BITRATE_KBPS`, because that is what a
+Haltech broadcasts. Get this wrong and there is no symptom to find: a
+listen-only node at the wrong rate receives nothing and, by design, raises no
+error while it does so. `rx=0/s` with a bus that is definitely talking means
+check this first.
+
 Airtime at 1600 Hz IMU: 12 bytes a sample plus a 20-byte header, 18 samples
 per notification at MTU 247, so about 89 notifications/s and 20 KB/s. That is
-the load the phone has to sustain, and the first number to watch.
+the load the phone has to sustain, and the first number to watch. CAN at
+1000 f/s in 15-frame batches is another 67 notifications/s on top. The two
+streams share whatever the phone grants per connection event, and the IMU is
+the one with a dial on it (`config/imu_hz.txt` in the app).
+
+**The ring.** Frames sit in a 256-slot ring between the receive task and the
+radio, and leave it only when the transport accepts a notification. A refused
+notification therefore costs latency, not data: a 100 ms BLE stall at 1000 f/s
+is 100 frames, which the ring holds and drains over the next few connection
+intervals. Only when the ring itself fills does anything go, oldest first,
+counted in `dropped` and flagged as shedding on the batch that reports it.
+`ring=` on the console is the depth now and the high-water mark since boot; if
+the mark stays well under 256 the link is keeping up.
 
 ## What the console line means
 
 One line a second. Every counter is since boot unless it says `/s`.
 
 ```
-[vtp] t=12.3s conn=1 mtu=247 | imu 1600Hz smp=1600/s per=625.02us seq=1234 tx=89/s drop=0 fifo<=432 i2cerr=0 ovf=0 | can rx=512/s fwd=512/s tx=33/s drop=0 subs=0 err=0 pass=0 off=0 miss=0 | ctrl req=3 busy=0 sent=3 fail=0 inert=0 | heap 180000 min 170000
+[vtp] t=12.3s conn=1 mtu=247 | imu 1600Hz smp=1600/s per=625.02us seq=1234 tx=89/s drop=0 fifo<=432 i2cerr=0 ovf=0 | can rx=512/s fwd=512/s tx=33/s drop=0 ring=4<=31 subs=1 err=0 pass=0 off=0 miss=0 | ctrl req=3 busy=0 sent=3 fail=0 inert=0 | heap 180000 min 170000
 ```
 
 - `imu smp/s` should sit at the ODR. `per` is the estimated sample period
@@ -62,9 +80,12 @@ One line a second. Every counter is since boot unless it says `/s`.
   `fifo<=` is the high-water mark of bytes read in one drain. `ovf` is FIFO
   overflows.
 - `can rx` is what TWAI delivered, `fwd` what passed the subscription table,
-  `tx` notifications sent. `miss` is the driver's own missed+overrun count
-  and feeds `dropped` on the wire. `BUS-NOT-OK` appears when TWAI is not in
-  the running state.
+  `tx` notifications sent. `ring=held<=max` is the ring depth now and its
+  high-water mark; anything approaching 256 means the radio is behind the bus.
+  `miss` is the driver's own missed+overrun count and feeds `dropped` on the
+  wire, though it does not raise the shedding flag, because those frames were
+  lost before the subscription table ever saw them. `BUS-NOT-OK` appears when
+  TWAI is not in the running state.
 - `ctrl busy` is requests refused because one was still owed. `fail` is
   indications that never confirmed. `inert` is writes to monitor_values or
   aiding, all ignored.
@@ -98,10 +119,21 @@ radio usually is.
 the IMU channels and the loss counters, then pull the USB cable mid-stream
 and check the counters say what happened.
 
-**4. CAN.** CANable on the bus at 500 kbps, terminated at its end, the Atom
-listen-only on the tap per README §6 T5. Generate a few hundred frames/s and
+**4. CAN.** CANable on the bus **at 1 Mbit/s**, terminated at its end, the Atom
+listen-only on the tap per README §6 T5. Note that README's tap notes were
+written for 500 kbps: at 1 Mbit the tolerable stub is about half as long, so
+check the tap before blaming the firmware. Generate a few hundred frames/s and
 compare `rx` to what the adapter sent. Then subscribe from the app or nRF
-Connect (`02 tt id(4) mode arg(2)`) and confirm `fwd` tracks the filter.
+Connect (`02 tt id(4) mode arg(2)`) and confirm `fwd` tracks the filter; with
+`mode` 1 and `arg` an interval in milliseconds, `fwd` should fall to the rate
+you asked for while `rx` stays where it was.
+
+**5. The Haltech.** Rebel LS on the tap, engine not running is enough. `rx=`
+tells you the bus's actual frame rate, which is the number that decides
+everything else: the ECU broadcasts each identifier at its own fixed rate and
+nothing on this device or the phone can make it faster. Write down `rx=`, the
+identifiers seen (`fwd` with a catch-all subscription), and the per-identifier
+rate before deciding what the app should subscribe to.
 
 ## Numbers to write down
 
@@ -111,6 +143,8 @@ Connect (`02 tt id(4) mode arg(2)`) and confirm `fwd` tracks the filter.
 | IMU period estimate | 625.00 µs ± 0.05, no steps | console `per=` |
 | IMU notifications/s | ~89 at MTU 247, none failed | console `tx=` |
 | CAN rx vs sent | equal, `miss=0`, `drop=0` at 500 f/s and at 1000 f/s | console + CANable log |
+| CAN ring depth | high-water well under 256 with the phone connected | console `ring=` |
+| Haltech frame rate | whatever it is, per identifier | console `rx=`, CANable log |
 | CAN timestamp jitter | under 1 ms end-of-frame to stamp | scope on RX, or PPS-stamped generator later |
 | Connection interval | what the Moto grants; requested 15 ms | console `onConnParamsUpdate` |
 | Heap | `min` flat after the first minute | console |

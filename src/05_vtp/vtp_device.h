@@ -40,11 +40,32 @@
 // CAN: what this device can forward, not what the bus can carry. To be
 // measured in the bench verdict; until then this is the ring-buffer design
 // point, and shedding covers the rest (§9.3).
+//
+// The bit rate is the bus's, not a choice. A Haltech Rebel LS broadcasts at
+// 1 Mbit/s, and a receiver at any other rate hears nothing at all: listen-only
+// means it will not even raise error frames while it fails to.
+#define VTP_CAN_BITRATE_KBPS 1000
 #define VTP_CAN_SLOTS        16
 #define VTP_CAN_MAX_FPS      2000
-#define VTP_CAN_FLUSH_US     10000     // §6.1 recommends once per connection interval
-#define VTP_CAN_RING         256
+#define VTP_CAN_RX_QUEUE     128       // TWAI driver queue: 64 ms at the 2000 f/s claim
 #define VTP_CAN_PSTATE       64        // (subscription, identifier) periodic-mode entries
+
+// Frames held between the receive task and the radio (§6.3). A notification
+// the stack refuses is a stall of a few connection intervals, not a reason to
+// lose data, so frames wait here until the transport takes them. 256 is 128 ms
+// at the 2000 f/s claim. Past that the oldest frame goes, because on a live
+// bus the newest frame is the one worth having, and the shedding flag is
+// raised on the batch that reports it.
+#define VTP_CAN_RING         256
+
+// Send a batch when it fills, or when the oldest frame in it is this old.
+// §6.1 recommends once per connection interval, which would be 10 ms here.
+// But below about 1500 f/s the timer, not the batch size, sets the
+// notification rate: 500 f/s on a 10 ms timer is 100 notifications a second
+// carrying five frames each, where 33 carrying fifteen would do the same work
+// and leave the radio to the IMU. Waiting costs 20 ms of age on the oldest
+// frame in a batch and nothing else, because every frame carries its own dt.
+#define VTP_CAN_FLUSH_US     20000
 
 // ---------------------------------------------------------------------------
 // The clock (§8.1): esp_timer, microseconds since boot, 64-bit, monotonic,
@@ -73,9 +94,16 @@ struct VtpStream {
 
   void begin_connection() { reset_pending = true; }
 
-  // Called by the owning task right before it builds a notification.
-  void apply_reset() {
-    if (reset_pending) { reset_pending = false; seq = 0; dropped = 0; shedding = false; }
+  // Called by the owning task right before it builds a notification. Returns
+  // true on the pass that actually reset, so a stream holding buffered data
+  // can throw away what belongs to the previous connection.
+  bool apply_reset() {
+    if (!reset_pending) return false;
+    reset_pending = false;
+    seq = 0;
+    dropped = 0;
+    shedding = false;
+    return true;
   }
 
   void add_dropped(uint32_t n) {

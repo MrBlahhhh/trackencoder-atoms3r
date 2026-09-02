@@ -21,6 +21,8 @@ uint8_t vtp_can_unsubscribe(uint32_t id, uint32_t mask);
 struct VtpCanStats {
   uint32_t rx_frames, forwarded, batches, dropped;
   uint32_t bus_errors, err_passive, bus_off, rx_missed, rx_overrun, arb_lost;
+  uint16_t ring_held;      // frames waiting on the radio right now
+  uint32_t ring_max;       // high-water mark since boot: how close the ring came to shedding
   uint8_t  subs_installed;
   bool     bus_ok;
 };

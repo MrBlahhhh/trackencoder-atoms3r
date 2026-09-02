@@ -10,6 +10,14 @@
 // from the driver queue. The error is ISR-to-task latency plus whatever the
 // task was doing (a flush is the worst case, a few hundred microseconds).
 // Measure it in the bench verdict and write the number down.
+//
+// Buffering. Received frames go into a ring and stay there until the radio
+// takes them, because a refused notification means BLE is stalled for a few
+// connection intervals, not that the data is worthless. Only when the ring
+// itself fills is anything discarded, oldest first, and that is the one
+// condition the shedding flag reports (§6.3). The receive task owns the ring
+// end to end, so it needs no lock; the subscription table is shared with the
+// control plane and does.
 
 #include "vtp_can.h"
 #include "vtp_ble.h"
@@ -56,8 +64,14 @@ portMUX_TYPE g_mux = portMUX_INITIALIZER_UNLOCKED;
 bool         g_driver_ok = false;
 TaskHandle_t g_task = nullptr;
 
-Frame    g_batch[MAX_BATCH];
-int      g_n = 0;
+// The ring (§6.3). Written and read only by can_task.
+Frame    g_ring[VTP_CAN_RING];
+uint16_t g_head = 0;          // next slot to write
+uint16_t g_tail = 0;          // oldest frame not yet handed to the transport
+uint16_t g_held = 0;          // frames in the ring
+bool     g_shed = false;      // the ring overflowed since the last notification went out
+uint32_t g_ring_max = 0;      // high-water mark of g_held, for the console
+
 uint8_t  g_tx[VTP_CAN_HEADER_SIZE + MAX_BATCH * (VTP_CAN_RECORD_SIZE + 8)];
 
 struct {
@@ -126,6 +140,44 @@ bool select_frame(uint32_t id29, uint64_t now, bool* shed) {
   return true;                                   // the first matching frame is always forwarded (§6.8)
 }
 
+// ---- the ring ---------------------------------------------------------------
+
+inline uint16_t ring_next(uint16_t i) { return (uint16_t)((i + 1) % VTP_CAN_RING); }
+
+// Discards the oldest frame to make room. §8.3: it was accepted by the
+// subscription table and then thrown away, so it counts in `dropped`, and it
+// is the one thing §6.3 calls shedding.
+void ring_evict_oldest() {
+  g_tail = ring_next(g_tail);
+  g_held--;
+  g_dev.can.add_dropped(1);
+  g_shed = true;
+}
+
+void ring_push(uint64_t t, uint32_t id29, bool rtr, uint8_t len, const uint8_t* data) {
+  if (g_held == VTP_CAN_RING) ring_evict_oldest();
+  Frame& f = g_ring[g_head];
+  f.t = t;
+  f.id29 = id29;
+  f.rtr = rtr ? 1 : 0;
+  f.len = len > 8 ? 8 : len;
+  memcpy(f.data, data, 8);
+  g_head = ring_next(g_head);
+  g_held++;
+  if (g_held > g_ring_max) g_ring_max = g_held;
+}
+
+// Throws the whole ring away, for the window between a subscription being
+// installed and the client enabling the CCCD. Frames matched a subscription
+// and have nowhere to go, which is a drop, not a filter.
+void ring_discard_all() {
+  if (!g_held) return;
+  g_dev.can.add_dropped(g_held);
+  g_shed = true;
+  g_tail = g_head;
+  g_held = 0;
+}
+
 // ---- batching ---------------------------------------------------------------
 
 // Sized for the worst case, an 8-byte payload on every record.
@@ -136,49 +188,80 @@ size_t batch_cap() {
   return c > (size_t)MAX_BATCH ? (size_t)MAX_BATCH : c;
 }
 
-void flush() {
-  const int n = g_n;
-  if (n <= 0) return;
-  g_n = 0;
+// Builds one notification from the tail of the ring and hands it to the
+// transport. Frames leave the ring only when the transport takes them, so a
+// refused notification costs latency and nothing else. Returns true when
+// something went out, which is also "there may be more, call me again".
+bool try_send() {
+  if (!g_held) return false;
 
   VtpStream& s = g_dev.can;
-  s.apply_reset();
-  if (!g_dev.connected) return;
-  if (!s.subscribed) { s.add_dropped((uint32_t)n); return; }   // accepted by a subscription, nowhere to go
+  if (!g_dev.connected || !s.subscribed) { ring_discard_all(); return false; }
 
   const size_t cap = batch_cap();
-  if (cap == 0 || (size_t)n > cap) { s.add_dropped((uint32_t)n); return; }
+  if (cap == 0) { ring_discard_all(); return false; }   // MTU under the §2 minimum
+
+  // How many frames this batch carries: what fits the MTU, what is there, and
+  // what dt can still express. A long stall can leave frames in the ring more
+  // than 655 ms apart, and dt is u16 x 10 us, so the span closes a batch too.
+  const uint64_t t_base = g_ring[g_tail].t;
+  size_t n = 0;
+  uint16_t i = g_tail;
+  while (n < cap && n < g_held) {
+    if (g_ring[i].t - t_base > DT_WINDOW_US) break;
+    i = ring_next(i);
+    n++;
+  }
+  if (!n) return false;
 
   vtp_can_header_t h;
   memset(&h, 0, sizeof h);
   h.seq = s.seq;
   h.dropped = s.take_dropped();
-  h.t_base = g_batch[0].t;
+  h.t_base = t_base;
   h.count = (uint8_t)n;
-  h.flags = h.dropped ? VTP_CAN_FLAGS_SHEDDING : 0;   // §6.3: the condition is current when the count is
+  h.flags = g_shed ? VTP_CAN_FLAGS_SHEDDING : 0;   // §6.3: the condition is current when the count is
   h.reserved = 0;
 
   vtp_can_frame_t fr[MAX_BATCH];
-  for (int i = 0; i < n; i++) {
-    const Frame& f = g_batch[i];
-    fr[i].dt = (uint16_t)((f.t - g_batch[0].t) / 10);
-    fr[i].id = f.id29 & 0x1FFFFFFFu;
-    fr[i].extended = (f.id29 >> 29) & 1;
-    fr[i].fd = 0;
-    fr[i].rtr = f.rtr;
-    fr[i].len = f.rtr ? 0 : f.len;
-    fr[i].payload = f.data;
-    fr[i].t_device = f.t;
+  i = g_tail;
+  for (size_t k = 0; k < n; k++, i = ring_next(i)) {
+    const Frame& f = g_ring[i];
+    fr[k].dt = (uint16_t)((f.t - t_base) / 10);
+    fr[k].id = f.id29 & 0x1FFFFFFFu;
+    fr[k].extended = (f.id29 >> 29) & 1;
+    fr[k].fd = 0;
+    fr[k].rtr = f.rtr;
+    fr[k].len = f.rtr ? 0 : f.len;
+    fr[k].payload = f.data;
+    fr[k].t_device = f.t;
   }
 
   const int len = vtp_encode_can_batch(&h, fr, g_tx, sizeof g_tx);
   if (len < 0) {
+    // Unreachable for what this file builds. Drop the batch rather than wedge
+    // the ring behind frames that will never encode.
+    g_tail = i;
+    g_held -= n;
     s.add_dropped((uint32_t)n + h.dropped);
-    Serial.printf("[can] encoder refused a batch of %d\n", n);
-    return;
+    Serial.printf("[can] encoder refused a batch of %u\n", (unsigned)n);
+    return false;
   }
-  if (vtp_stream_send(s, g_tx, (size_t)len)) g_st.batches++;
-  else s.add_dropped((uint32_t)n + h.dropped);
+  if (!vtp_stream_send(s, g_tx, (size_t)len)) {
+    s.add_dropped(h.dropped);   // put the count back; the frames themselves stay
+    return false;
+  }
+  g_tail = i;
+  g_held -= n;
+  g_shed = false;               // reported on the batch that went out
+  g_st.batches++;
+  return true;
+}
+
+// Drains the ring for as long as the transport keeps taking notifications.
+// Bounded so a deep backlog cannot starve the receive path of the same task.
+void pump() {
+  for (int i = 0; i < 8 && try_send(); i++) {}
 }
 
 void handle_alerts(uint32_t a) {
@@ -200,6 +283,18 @@ void can_task(void*) {
   uint32_t prev_missed = 0, prev_overrun = 0;
 
   for (;;) {
+    // Taken here rather than at batch-build time, because the ring outlives a
+    // connection and the batch does not: whatever is held when a new
+    // connection starts was received under the old one, belongs to no seq
+    // sequence (§8.2), and is not the new connection's to report as dropped.
+    // Two milliseconds after connect at the latest, and always before the
+    // client can have installed a subscription for anything new to arrive.
+    if (g_dev.can.apply_reset()) {
+      g_tail = g_head;
+      g_held = 0;
+      g_shed = false;
+    }
+
     const esp_err_t r = twai_receive(&m, pdMS_TO_TICKS(2));
     const uint64_t now = vtp_now_us();   // the compromise named at the top of this file
 
@@ -210,26 +305,19 @@ void can_task(void*) {
       portENTER_CRITICAL(&g_mux);
       take = select_frame(id29, now, &shed);
       portEXIT_CRITICAL(&g_mux);
-      if (shed) g_dev.can.add_dropped(1);
+      if (shed) { g_dev.can.add_dropped(1); g_shed = true; }
 
       if (take) {
-        size_t cap = batch_cap();
-        if (cap == 0) cap = (size_t)MAX_BATCH;
-        if (g_n > 0 && now - g_batch[0].t > DT_WINDOW_US) flush();   // §6.1
-        if ((size_t)g_n >= cap) flush();
-        Frame& f = g_batch[g_n];
-        f.t = now;
-        f.id29 = id29;
-        f.rtr = m.rtr ? 1 : 0;
-        f.len = m.data_length_code > 8 ? 8 : m.data_length_code;
-        memcpy(f.data, m.data, 8);
-        g_n++;
+        ring_push(now, id29, m.rtr, m.data_length_code, m.data);
         g_st.fwd++;
-        if ((size_t)g_n >= cap) flush();
       }
     }
 
-    if (g_n > 0 && now - g_batch[0].t >= VTP_CAN_FLUSH_US) flush();   // §6.1: at least once per interval
+    // A full batch goes now; a partial one waits for the flush window, and
+    // anything the transport already refused is retried on every pass (§6.1).
+    size_t cap = batch_cap();
+    if (cap == 0) cap = (size_t)MAX_BATCH;
+    if (g_held >= cap || (g_held && now - g_ring[g_tail].t >= VTP_CAN_FLUSH_US)) pump();
 
     if (twai_read_alerts(&alerts, 0) == ESP_OK && alerts) handle_alerts(alerts);
 
@@ -328,11 +416,24 @@ void vtp_can_begin() {
 
   twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)PIN_CAN1_TX, (gpio_num_t)PIN_CAN1_RX,
                                                         TWAI_MODE_LISTEN_ONLY);
-  g.rx_queue_len = 64;
+  g.rx_queue_len = VTP_CAN_RX_QUEUE;
   g.alerts_enabled = TWAI_ALERT_BUS_ERROR | TWAI_ALERT_ERR_PASS | TWAI_ALERT_ERR_ACTIVE |
                      TWAI_ALERT_BUS_OFF | TWAI_ALERT_BUS_RECOVERED | TWAI_ALERT_ARB_LOST |
                      TWAI_ALERT_RX_QUEUE_FULL | TWAI_ALERT_RX_FIFO_OVERRUN;
+  // The bus decides this, not us. A Haltech Rebel LS broadcasts at 1 Mbit/s;
+  // at any other rate a listen-only node sits there hearing nothing and
+  // raising no error, which reads exactly like a dead bus.
+#if VTP_CAN_BITRATE_KBPS == 1000
+  twai_timing_config_t t = TWAI_TIMING_CONFIG_1MBITS();
+#elif VTP_CAN_BITRATE_KBPS == 500
   twai_timing_config_t t = TWAI_TIMING_CONFIG_500KBITS();
+#elif VTP_CAN_BITRATE_KBPS == 250
+  twai_timing_config_t t = TWAI_TIMING_CONFIG_250KBITS();
+#elif VTP_CAN_BITRATE_KBPS == 125
+  twai_timing_config_t t = TWAI_TIMING_CONFIG_125KBITS();
+#else
+#error "VTP_CAN_BITRATE_KBPS must be 125, 250, 500 or 1000"
+#endif
   twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
 
   esp_err_t e = twai_driver_install(&g, &t, &f);
@@ -352,8 +453,8 @@ void vtp_can_begin() {
   g_dev.can_max_fps = VTP_CAN_MAX_FPS;
 
   xTaskCreatePinnedToCore(can_task, "vtp_can", 6144, nullptr, 6, &g_task, 1);
-  Serial.printf("[can] TWAI listen-only, 500 kbps, TX G%d RX G%d, %d subscription slots\n",
-                PIN_CAN1_TX, PIN_CAN1_RX, VTP_CAN_SLOTS);
+  Serial.printf("[can] TWAI listen-only, %d kbps, TX G%d RX G%d, %d slots, %d-frame ring\n",
+                VTP_CAN_BITRATE_KBPS, PIN_CAN1_TX, PIN_CAN1_RX, VTP_CAN_SLOTS, VTP_CAN_RING);
 }
 
 void vtp_can_get_stats(VtpCanStats* o) {
@@ -367,6 +468,8 @@ void vtp_can_get_stats(VtpCanStats* o) {
   o->rx_missed = g_st.rx_missed;
   o->rx_overrun = g_st.rx_overrun;
   o->arb_lost = g_st.arb_lost;
+  o->ring_held = g_held;
+  o->ring_max = g_ring_max;
   uint8_t n = 0;
   for (int i = 0; i < VTP_CAN_SLOTS; i++) if (g_subs[i].used) n++;
   o->subs_installed = n;

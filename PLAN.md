@@ -23,14 +23,27 @@ places at once, with the conformance vectors re-run.
   stamps the solution epoch on the device clock and sets the fix's
   solution-epoch flag. `gnss_disciplined` stays clear. No slewing code.
 - **Listen-only** on CAN, always. The car install is receive-only.
+- **The bus is 1 Mbit/s.** The ECU is a Haltech Rebel LS and that is what it
+  broadcasts at. `VTP_CAN_BITRATE_KBPS` in `vtp_device.h`. Decided 2026-09-01;
+  the file said 500 kbps until then, which would have received nothing and
+  said nothing about why. Note that README §6's tap notes were written for
+  500 kbps and the stub budget roughly halves at 1 Mbit.
+- **Frames wait on the radio, they do not die on it.** A 256-frame ring sits
+  between the receive task and BLE; a refused notification costs latency, not
+  data. Only a full ring discards, oldest first, and that alone raises the
+  shedding flag. Decided 2026-09-01, replacing "a refused notification throws
+  the batch away", which is what the code did.
+- **CAN batches wait up to 20 ms**, not 10. Below about 1500 f/s the flush
+  timer, not the batch size, was setting the notification rate, and packets
+  per connection event are what the IMU and CAN compete for.
 
 ## Phases
 
 | | | state |
 |---|---|---|
 | 0 | Pin the spec, run the vectors | **done** 163/163 locally. Synthetic peripheral and harness not yet run on this machine |
-| 2 | Skeleton + IMU: NimBLE server, fixed attribute table, Control by indicate, BMI270 FIFO at 1600 Hz | **written, not compiled.** `src/05_vtp` |
-| 4 | CAN: TWAI listen-only, subscription table, masks, periodic mode, batching | **written, not compiled.** Pulled forward because the rates decision made it the same job as IMU |
+| 2 | Skeleton + IMU: NimBLE server, fixed attribute table, Control by indicate, BMI270 FIFO at 1600 Hz | **compiles, not run.** `src/05_vtp`, first build 2026-09-01: RAM 15.3%, flash 27.0% |
+| 4 | CAN: TWAI listen-only, subscription table, masks, periodic mode, batching, the ring | **compiles, not run.** Pulled forward because the rates decision made it the same job as IMU |
 | 3 | GPS: CFG-VALSET 25 Hz, UBX-NAV-PVT, PPS stamping, gps stream live, `GPS_SET_RATE` | waiting on the module |
 | 5 | Bench verdict: everything at once against the real phone, an hour, numbers | after 2 and 4 pass on the bench |
 
@@ -38,9 +51,13 @@ Phases 1 and 6 are the app's and are tracked in the app plan.
 
 ## Next
 
-1. `pio run -e vtp -t upload -t monitor`. Fix whatever the compiler says.
+1. `pio run -e vtp -t upload -t monitor`. It builds; nothing past that is
+   known.
 2. nRF Connect, then the harness, then the lab app, per
    `src/05_vtp/NOTES.md`.
-3. Fill in the numbers table in NOTES.md. `can_max_fps` and the TWAI stamp
-   jitter are the two the constants depend on.
-4. GPS when it arrives.
+3. Put the Haltech on the tap and read `rx=`. The ECU's own broadcast rate
+   per identifier is the number every airtime decision below rests on, and
+   nothing on this device can raise it.
+4. Fill in the numbers table in NOTES.md. `can_max_fps`, the TWAI stamp
+   jitter and the ring high-water mark are the three the constants depend on.
+5. GPS when it arrives.
