@@ -157,7 +157,13 @@ rate before deciding what the app should subscribe to.
 | Heap | `min` flat after the first minute | **204 KB free, min 202 KB**, flat across five connections and two reflashes | console |
 | Radio ceiling | a number | **~580 notifications/s** at 15 ms and 2M: 6000 f/s CAN made 467–505/s beside the IMU's 89. About 8.7 packets per connection event | console `tx=` |
 | IMU under CAN load | `drop=0` | **0 at 1450 and at 3000 f/s** once batches queued for the radio (eight deep; peaked at 4). Before the queue, 3000 f/s cost 4 % of IMU samples while CAN lost none | console `q=`, phone |
-| Harness | exit 0 | not run | report.md |
+| Harness | exit 0 | **run twice**, `logs/harness-2026-09-02-{a,b}.md`. First run: 38 passed, 3 failed. One was real: CAN_RESET and TIME_SYNC answered `ok` with a stray parameter byte; fixed, second run passes it. The other two (§9.1 table cleared, §8.2 seq restarts on reconnect) are a Windows artefact: the rig console shows **no link-layer disconnect** during the harness's "link drop", so there was nothing to reset. The phone's twelve real disconnects reset both every time | logs/ |
+| Refusals | the right status | `IMU_SET_RATE 1000` → `bad_params`; a 17th subscription → `table_full`, rig `subs=16` | phone logcat |
+| Periodic mode | first frame then rationed | `0x360` at 25 Hz among twelve every-frame ids at 1450 f/s synthetic: `rx 1452, fwd 1362`, 89/s rationed against 87 expected, `drop=0` | console |
+| Screen off | link survives | 60 s with the phone asleep: 60/60 connected, 88–90 notifications/s | console |
+| Bluetooth off/on | disconnect, then reconnect on its own | link dropped 2 s after `svc bluetooth disable` (root), phone back and reading Info 4 s after `enable` | both |
+| Reconnect storm | no leak | 10 force-stop/relaunch cycles 9 s apart: 10 clean connects on the rig, 0 gaps on the phone, heap 197 KB, floor 194 KB | both |
+| Soak | an hour, `imu 0/0` | **2 h 46 min** on one boot, through two stress runs and the screen-off: `imu 0/0`, no gap or reject warning in a log buffer spanning the whole period | phone |
 
 ## Stress, without a bus
 
@@ -182,6 +188,34 @@ radio tops out near 580 notifications a second. Past that both streams shed
 and both say so, which is what §8.3 asks for. Heap flat at 194 KB with both
 rings. The phone reported no transport gaps at any load: every notification
 the rig sent arrived.
+
+## The harness, and what it found
+
+`uv run vtp1-harness -v --markdown logs/report.md` from a clone of the spec
+at the pinned commit. `bleak` drives this laptop's own radio on Windows. Stop
+the lab app first: the rig holds one central at a time, and the harness has
+to be it.
+
+It found one real defect on its first run: the two zero-parameter opcodes,
+CAN_RESET and TIME_SYNC, answered `ok` to a request carrying an extra byte.
+§9 says a request with parameters where none are defined is malformed and
+gets `bad_params`. Fixed in `handle_request`; the second run passes it.
+
+It also reports two reconnect failures, §9.1 (subscription table cleared)
+and §8.2 (`seq` restarts), and those are the host, not the rig. The console
+during the harness shows exactly one `[ble] connected` and **no
+`[ble] disconnected` at any point**: Windows' Bluetooth stack kept the
+link-layer connection up under the harness's "disconnect" and handed it
+straight back, so the rig, correctly, saw one connection and reset nothing.
+Every real disconnect the phone produced, twelve of them across the day,
+reset both. Worth an issue upstream, since a harness that cannot drop the
+link on its most common host cannot test those two sections there.
+
+58 to 67 checks skip for want of CAN frames: the harness subscribes with a
+mask of zero and looks for broadcast traffic, and there is no bus on the
+bench. The stress build's synthetic frames would not help, because the
+harness opens its CAN checks with a CAN_RESET and then needs frames that
+survive it, and it does not know to ask this device for any.
 
 ## Compromises, stated
 

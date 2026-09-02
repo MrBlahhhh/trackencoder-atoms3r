@@ -102,6 +102,7 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
   switch (op) {
   case 0x01:  // CAN_RESET
     if (!(caps & VTP_CAPABILITIES_CAN)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    if (n != 0) return VTP_STATUS_BAD_PARAMS;   // no parameters are defined; extra bytes are malformed (harness, 2026-09-02)
     return vtp_can_reset();
 
   case 0x02:  // CAN_SUBSCRIBE  id:u32 mode:u8 arg:u16
@@ -134,6 +135,7 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
   }
 
   case 0x30: {  // TIME_SYNC  (§9.5): no owning capability
+    if (n != 0) return VTP_STATUS_BAD_PARAMS;   // likewise: the request is two bytes, opcode and tag
     vtp_time_sync_t ts;
     ts.t_device_rx = t_rx;
     ts.t_device_tx = vtp_now_us();

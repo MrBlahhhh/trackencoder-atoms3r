@@ -42,7 +42,7 @@ places at once, with the conformance vectors re-run.
 | | | state |
 |---|---|---|
 | 0 | Pin the spec, run the vectors | **done** 163/163 locally. Synthetic peripheral and harness not yet run on this machine |
-| 2 | Skeleton + IMU: NimBLE server, fixed attribute table, Control by indicate, BMI270 FIFO at 1600 Hz | **runs.** 2026-09-02: connects first try, 15 ms interval, 2M PHY, 89 notifications/s with zero loss across six connections, IMU_SET_RATE proven, reconnects after a device reset on its own. Harness and hour soak remain |
+| 2 | Skeleton + IMU: NimBLE server, fixed attribute table, Control by indicate, BMI270 FIFO at 1600 Hz | **runs.** 2026-09-02: connects first try, 15 ms interval, 2M PHY, 89 notifications/s with zero loss, IMU_SET_RATE proven, reconnects after a device reset on its own. **Harness run** (one real finding, fixed; two host artefacts, documented). **Soak done**: 2 h 46 min, `imu 0/0` |
 | 4 | CAN: TWAI listen-only, subscription table, masks, periodic mode, batching, the ring | **runs on synthetic frames**, 2026-09-02: subscriptions, ring, batching and the phone's decode all proven at 1450 and 3000 f/s with zero loss. TWAI itself has not seen a bus |
 | 3 | GPS: CFG-VALSET 25 Hz, UBX-NAV-PVT, PPS stamping, gps stream live, `GPS_SET_RATE` | waiting on the module |
 | 5 | Bench verdict: everything at once against the real phone, an hour, numbers | **partly answered 2026-09-02 with synthetic CAN**: the whole Haltech bus plus IMU at 1600 Hz is carried with zero loss and a tenfold ring margin; the radio ceiling is ~580 notifications/s. The hour soak and a real bus remain |
