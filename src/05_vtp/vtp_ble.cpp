@@ -33,6 +33,7 @@ portMUX_TYPE g_ctrl_mux  = portMUX_INITIALIZER_UNLOCKED;
 
 uint32_t g_inert_writes    = 0;
 uint64_t g_conn_params_due = 0;
+uint64_t g_phy_due         = 0;
 
 // ---------------------------------------------------------------------------
 // Control plane state (§9)
@@ -264,6 +265,7 @@ class ServerCb : public NimBLEServerCallbacks {
     ctrl_reset();
     vtp_can_clear_table();
     g_conn_params_due = 0;
+    g_phy_due = 0;
     Serial.printf("[ble] disconnected, reason %d\n", reason);
   }
 
@@ -449,6 +451,17 @@ void vtp_ble_tick() {
     g_conn_params_due = 0;
     // §2: 15 ms, latency 0, 4 s supervision. The phone decides; this is a request.
     g_srv->updateConnParams(g_dev.conn_handle, 12, 12, 0, 400);
+    g_phy_due = vtp_now_us() + 1000000ULL;
+  }
+  if (g_phy_due && g_dev.connected && vtp_now_us() >= g_phy_due) {
+    g_phy_due = 0;
+    // §2.2: the S3 prefers 2M, but a preference set before connect negotiates
+    // nothing on its own. On the bench (2026-09-02) no PHY update ever fired
+    // and the link sat at 1M. So ask, once the parameters have settled, and
+    // a second after them so the two LL procedures cannot collide. The phone
+    // still decides.
+    const bool ok = g_srv->updatePhy(g_dev.conn_handle, BLE_GAP_LE_PHY_2M_MASK, BLE_GAP_LE_PHY_2M_MASK, 0);
+    Serial.printf("[ble] asked for 2M phy: %s\n", ok ? "sent" : "refused by the stack");
   }
 }
 

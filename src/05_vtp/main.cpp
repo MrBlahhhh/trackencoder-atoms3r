@@ -30,17 +30,27 @@ void status_line() {
   const uint32_t can_rx = c.rx_frames - g_prev_can_rx;   g_prev_can_rx = c.rx_frames;
   const uint32_t can_fwd = c.forwarded - g_prev_can_fwd; g_prev_can_fwd = c.forwarded;
 
+  // Per-second figures over the window that actually elapsed. loop() sleeps
+  // 10 ms between checks, so the window is 1.00 to 1.01 s, and dividing by
+  // one second over-read every rate here by up to 1 %. That sent the first
+  // bench evening (2026-09-02) chasing a BMI270 "1.2 % fast" that is 0.45 %
+  // fast, and rewriting a period estimator that had it right all along.
+  static uint64_t prev_now = 0;
+  const double win_s = prev_now ? (double)(now - prev_now) / 1e6 : 1.0;
+  prev_now = now;
+  #define PER_S(x) ((unsigned long)llround((double)(x) / win_s))
+
   Serial.printf("[vtp] t=%lu.%01lus conn=%d mtu=%u"
-                " | imu %uHz smp=%lu/s per=%.2fus seq=%u tx=%lu/s drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
+                " | imu %uHz smp=%lu/s per=%.2fus/%lus seq=%u tx=%lu/s drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
                 " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu ring=%u<=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s"
                 " | ctrl req=%lu busy=%lu sent=%lu fail=%lu inert=%lu"
                 " | heap %lu min %lu\n",
                 (unsigned long)(now / 1000000ULL), (unsigned long)((now / 100000ULL) % 10),
                 b.connected ? 1 : 0, b.mtu,
-                i.rate_hz, (unsigned long)imu_fps, i.period_us, g_dev.imu.seq, (unsigned long)imu_tx,
+                i.rate_hz, PER_S(imu_fps), i.period_us, (unsigned long)i.baseline_s, g_dev.imu.seq, PER_S(imu_tx),
                 (unsigned long)i.dropped, (unsigned long)i.fifo_max_bytes, (unsigned long)i.i2c_errors,
                 (unsigned long)i.overflows,
-                (unsigned long)can_rx, (unsigned long)can_fwd, (unsigned long)can_tx, (unsigned long)c.dropped,
+                PER_S(can_rx), PER_S(can_fwd), PER_S(can_tx), (unsigned long)c.dropped,
                 c.ring_held, (unsigned long)c.ring_max,
                 c.subs_installed, (unsigned long)c.bus_errors, (unsigned long)c.err_passive,
                 (unsigned long)c.bus_off, (unsigned long)(c.rx_missed + c.rx_overrun),

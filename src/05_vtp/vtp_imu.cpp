@@ -65,17 +65,23 @@ double   g_period = 1e6 / VTP_IMU_DEFAULT_HZ;   // us, measured after the first 
 bool     g_order_swapped = false;
 int32_t  g_rest_mg = -1;
 
-// Sampling schedule (§7)
+// Sampling schedule (§7). The period is the slope of the longest baseline the
+// schedule has, from the first window's envelope point to the latest one's.
+// Each end carries at most a sample interval of read jitter, so the error
+// shrinks as 1/elapsed and there is nothing to converge. The anchor is the
+// latest envelope point, so phase error is bounded by one window's jitter.
 struct Sched {
   bool     valid;
-  uint64_t anchor;      // estimated acquisition time of sample k_anchor
+  uint64_t anchor;      // acquisition time of sample k_anchor: the latest envelope point
   uint64_t k_anchor;
-  int64_t  win_min;     // smallest (bound - estimate) seen this window
+  bool     have_base;
+  uint64_t base_t;      // the first envelope point, where the baseline starts
+  uint64_t base_k;
+  int64_t  win_min;     // smallest (observation - estimate) this window
   uint64_t k_win_min;
+  int64_t  t_win_min;   // the observation that produced it
   uint64_t win_start;
-  bool     have_prev;
-  int64_t  prev_min;
-  uint64_t prev_k;
+  uint32_t windows;     // closed since the schedule started
 } g_s;
 
 uint64_t g_k_total = 0;          // samples taken since the schedule last restarted
@@ -152,38 +158,41 @@ uint64_t sched_time_of(uint64_t k) {
 
 // One observation per drain: this read happened after sample k_last was taken.
 void sched_observe(uint64_t t_read, uint64_t k_last) {
+  const int64_t t_obs = (int64_t)t_read - READ_LATENCY_US;
   if (!g_s.valid) {
     g_s.valid = true;
-    g_s.anchor = t_read - (uint64_t)READ_LATENCY_US;
+    g_s.anchor = (uint64_t)t_obs;
     g_s.k_anchor = k_last;
+    g_s.have_base = false;
     g_s.win_min = INT64_MAX;
     g_s.win_start = t_read;
-    g_s.have_prev = false;
+    g_s.windows = 0;
     return;
   }
-  const int64_t est = (int64_t)sched_time_of(k_last);
-  const int64_t err = (int64_t)t_read - READ_LATENCY_US - est;
-  if (err < g_s.win_min) { g_s.win_min = err; g_s.k_win_min = k_last; }
+  const int64_t err = t_obs - (int64_t)sched_time_of(k_last);
+  if (err < g_s.win_min) { g_s.win_min = err; g_s.k_win_min = k_last; g_s.t_win_min = t_obs; }
   if (t_read - g_s.win_start < WINDOW_US) return;
 
-  // Window closed. The minimum sits on the lower envelope of the error, which
-  // is linear in k with slope (true period - g_period). Two windows give the
-  // slope; folding the minimum into the anchor keeps the error near zero.
+  // Window closed. Its minimum is the read that happened soonest after its
+  // sample, which is the closest thing to the sample's own time this side of
+  // the I2C bus can see.
   if (g_s.win_min != INT64_MAX) {
-    double delta = 0;
-    if (g_s.have_prev && g_s.k_win_min > g_s.prev_k) {
-      double slope = (double)(g_s.win_min - g_s.prev_min) / (double)(g_s.k_win_min - g_s.prev_k);
-      const double lim = g_period * 0.01;
-      if (slope > lim) slope = lim;
-      if (slope < -lim) slope = -lim;
-      delta = 0.5 * slope;   // half gain: settles in a few windows without ringing
-      g_period += delta;
+    if (!g_s.have_base) {
+      g_s.base_t = (uint64_t)g_s.t_win_min;
+      g_s.base_k = g_s.k_win_min;
+      g_s.have_base = true;
+    } else if (g_s.k_win_min > g_s.base_k) {
+      // The period is the baseline's slope, end to end. The first version of
+      // this took half of each window's residual slope; it converged to the
+      // same 622.5 us this does, and was replaced anyway because a ratio over
+      // the whole run has no gain to tune and nothing to stall in. (The bench
+      // note that it had "stalled" was a misread console: see main.cpp.)
+      const double p = (double)(g_s.t_win_min - (int64_t)g_s.base_t) / (double)(g_s.k_win_min - g_s.base_k);
+      if (p > 0.5 * g_period && p < 2.0 * g_period) g_period = p;   // else a discontinuity slipped past
     }
-    const int64_t dk = (int64_t)(g_s.k_win_min - g_s.k_anchor);
-    g_s.anchor = (uint64_t)((int64_t)g_s.anchor + g_s.win_min - llround((double)dk * delta));
-    g_s.have_prev = true;
-    g_s.prev_min = 0;
-    g_s.prev_k = g_s.k_win_min;
+    g_s.anchor = (uint64_t)g_s.t_win_min;   // phase from the latest point, period from the baseline
+    g_s.k_anchor = g_s.k_win_min;
+    g_s.windows++;
   }
   g_s.win_min = INT64_MAX;
   g_s.win_start = t_read;
@@ -470,6 +479,7 @@ void vtp_imu_get_stats(VtpImuStats* o) {
   o->overflows = g_st.overflows;
   o->fifo_max_bytes = g_st.fifo_max;
   o->period_us = g_period;
+  o->baseline_s = (g_s.valid && g_s.have_base) ? (uint32_t)((g_s.anchor - g_s.base_t) / 1000000ULL) : 0;
   o->rate_hz = g_rate;
   o->order_swapped = g_order_swapped;
   o->rest_mg = g_rest_mg;

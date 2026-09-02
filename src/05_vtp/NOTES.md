@@ -74,9 +74,11 @@ One line a second. Every counter is since boot unless it says `/s`.
 [vtp] t=12.3s conn=1 mtu=247 | imu 1600Hz smp=1600/s per=625.02us seq=1234 tx=89/s drop=0 fifo<=432 i2cerr=0 ovf=0 | can rx=512/s fwd=512/s tx=33/s drop=0 ring=4<=31 subs=1 err=0 pass=0 off=0 miss=0 | ctrl req=3 busy=0 sent=3 fail=0 inert=0 | heap 180000 min 170000
 ```
 
-- `imu smp/s` should sit at the ODR. `per` is the estimated sample period
-  and should converge on 625.00 µs within a few seconds of connect and stay
-  there. `drop` counts samples lost to FIFO overflow or an I2C error.
+- `imu smp/s` should sit within a percent of the ODR: this BMI270 runs 0.4 %
+  fast at every rate tried. `per=` is the measured sample period over the
+  baseline whose length follows the slash; it settles within a window and the
+  slash number is how long it has been measured over. `drop` counts samples
+  lost to FIFO overflow or an I2C error.
   `fifo<=` is the high-water mark of bytes read in one drain. `ovf` is FIFO
   overflows.
 - `can rx` is what TWAI delivered, `fwd` what passed the subscription table,
@@ -139,18 +141,19 @@ rate before deciding what the app should subscribe to.
 
 | | want | measured 2026-09-02 | where |
 |---|---|---|---|
-| IMU samples/s at 1600 | 1600 ± 1, `drop=0`, `i2cerr=0`, `ovf=0` over 10 min | **1616–1621/s**, all three zero over ~7 min. The BMI270's oscillator runs ~1.2 % fast; that is the chip, not a bug | console |
-| IMU period estimate | the chip's true period, no steps | settling at **622.5 µs** (1606 Hz) after 5 min, still converging toward ~618. No steps. The 625.00 written here before was the nominal, not the chip | console `per=` |
+| IMU samples/s at 1600 | 1600 ± 1, `drop=0`, `i2cerr=0`, `ovf=0` over 10 min | **~1607/s**, all three zero over ~7 min. The BMI270 runs 0.45 % fast. The console said 1616–1621 that evening because its window was 1.00–1.01 s and it divided by one; fixed | console |
+| IMU period estimate | the chip's true period, no steps | **622.50 µs** (1606.4 Hz), stable to 0.01 µs over a 114 s baseline, no steps. Agrees with the rig's own `seq` rate and with the phone's arrival rate to 0.05 %. The 625.00 written here before was the nominal, not the chip | console `per=` |
 | IMU notifications/s | ~89 at MTU 247, none failed | **90/s**, `fail=0`; phone sees 89.2/s arrive | console `tx=` |
 | CAN rx vs sent | equal, `miss=0`, `drop=0` at 500 f/s and at 1000 f/s | not run, no bus. `pass=1 BUS-NOT-OK` with nothing attached is expected | console + CANable log |
 | CAN ring depth | high-water well under 256 with the phone connected | not run | console `ring=` |
 | Haltech frame rate | whatever it is, per identifier | not run | console `rx=`, CANable log |
 | CAN timestamp jitter | under 1 ms end-of-frame to stamp | not run | scope on RX, or PPS-stamped generator later |
 | Connection interval | what the Moto grants; requested 15 ms | **15.00 ms**, latency 0, timeout 5000 ms. Android walks 7.5 → 45 → 15 across the first two seconds | console `onConnParamsUpdate` |
-| PHY | 2M if the phone will | **1M.** No PHY update event fired; the `setDefaultPhy` preference alone does not negotiate one | console `onPhyUpdate` |
-| TIME_SYNC delay floor | a number | **34.9 ms** and 41.7 ms on two connections; device processing 19–22 µs | phone logcat |
-| Reconnect | seq 0, no gap, table empty | clean twice. Disconnect reason 531 (remote terminated) | both |
-| Heap | `min` flat after the first minute | **204 KB free, min 202 KB**, flat across three connections | console |
+| PHY | 2M if the phone will | **2M**, once asked for outright a second after the conn-params request. The `setDefaultPhy` preference alone negotiated nothing (first run, 1M) | console `onPhyUpdate` |
+| TIME_SYNC delay floor | a number | **10.2 ms**, 34.9 ms and 41.7 ms across connections; device processing 19–22 µs | phone logcat |
+| Reconnect | seq 0, no gap, table empty | clean four times: two phone-side force-stops (reason 531), two device-side resets from a reflash, where the phone noticed via supervision timeout and was back within ~10 s with no gap | both |
+| IMU_SET_RATE | rate changes, Info says so, no gap | **400 Hz on request**, `ok`, `acc_conf 0xaa`, smp 401–403/s, per 2490.27 µs, 22–23 notifications/s. Same 0.4 % oscillator error as at 1600 | both |
+| Heap | `min` flat after the first minute | **204 KB free, min 202 KB**, flat across five connections and two reflashes | console |
 | Harness | exit 0 | not run | report.md |
 
 ## Compromises, stated
