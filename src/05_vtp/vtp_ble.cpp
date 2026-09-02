@@ -1,0 +1,464 @@
+// NimBLE GATT server for VTP/1.
+//
+// The attribute table is fixed (§4.1): all seven characteristics exist
+// whatever the capability bits say. gps is inert on this build (its CCCD
+// accepts a write and nothing is ever sent on it), monitor_values rejects
+// writes, aiding discards them.
+//
+// One deviation, stated: NimBLE-Arduino 2.x gives an onWrite callback no way
+// to return an ATT error, so monitor_values is declared write-with-encryption.
+// An unencrypted write gets the ATT "insufficient encryption" error the spec
+// asks for; a bonded, encrypted client's write is accepted and ignored.
+
+#include "vtp_ble.h"
+#include "vtp_imu.h"
+#include "vtp_can.h"
+
+#include <NimBLEDevice.h>
+#include <string.h>
+
+namespace {
+
+NimBLEServer*         g_srv      = nullptr;
+NimBLECharacteristic* g_info_chr = nullptr;
+NimBLECharacteristic* g_gps_chr  = nullptr;
+NimBLECharacteristic* g_can_chr  = nullptr;
+NimBLECharacteristic* g_imu_chr  = nullptr;
+NimBLECharacteristic* g_ctrl_chr = nullptr;
+NimBLECharacteristic* g_mon_chr  = nullptr;
+NimBLECharacteristic* g_aid_chr  = nullptr;
+
+TaskHandle_t g_ctrl_task = nullptr;
+portMUX_TYPE g_ctrl_mux  = portMUX_INITIALIZER_UNLOCKED;
+
+uint32_t g_inert_writes    = 0;
+uint64_t g_conn_params_due = 0;
+
+// ---------------------------------------------------------------------------
+// Control plane state (§9)
+// ---------------------------------------------------------------------------
+
+struct CtrlSlot {
+  volatile bool pending;
+  uint8_t  buf[VTP_CONTROL_RESPONSE_SIZE + VTP_TIME_SYNC_SIZE];
+  uint8_t  len;
+  uint64_t since;
+};
+
+struct Ctrl {
+  volatile bool ind_enabled;    // client enabled indications on Control (§9.4)
+  volatile bool owed;           // a response is owed: request accepted, not yet handed to the transport
+  volatile bool ind_inflight;   // an indication is out and unconfirmed; the link carries one at a time
+  uint64_t inflight_since;
+  CtrlSlot main_slot;           // the response to the accepted request
+  CtrlSlot busy_slot;           // the one `busy` refusal we can hold (§9)
+  uint32_t requests, busy, discarded, sent, failed;
+} g_ctrl;
+
+void ctrl_reset() {
+  portENTER_CRITICAL(&g_ctrl_mux);
+  g_ctrl.main_slot.pending = false;
+  g_ctrl.busy_slot.pending = false;
+  portEXIT_CRITICAL(&g_ctrl_mux);
+  g_ctrl.owed = false;
+  g_ctrl.ind_enabled = false;
+  g_ctrl.ind_inflight = false;
+}
+
+// Composes a response into a slot. Called inside g_ctrl_mux.
+void slot_fill(CtrlSlot& s, uint8_t op, uint8_t tag, uint8_t status,
+               const uint8_t* detail, size_t dlen) {
+  vtp_control_response_t r;
+  r.opcode = op;
+  r.tag = tag;
+  r.status = status;
+  r.detail = detail;
+  r.detail_len = dlen;
+  int n = vtp_encode_control_response(&r, s.buf, sizeof s.buf);
+  if (n < 0) {
+    // Unreachable for what this file passes; refuse rather than send garbage.
+    s.buf[0] = op; s.buf[1] = tag; s.buf[2] = VTP_STATUS_BAD_PARAMS;
+    n = VTP_CONTROL_RESPONSE_SIZE;
+  }
+  s.len = (uint8_t)n;
+  s.since = vtp_now_us();
+  s.pending = true;
+}
+
+inline uint16_t rd16(const uint8_t* p) { return (uint16_t)(p[0] | (p[1] << 8)); }
+inline uint32_t rd32(const uint8_t* p) {
+  return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+// Dispatches one request. The owning capability is checked before a single
+// parameter byte is looked at (§9): a malformed request for a role this
+// device lacks is unsupported_opcode, never bad_params.
+uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
+                       uint8_t* detail, size_t* dlen) {
+  *dlen = 0;
+  const uint32_t caps = g_dev.caps;
+
+  switch (op) {
+  case 0x01:  // CAN_RESET
+    if (!(caps & VTP_CAPABILITIES_CAN)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    return vtp_can_reset();
+
+  case 0x02:  // CAN_SUBSCRIBE  id:u32 mode:u8 arg:u16
+    if (!(caps & VTP_CAPABILITIES_CAN)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    if (n != 7) return VTP_STATUS_BAD_PARAMS;
+    return vtp_can_subscribe(rd32(prm), 0x3FFFFFFFu, prm[4], rd16(prm + 5));
+
+  case 0x03:  // CAN_SUBSCRIBE_MASK  id:u32 mask:u32 mode:u8 arg:u16
+    if (!(caps & VTP_CAPABILITIES_MASKED_SUBSCRIPTIONS)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    if (n != 11) return VTP_STATUS_BAD_PARAMS;
+    return vtp_can_subscribe(rd32(prm), rd32(prm + 4), prm[8], rd16(prm + 9));
+
+  case 0x04:  // CAN_UNSUBSCRIBE  id:u32 mask:u32
+    if (!(caps & VTP_CAPABILITIES_CAN)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    if (n != 8) return VTP_STATUS_BAD_PARAMS;
+    return vtp_can_unsubscribe(rd32(prm), rd32(prm + 4));
+
+  case 0x10:  // GPS_SET_RATE  hz:u16
+    if (!(caps & VTP_CAPABILITIES_GPS)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    return VTP_STATUS_BAD_PARAMS;   // no build sets the gps bit yet
+
+  case 0x20: {  // IMU_SET_RATE  hz:u16  (§9.6)
+    if (!(caps & VTP_CAPABILITIES_IMU)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    if (n != 2) return VTP_STATUS_BAD_PARAMS;
+    const uint16_t hz = rd16(prm);
+    if (hz > g_dev.imu_max_rate_hz) return VTP_STATUS_RATE_EXCEEDED;
+    if (hz != 0 && !vtp_imu_rate_supported(hz)) return VTP_STATUS_BAD_PARAMS;
+    vtp_imu_request_rate(hz);
+    return VTP_STATUS_OK;
+  }
+
+  case 0x30: {  // TIME_SYNC  (§9.5): no owning capability
+    vtp_time_sync_t ts;
+    ts.t_device_rx = t_rx;
+    ts.t_device_tx = vtp_now_us();
+    const int m = vtp_encode_time_sync(&ts, detail, VTP_TIME_SYNC_SIZE);
+    if (m != VTP_TIME_SYNC_SIZE) return VTP_STATUS_BAD_PARAMS;  // unreachable: tx >= rx by construction
+    *dlen = VTP_TIME_SYNC_SIZE;
+    return VTP_STATUS_OK;
+  }
+
+  default:
+    return VTP_STATUS_UNSUPPORTED_OPCODE;
+  }
+}
+
+// The sender. Indications go out from here, never from inside a GATT
+// callback, and one at a time: a response composed while the previous
+// indication is unconfirmed waits for the confirmation (§9).
+void ctrl_pump() {
+  if (!g_dev.connected) {
+    ctrl_reset();
+    return;
+  }
+  const uint64_t now = vtp_now_us();
+  if (g_ctrl.ind_inflight) {
+    if (now - g_ctrl.inflight_since < 3000000ULL) return;
+    g_ctrl.ind_inflight = false;   // the stack never confirmed; do not wedge the control plane on it
+  }
+
+  uint8_t  buf[sizeof g_ctrl.main_slot.buf];
+  uint8_t  len = 0;
+  bool     is_main = false;
+  uint64_t since = 0;
+
+  portENTER_CRITICAL(&g_ctrl_mux);
+  if (g_ctrl.main_slot.pending) {
+    memcpy(buf, g_ctrl.main_slot.buf, g_ctrl.main_slot.len);
+    len = g_ctrl.main_slot.len; since = g_ctrl.main_slot.since; is_main = true;
+  } else if (g_ctrl.busy_slot.pending) {
+    memcpy(buf, g_ctrl.busy_slot.buf, g_ctrl.busy_slot.len);
+    len = g_ctrl.busy_slot.len; since = g_ctrl.busy_slot.since; is_main = false;
+  }
+  portEXIT_CRITICAL(&g_ctrl_mux);
+  if (!len) return;
+
+  const bool ok = g_ctrl_chr->indicate(buf, len, g_dev.conn_handle);
+  if (ok) {
+    portENTER_CRITICAL(&g_ctrl_mux);
+    (is_main ? g_ctrl.main_slot : g_ctrl.busy_slot).pending = false;
+    portEXIT_CRITICAL(&g_ctrl_mux);
+    g_ctrl.ind_inflight = true;
+    g_ctrl.inflight_since = now;
+    if (is_main) g_ctrl.owed = false;   // handed to the transport: the send, not the confirmation (§9)
+    g_ctrl.sent++;
+  } else if (now - since > 2000000ULL) {
+    portENTER_CRITICAL(&g_ctrl_mux);
+    (is_main ? g_ctrl.main_slot : g_ctrl.busy_slot).pending = false;
+    portEXIT_CRITICAL(&g_ctrl_mux);
+    if (is_main) g_ctrl.owed = false;
+    g_ctrl.failed++;
+    Serial.printf("[ble] control indication gave up after 2 s\n");
+  }
+}
+
+void ctrl_task(void*) {
+  for (;;) {
+    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(5));
+    ctrl_pump();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Info (§4): rebuilt on every read so the rate in effect is what is read back
+// (§9.6). The encoder refuses an Info that breaks the capability matrix.
+// ---------------------------------------------------------------------------
+
+void info_refresh() {
+  vtp_info_t i;
+  memset(&i, 0, sizeof i);
+  i.protocol_major = VTP_MAJOR;
+  i.protocol_minor = VTP_MINOR;
+  i.capabilities = g_dev.caps;
+  i.gps_rate_hz = 0;
+  i.gps_max_rate_hz = 0;
+  i.can_subscription_slots = g_dev.can_slots;
+  i.can_max_frames_per_s = g_dev.can_max_fps;
+  i.imu_rate_hz = g_dev.imu_rate_hz;
+  i.imu_max_rate_hz = g_dev.imu_max_rate_hz;
+  i.obd_poll_slots = 0;
+  i.clock_flags = g_dev.clock_flags;
+  i.reserved_22 = 0;
+
+  uint8_t b[VTP_INFO_SIZE];
+  const int n = vtp_encode_info(&i, b, sizeof b);
+  if (n == VTP_INFO_SIZE) {
+    g_info_chr->setValue(b, (size_t)n);
+  } else {
+    Serial.printf("[ble] Info refused by the encoder, caps 0x%08lx: the capability matrix is broken\n",
+                  (unsigned long)g_dev.caps);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Callbacks
+// ---------------------------------------------------------------------------
+
+class ServerCb : public NimBLEServerCallbacks {
+  void onConnect(NimBLEServer* s, NimBLEConnInfo& ci) override {
+    g_dev.conn_handle = ci.getConnHandle();
+    g_dev.att_mtu = ci.getMTU();
+    g_dev.gps.subscribed = false;
+    g_dev.can.subscribed = false;
+    g_dev.imu.subscribed = false;
+    g_dev.gps.begin_connection();   // §8.2: seq 0 on the first notification of a connection
+    g_dev.can.begin_connection();
+    g_dev.imu.begin_connection();
+    ctrl_reset();
+    vtp_can_clear_table();          // §9.1: a client always finds an empty table
+    g_dev.connected = true;
+    s->setDataLen(ci.getConnHandle(), 251);              // §2.1
+    g_conn_params_due = vtp_now_us() + 1500000ULL;      // §2.3: ask once the phone has done its own update
+    Serial.printf("[ble] connected, handle %u, mtu %u\n", ci.getConnHandle(), ci.getMTU());
+  }
+
+  void onDisconnect(NimBLEServer* s, NimBLEConnInfo& ci, int reason) override {
+    g_dev.connected = false;
+    g_dev.gps.subscribed = false;
+    g_dev.can.subscribed = false;
+    g_dev.imu.subscribed = false;
+    ctrl_reset();
+    vtp_can_clear_table();
+    g_conn_params_due = 0;
+    Serial.printf("[ble] disconnected, reason %d\n", reason);
+  }
+
+  void onMTUChange(uint16_t mtu, NimBLEConnInfo& ci) override {
+    g_dev.att_mtu = mtu;
+    Serial.printf("[ble] mtu %u -> payload %u: imu %u samples/notification, can %u frames\n",
+                  mtu, (unsigned)vtp_payload_cap(),
+                  (unsigned)((vtp_payload_cap() > VTP_IMU_HEADER_SIZE) ? (vtp_payload_cap() - VTP_IMU_HEADER_SIZE) / VTP_IMU_SAMPLE_SIZE : 0),
+                  (unsigned)((vtp_payload_cap() > VTP_CAN_HEADER_SIZE) ? (vtp_payload_cap() - VTP_CAN_HEADER_SIZE) / (VTP_CAN_RECORD_SIZE + 8) : 0));
+  }
+
+  void onConnParamsUpdate(NimBLEConnInfo& ci) override {
+    Serial.printf("[ble] conn params: interval %.2f ms, latency %u, timeout %u ms\n",
+                  ci.getConnInterval() * 1.25, ci.getConnLatency(), ci.getConnTimeout() * 10);
+  }
+
+  void onPhyUpdate(NimBLEConnInfo& ci, uint8_t tx, uint8_t rx) override {
+    Serial.printf("[ble] phy tx %u rx %u (1 = 1M, 2 = 2M)\n", tx, rx);
+  }
+};
+
+class StreamCb : public NimBLECharacteristicCallbacks {
+  VtpStream& s;
+ public:
+  explicit StreamCb(VtpStream& st) : s(st) {}
+  void onSubscribe(NimBLECharacteristic* c, NimBLEConnInfo& ci, uint16_t subValue) override {
+    s.subscribed = (subValue & 0x0001) != 0;
+    Serial.printf("[ble] %s notifications %s\n", s.name, s.subscribed ? "on" : "off");
+  }
+};
+
+class InfoCb : public NimBLECharacteristicCallbacks {
+  void onRead(NimBLECharacteristic* c, NimBLEConnInfo& ci) override { info_refresh(); }
+};
+
+class InertCb : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo& ci) override { g_inert_writes++; }
+};
+
+class CtrlCb : public NimBLECharacteristicCallbacks {
+  void onSubscribe(NimBLECharacteristic* c, NimBLEConnInfo& ci, uint16_t subValue) override {
+    g_ctrl.ind_enabled = (subValue & 0x0002) != 0;
+    Serial.printf("[ble] control indications %s\n", g_ctrl.ind_enabled ? "on" : "off");
+  }
+
+  void onStatus(NimBLECharacteristic* c, NimBLEConnInfo& ci, int code) override {
+    g_ctrl.ind_inflight = false;
+    if (code != 0 && code != BLE_HS_EDONE) {
+      g_ctrl.failed++;
+      Serial.printf("[ble] indication status %d\n", code);
+    }
+    if (g_ctrl_task) xTaskNotifyGive(g_ctrl_task);
+  }
+
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo& ci) override {
+    const uint64_t t_rx = vtp_now_us();   // §9.5: the clock when the write arrived, before anything else
+    NimBLEAttValue v = c->getValue();
+    const uint8_t* p = v.data();
+    const size_t n = v.size();
+    g_ctrl.requests++;
+
+    if (n < 2) { g_ctrl.discarded++; return; }                // no tag to echo
+    const uint8_t op = p[0], tag = p[1];
+
+    if (!g_ctrl.ind_enabled) { g_ctrl.discarded++; return; }  // §9.4: cannot be answered, so not applied
+
+    if (g_ctrl.owed) {                                        // §9: one outstanding; refuse, do not apply
+      bool room;
+      portENTER_CRITICAL(&g_ctrl_mux);
+      room = !g_ctrl.busy_slot.pending;
+      if (room) slot_fill(g_ctrl.busy_slot, op, tag, VTP_STATUS_BUSY, nullptr, 0);
+      portEXIT_CRITICAL(&g_ctrl_mux);
+      if (room) g_ctrl.busy++; else g_ctrl.discarded++;
+      if (g_ctrl_task) xTaskNotifyGive(g_ctrl_task);
+      return;
+    }
+
+    g_ctrl.owed = true;
+    uint8_t detail[VTP_TIME_SYNC_SIZE];
+    size_t dlen = 0;
+    const uint8_t status = handle_request(op, p + 2, n - 2, t_rx, detail, &dlen);
+    portENTER_CRITICAL(&g_ctrl_mux);
+    slot_fill(g_ctrl.main_slot, op, tag, status, dlen ? detail : nullptr, dlen);
+    portEXIT_CRITICAL(&g_ctrl_mux);
+    if (g_ctrl_task) xTaskNotifyGive(g_ctrl_task);
+  }
+};
+
+ServerCb g_server_cb;
+InfoCb   g_info_cb;
+InertCb  g_inert_cb;
+CtrlCb   g_ctrl_cb;
+StreamCb g_gps_cb(g_dev.gps);
+StreamCb g_can_cb(g_dev.can);
+StreamCb g_imu_cb(g_dev.imu);
+
+}  // namespace
+
+// ---------------------------------------------------------------------------
+// Public
+// ---------------------------------------------------------------------------
+
+bool vtp_stream_send(VtpStream& s, const uint8_t* buf, size_t len) {
+  NimBLECharacteristic* c =
+      (&s == &g_dev.imu) ? g_imu_chr : (&s == &g_dev.can) ? g_can_chr : g_gps_chr;
+  if (!c || !g_dev.connected || !s.subscribed) return false;
+  const bool ok = c->notify(buf, len, g_dev.conn_handle);
+  if (ok) {
+    s.seq++;            // §8.2: counts notifications the transport accepted
+    s.total_tx++;
+    s.tx_window++;
+  } else {
+    s.total_fail++;
+  }
+  return ok;
+}
+
+void vtp_ble_begin() {
+  NimBLEDevice::init(VTP_DEVICE_NAME);
+  NimBLEDevice::setMTU(247);
+  NimBLEDevice::setPower(9);
+  NimBLEDevice::setDefaultPhy(BLE_GAP_LE_PHY_1M_MASK | BLE_GAP_LE_PHY_2M_MASK,
+                              BLE_GAP_LE_PHY_1M_MASK | BLE_GAP_LE_PHY_2M_MASK);   // §2.2
+
+  g_srv = NimBLEDevice::createServer();
+  g_srv->setCallbacks(&g_server_cb);
+  g_srv->advertiseOnDisconnect(true);
+
+  NimBLEService* svc = g_srv->createService(VTP_SERVICE_UUID);
+  g_info_chr = svc->createCharacteristic(VTP_CHAR_INFO_UUID, NIMBLE_PROPERTY::READ, VTP_INFO_SIZE);
+  g_gps_chr  = svc->createCharacteristic(VTP_CHAR_GPS_UUID, NIMBLE_PROPERTY::NOTIFY, 128);
+  g_can_chr  = svc->createCharacteristic(VTP_CHAR_CAN_UUID, NIMBLE_PROPERTY::NOTIFY, 256);
+  g_imu_chr  = svc->createCharacteristic(VTP_CHAR_IMU_UUID, NIMBLE_PROPERTY::NOTIFY, 256);
+  g_ctrl_chr = svc->createCharacteristic(VTP_CHAR_CONTROL_UUID,
+                                         NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::INDICATE, 64);
+  g_mon_chr  = svc->createCharacteristic(VTP_CHAR_MONITOR_VALUES_UUID,
+                                         NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC, 128);
+  g_aid_chr  = svc->createCharacteristic(VTP_CHAR_AIDING_UUID, NIMBLE_PROPERTY::WRITE_NR, 256);
+
+  g_info_chr->setCallbacks(&g_info_cb);
+  g_gps_chr->setCallbacks(&g_gps_cb);
+  g_can_chr->setCallbacks(&g_can_cb);
+  g_imu_chr->setCallbacks(&g_imu_cb);
+  g_ctrl_chr->setCallbacks(&g_ctrl_cb);
+  g_mon_chr->setCallbacks(&g_inert_cb);
+  g_aid_chr->setCallbacks(&g_inert_cb);
+  svc->start();
+
+  // §3.4 Device Information: what answers "which firmware is this" to generic tools.
+  NimBLEService* dis = g_srv->createService(NimBLEUUID((uint16_t)0x180A));
+  dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A29), NIMBLE_PROPERTY::READ)->setValue("mini-r53-logger");
+  dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A24), NIMBLE_PROPERTY::READ)->setValue("AtomS3R Ext VTP rig");
+  dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A26), NIMBLE_PROPERTY::READ)->setValue(VTP_FW_BUILD " vtp1@6a67515");
+  dis->start();
+
+  info_refresh();
+
+  // §3.3: the service UUID in the advertisement, the three-byte service data
+  // in the scan response. 128-bit UUID (18) + flags (3) + 8-char name (10)
+  // is exactly the 31 bytes an advertisement holds.
+  const uint8_t sd[3] = { VTP_MINOR, (uint8_t)(g_dev.caps & 0xFF), 0 };
+  NimBLEAdvertisementData ad;
+  ad.setFlags(BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP);
+  ad.addServiceUUID(NimBLEUUID(VTP_SERVICE_UUID));
+  ad.setName(VTP_DEVICE_NAME);
+  NimBLEAdvertisementData sr;
+  sr.setServiceData(NimBLEUUID(VTP_SERVICE_UUID), sd, sizeof sd);
+
+  NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
+  adv->setAdvertisementData(ad);
+  adv->setScanResponseData(sr);
+  adv->enableScanResponse(true);
+  adv->start();
+
+  xTaskCreatePinnedToCore(ctrl_task, "vtp_ctrl", 4096, nullptr, 4, &g_ctrl_task, 0);
+
+  Serial.printf("[ble] advertising %s, service %s, caps 0x%08lx\n",
+                VTP_DEVICE_NAME, VTP_SERVICE_UUID, (unsigned long)g_dev.caps);
+}
+
+void vtp_ble_tick() {
+  if (g_conn_params_due && g_dev.connected && vtp_now_us() >= g_conn_params_due) {
+    g_conn_params_due = 0;
+    // §2: 15 ms, latency 0, 4 s supervision. The phone decides; this is a request.
+    g_srv->updateConnParams(g_dev.conn_handle, 12, 12, 0, 400);
+  }
+}
+
+void vtp_ble_get_stats(VtpBleStats* o) {
+  o->connected = g_dev.connected;
+  o->mtu = g_dev.att_mtu;
+  o->ctrl_requests = g_ctrl.requests;
+  o->ctrl_busy = g_ctrl.busy;
+  o->ctrl_discarded = g_ctrl.discarded;
+  o->ctrl_sent = g_ctrl.sent;
+  o->ctrl_failed = g_ctrl.failed;
+  o->inert_writes = g_inert_writes;
+}

@@ -228,12 +228,16 @@ src/01_imu/         BMI270 at 200 Hz, six-position sign check
 src/02_gps/         M10 at 25 Hz, UBX-NAV-PVT, epoch jitter
 src/03_can/         TWAI at 500 kbps against the USB adapter
 src/04_combined/    all three on one 40 ms tick, with a timing histogram
+src/05_vtp/         the rig as a VTP/1 BLE device: IMU at 1600 Hz, CAN, Control
+lib/vtp1/           vendored VTP/1 reference encoder, pinned to one spec commit
+PLAN.md             VTP adoption, firmware side: phases, status, decisions
 ```
 
-`platformio.ini` has one env per directory. **The sketches are not written
-yet** — each `src/` directory has a note describing what it has to do and
-nothing else. `pins.h` is real, and it is the file that matters: the point of
-this rig is that only that file changes when the carrier boards land.
+`platformio.ini` has one env per directory. The `01`–`04` sketches are not
+written; each `src/` directory has a note describing what it has to do and
+nothing else. `05_vtp` is written and is the default env. `pins.h` is real,
+and it is the file that matters: the point of this rig is that only that file
+changes when the carrier boards land.
 
 ---
 
@@ -278,6 +282,13 @@ coming with you.
 driver, then a real bus against the USB adapter. Poll `twai_read_alerts()` and
 print every alert. An error-passive transceiver nobody is watching looks exactly
 like a quiet bus.
+
+**`05_vtp`** — the rig speaking [VTP/1](https://github.com/Lapsmith-app/VTP)
+over BLE, so the phone app can be tested against real hardware before the
+carrier exists. It skips the 40 ms tick: IMU and CAN each stream at their own
+ceiling (BMI270 FIFO at 1600 Hz, every CAN frame, batched). Build with
+`pio run -e vtp -t upload -t monitor`. Details, test procedure and the known
+compromises are in `src/05_vtp/NOTES.md`.
 
 **`04_combined`** — all three, one 40 ms tick, and a timing histogram. Stamp
 `esp_timer_get_time()` at the top and bottom of the loop and print p50 / p99 /

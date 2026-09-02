@@ -1,0 +1,149 @@
+# 05_vtp: the rig as a VTP/1 device
+
+The AtomS3R Ext speaking [VTP/1](https://github.com/Lapsmith-app/VTP) over
+BLE. Info, Control, IMU and CAN are live. GPS, monitor_values and aiding are
+present but inert, as the fixed attribute table requires, until the MAX-M10S
+is on the bench.
+
+Spec pinned to commit `6a67515254950592585965c80536b3c65378e136` (2026-09-01,
+v0.9 RC). The reference encoder from that commit is vendored in `lib/vtp1/`
+and the hash is `VTP_SCHEMA_COMMIT` in `vtp_device.h`. Bump both together.
+
+```
+pio run -e vtp -t upload -t monitor
+```
+
+Nothing in this directory has been compiled by anyone but the person reading
+this. Expect a first build to shake out a few names.
+
+## Files
+
+| | |
+|---|---|
+| `vtp_device.h` | tuning constants, the µs clock (`esp_timer`), per-stream seq/dropped state, `g_dev` |
+| `vtp_ble.cpp` | NimBLE server: the seven characteristics, DIS, Control request/indicate machinery, connection lifecycle |
+| `vtp_imu.cpp` | BMI270 at register level through M5Unified's I2C device: FIFO in headerless acc+gyr mode, sample-schedule estimator, batch encoder |
+| `vtp_can.cpp` | TWAI listen-only 500 kbps, subscription table with masks and periodic mode, batch encoder |
+| `main.cpp` | boot order and the one-line-a-second console status |
+| `../../lib/vtp1/` | vendored `vtp1.h`, `vtp1_generated.h`, `vtp1_encode.[ch]` |
+
+Pins come from `include/pins.h`: CAN1 on TX 6 / RX 5, IMU on the internal
+I2C M5Unified already owns.
+
+## Rates
+
+Both sensors run at their own ceiling. There is no shared tick.
+
+- **IMU 1600 Hz.** Accel and gyro share one ODR on the BMI270, and 1600 is
+  the top of the range where both are available. `IMU_SET_RATE` accepts the
+  chip's discrete set {25, 50, 100, 200, 400, 800, 1600} and 0 to stop.
+  Anything else gets `bad_params`, above 1600 gets `rate_exceeded`. Info
+  reports `imu_max_rate_hz = 1600` and the current rate.
+- **CAN, every frame.** No rate cap. Batches are flushed every 10 ms or when
+  the batch is full, whichever first. Info reports 16 subscription slots and
+  a 2000 frame/s figure that is a budget claim, not a measurement. Measure it
+  (see below) and correct the constant if it lies.
+
+Airtime at 1600 Hz IMU: 12 bytes a sample plus a 20-byte header, 18 samples
+per notification at MTU 247, so about 89 notifications/s and 20 KB/s. That is
+the load the phone has to sustain, and the first number to watch.
+
+## What the console line means
+
+One line a second. Every counter is since boot unless it says `/s`.
+
+```
+[vtp] t=12.3s conn=1 mtu=247 | imu 1600Hz smp=1600/s per=625.02us seq=1234 tx=89/s drop=0 fifo<=432 i2cerr=0 ovf=0 | can rx=512/s fwd=512/s tx=33/s drop=0 subs=0 err=0 pass=0 off=0 miss=0 | ctrl req=3 busy=0 sent=3 fail=0 inert=0 | heap 180000 min 170000
+```
+
+- `imu smp/s` should sit at the ODR. `per` is the estimated sample period
+  and should converge on 625.00 µs within a few seconds of connect and stay
+  there. `drop` counts samples lost to FIFO overflow or an I2C error.
+  `fifo<=` is the high-water mark of bytes read in one drain. `ovf` is FIFO
+  overflows.
+- `can rx` is what TWAI delivered, `fwd` what passed the subscription table,
+  `tx` notifications sent. `miss` is the driver's own missed+overrun count
+  and feeds `dropped` on the wire. `BUS-NOT-OK` appears when TWAI is not in
+  the running state.
+- `ctrl busy` is requests refused because one was still owed. `fail` is
+  indications that never confirmed. `inert` is writes to monitor_values or
+  aiding, all ignored.
+
+## Testing, in order
+
+**1. nRF Connect.** Scan for `VTP-Atom`. The scan response carries service
+data under the VTP UUID: `[minor][caps low byte][class]`, so expect
+`00 16 00` with IMU, CAN and Control set (`0x16` = CAN|IMU|Control; `0x56`
+once masked subscriptions is added, which it is when TWAI comes up). Read
+Info: 24 bytes, caps at offset 2. Enable notifications on imu
+(`56544304`) and watch the rate. Enable indications on control
+(`56544305`) and write `20 01 20 03` (IMU_SET_RATE, tag 1, 800 Hz LE); the
+indication is `20 01 00`. Write `20 02 E8 03` (1000 Hz) and get `20 02 02`
+(bad_params). Write `30 03` for TIME_SYNC.
+
+**2. The harness.** From a clone of the spec at the pinned commit:
+
+```
+uv run vtp1-harness
+uv run vtp1-harness --seconds 30 --markdown report.md
+```
+
+It reads Info, exercises the roles the device declares, and prints each
+finding beside the spec section. Exit 1 is a MUST violated. Keep the report
+in `logs/`. Windows needs a BLE adapter Python's bleak can drive; the built-in
+radio usually is.
+
+**3. The app.** `TrackEncoder VTP` (`trackencoder-vtplab`, applicationId
+`com.trackencoder.vtplab`) installs beside the production app. Connect, watch
+the IMU channels and the loss counters, then pull the USB cable mid-stream
+and check the counters say what happened.
+
+**4. CAN.** CANable on the bus at 500 kbps, terminated at its end, the Atom
+listen-only on the tap per README §6 T5. Generate a few hundred frames/s and
+compare `rx` to what the adapter sent. Then subscribe from the app or nRF
+Connect (`02 tt id(4) mode arg(2)`) and confirm `fwd` tracks the filter.
+
+## Numbers to write down
+
+| | want | where |
+|---|---|---|
+| IMU samples/s at 1600 | 1600 ± 1, `drop=0`, `i2cerr=0`, `ovf=0` over 10 min | console |
+| IMU period estimate | 625.00 µs ± 0.05, no steps | console `per=` |
+| IMU notifications/s | ~89 at MTU 247, none failed | console `tx=` |
+| CAN rx vs sent | equal, `miss=0`, `drop=0` at 500 f/s and at 1000 f/s | console + CANable log |
+| CAN timestamp jitter | under 1 ms end-of-frame to stamp | scope on RX, or PPS-stamped generator later |
+| Connection interval | what the Moto grants; requested 15 ms | console `onConnParamsUpdate` |
+| Heap | `min` flat after the first minute | console |
+| Harness | exit 0 | report.md |
+
+## Compromises, stated
+
+- **IMU acquisition time is estimated, not read.** The BMI270 FIFO in
+  headerless mode carries no sensor time. The driver anchors a schedule on
+  the first drain, then holds `t = anchor + k·period` with a window-minimum
+  envelope and a slow slope correction, so batch `t_base` is the sample's
+  place in the chip's own sequence, not the I2C readout time. Readout
+  latency is on the order of 60 µs and is constant, which is what the spec
+  asks for. A gap in the sequence ends the batch and counts in `dropped`.
+- **CAN frames are stamped in the receive task.** TWAI has no hardware RX
+  timestamp. The stamp is arrival plus queue jitter. Drain is prompt and the
+  queue is shallow, so the bound should be well under 1 ms; measure it.
+- **monitor_values rejection.** The spec wants writes to an inert
+  monitor_values refused with an ATT error. NimBLE-Arduino 2.5.1 has no hook
+  to return an arbitrary ATT error from a write callback, so the
+  characteristic is declared `WRITE | WRITE_ENC`, which makes the stack
+  refuse an unencrypted write with *insufficient authentication*. An error,
+  the wrong one. Noted for the harness report.
+- **Software-timestamped `t_device_rx` for TIME_SYNC** is taken in the write
+  callback, which is the earliest hook the stack offers.
+- **`can_max_fps = 2000`** is a claim until the bench says otherwise.
+
+## README test matrix mapping
+
+| README | here |
+|---|---|
+| T1 BMI270 at 200 Hz | superseded: 1600 Hz over the FIFO, same zero-I2C-error pass, sign check still by hand |
+| T4 / T5 CAN | unchanged, run through the VTP stream instead of a serial log |
+| T6 combined | the 40 ms tick is gone; the pass is IMU and CAN at full rate with zero drops on the wire |
+| T7 soak | one hour, harness clean, heap flat |
+| T2 / T3 GPS | waits for the module |

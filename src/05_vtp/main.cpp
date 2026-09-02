@@ -1,0 +1,85 @@
+// AtomS3R Ext as a VTP/1 device: Info, Control, IMU and CAN live; GPS inert
+// until the MAX-M10S is on the bench.
+//
+// Everything a client sees is on BLE. This serial console is for the person
+// at the bench: one status line a second, and the boot self-checks.
+
+#include <M5Unified.h>
+
+#include "vtp_device.h"
+#include "vtp_ble.h"
+#include "vtp_imu.h"
+#include "vtp_can.h"
+
+VtpDevice g_dev;
+
+namespace {
+
+uint64_t g_last_status = 0;
+uint32_t g_prev_can_rx = 0, g_prev_can_fwd = 0, g_prev_imu_frames = 0;
+
+void status_line() {
+  const uint64_t now = vtp_now_us();
+  VtpBleStats b; vtp_ble_get_stats(&b);
+  VtpImuStats i; vtp_imu_get_stats(&i);
+  VtpCanStats c; vtp_can_get_stats(&c);
+
+  const uint32_t imu_tx = g_dev.imu.tx_window; g_dev.imu.tx_window = 0;
+  const uint32_t can_tx = g_dev.can.tx_window; g_dev.can.tx_window = 0;
+  const uint32_t imu_fps = i.frames - g_prev_imu_frames; g_prev_imu_frames = i.frames;
+  const uint32_t can_rx = c.rx_frames - g_prev_can_rx;   g_prev_can_rx = c.rx_frames;
+  const uint32_t can_fwd = c.forwarded - g_prev_can_fwd; g_prev_can_fwd = c.forwarded;
+
+  Serial.printf("[vtp] t=%lu.%01lus conn=%d mtu=%u"
+                " | imu %uHz smp=%lu/s per=%.2fus seq=%u tx=%lu/s drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
+                " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s"
+                " | ctrl req=%lu busy=%lu sent=%lu fail=%lu inert=%lu"
+                " | heap %lu min %lu\n",
+                (unsigned long)(now / 1000000ULL), (unsigned long)((now / 100000ULL) % 10),
+                b.connected ? 1 : 0, b.mtu,
+                i.rate_hz, (unsigned long)imu_fps, i.period_us, g_dev.imu.seq, (unsigned long)imu_tx,
+                (unsigned long)i.dropped, (unsigned long)i.fifo_max_bytes, (unsigned long)i.i2c_errors,
+                (unsigned long)i.overflows,
+                (unsigned long)can_rx, (unsigned long)can_fwd, (unsigned long)can_tx, (unsigned long)c.dropped,
+                c.subs_installed, (unsigned long)c.bus_errors, (unsigned long)c.err_passive,
+                (unsigned long)c.bus_off, (unsigned long)(c.rx_missed + c.rx_overrun),
+                c.bus_ok ? "" : " BUS-NOT-OK",
+                (unsigned long)b.ctrl_requests, (unsigned long)b.ctrl_busy, (unsigned long)b.ctrl_sent,
+                (unsigned long)b.ctrl_failed, (unsigned long)b.inert_writes,
+                (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap());
+}
+
+}  // namespace
+
+void setup() {
+  auto cfg = M5.config();
+  cfg.internal_imu = true;
+  cfg.serial_baudrate = 115200;
+  M5.begin(cfg);
+  delay(300);
+
+  Serial.printf("\n[vtp] %s, VTP/1 schema %s\n", VTP_FW_BUILD, VTP_SCHEMA_COMMIT);
+  Serial.printf("[vtp] M5Unified board id %d, psram %lu bytes, heap %lu\n",
+                (int)M5.getBoard(), (unsigned long)ESP.getPsramSize(), (unsigned long)ESP.getFreeHeap());
+
+  g_dev.caps = VTP_CAPABILITIES_CONTROL;
+  vtp_imu_begin();   // adds the imu bit if the BMI270 answers
+  vtp_can_begin();   // adds can + masked_subscriptions if TWAI comes up
+  vtp_ble_begin();   // reads g_dev.caps: must be last
+
+  Serial.printf("[vtp] ready. caps 0x%08lx: gps %d imu %d can %d control %d masked %d\n",
+                (unsigned long)g_dev.caps,
+                !!(g_dev.caps & VTP_CAPABILITIES_GPS), !!(g_dev.caps & VTP_CAPABILITIES_IMU),
+                !!(g_dev.caps & VTP_CAPABILITIES_CAN), !!(g_dev.caps & VTP_CAPABILITIES_CONTROL),
+                !!(g_dev.caps & VTP_CAPABILITIES_MASKED_SUBSCRIPTIONS));
+}
+
+void loop() {
+  vtp_ble_tick();
+  const uint64_t now = vtp_now_us();
+  if (now - g_last_status >= 1000000ULL) {
+    g_last_status = now;
+    status_line();
+  }
+  delay(10);
+}

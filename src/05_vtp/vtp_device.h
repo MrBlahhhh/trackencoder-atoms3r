@@ -1,0 +1,122 @@
+// Shared state for the VTP/1 device: capabilities, rates, per-stream
+// bookkeeping, and the one clock everything is stamped against.
+//
+// Spec: https://github.com/Lapsmith-app/VTP at the commit below. Every
+// section number in comments across src/05_vtp refers to that SPEC.md.
+
+#pragma once
+
+#include <Arduino.h>
+#include <stdint.h>
+#include <stddef.h>
+#include "esp_timer.h"
+
+#include "vtp1.h"
+#include "vtp1_encode.h"
+
+#define VTP_SCHEMA_COMMIT "6a67515254950592585965c80536b3c65378e136"
+#define VTP_FW_BUILD      "05_vtp b1"
+#define VTP_DEVICE_NAME   "VTP-Atom"     // 8 chars: fits the advertisement beside a 128-bit UUID
+
+// ---------------------------------------------------------------------------
+// Rates and sizes
+// ---------------------------------------------------------------------------
+
+// IMU: the BMI270's ceiling where accel and gyro share one ODR. Both run at
+// the same rate because the FIFO is headerless and the spec wants one period
+// per batch. IMU_SET_RATE accepts the chip's discrete ODR set (vtp_imu.cpp).
+#define VTP_IMU_MAX_HZ       1600
+#define VTP_IMU_DEFAULT_HZ   1600
+
+// Flush an IMU batch when it fills to the MTU, or when the oldest sample in
+// it is this old. Only matters at low rates: at 1600 Hz an 18-sample batch
+// fills in 11 ms.
+#define VTP_IMU_BATCH_MAX_AGE_US  40000
+
+// How often the FIFO is drained. The BMI270 FIFO holds 170 frames (106 ms at
+// 1600 Hz); 8 ms keeps each drain to ~13 frames, about 4 ms of I2C at 400 kHz.
+#define VTP_IMU_DRAIN_MS     8
+
+// CAN: what this device can forward, not what the bus can carry. To be
+// measured in the bench verdict; until then this is the ring-buffer design
+// point, and shedding covers the rest (§9.3).
+#define VTP_CAN_SLOTS        16
+#define VTP_CAN_MAX_FPS      2000
+#define VTP_CAN_FLUSH_US     10000     // §6.1 recommends once per connection interval
+#define VTP_CAN_RING         256
+#define VTP_CAN_PSTATE       64        // (subscription, identifier) periodic-mode entries
+
+// ---------------------------------------------------------------------------
+// The clock (§8.1): esp_timer, microseconds since boot, 64-bit, monotonic,
+// unaffected by BLE connections. Never disciplined to GNSS here; if a GPS
+// with PPS lands, it maps UTC onto this clock rather than steering it.
+// ---------------------------------------------------------------------------
+
+static inline uint64_t vtp_now_us() { return (uint64_t)esp_timer_get_time(); }
+
+// ---------------------------------------------------------------------------
+// Per-stream bookkeeping (§8.2, §8.3)
+// ---------------------------------------------------------------------------
+
+struct VtpStream {
+  const char* name;
+  volatile bool subscribed;      // CCCD notify enabled by the client
+  volatile bool reset_pending;   // set at connect; first notification carries seq 0
+  uint16_t seq;                  // next seq to put on the wire
+  uint32_t dropped;              // accepted then discarded since the previous notification
+  bool     shedding;             // CAN only: dropping right now (§6.3)
+  uint32_t total_tx, total_fail, total_dropped, tx_window;
+
+  explicit VtpStream(const char* n)
+    : name(n), subscribed(false), reset_pending(false), seq(0), dropped(0),
+      shedding(false), total_tx(0), total_fail(0), total_dropped(0), tx_window(0) {}
+
+  void begin_connection() { reset_pending = true; }
+
+  // Called by the owning task right before it builds a notification.
+  void apply_reset() {
+    if (reset_pending) { reset_pending = false; seq = 0; dropped = 0; shedding = false; }
+  }
+
+  void add_dropped(uint32_t n) {
+    total_dropped += n;
+    dropped = (dropped > 0xFFFFFFFFu - n) ? 0xFFFFFFFFu : dropped + n;
+  }
+
+  // Saturates on the wire, never wraps (§8.3).
+  uint16_t take_dropped() {
+    uint32_t d = dropped;
+    dropped = 0;
+    return d > 65535u ? 65535u : (uint16_t)d;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Device state
+// ---------------------------------------------------------------------------
+
+struct VtpDevice {
+  volatile bool     connected = false;
+  volatile uint16_t conn_handle = 0xFFFF;
+  volatile uint16_t att_mtu = 23;
+
+  uint32_t caps = 0;                       // VTP_CAPABILITIES_* bits, fixed at boot
+  volatile uint16_t imu_rate_hz = 0;       // rate in effect, 0 = stopped (§9.6)
+  uint16_t imu_max_rate_hz = 0;
+  uint16_t can_slots = 0;
+  uint32_t can_max_fps = 0;
+  uint8_t  clock_flags = VTP_CLOCK_FLAGS_SURVIVES_RECONNECT;
+
+  VtpStream gps{"gps"};
+  VtpStream can{"can"};
+  VtpStream imu{"imu"};
+};
+
+extern VtpDevice g_dev;
+
+// Largest notification payload right now (§2): ATT MTU less the 3-byte
+// notification header. Every batch is sized from this at build time.
+static inline size_t vtp_payload_cap() {
+  uint16_t m = g_dev.att_mtu;
+  return m > 3 ? (size_t)(m - 3) : 0;
+}

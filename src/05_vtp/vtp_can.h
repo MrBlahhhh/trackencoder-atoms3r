@@ -1,0 +1,27 @@
+// TWAI listen-only receive -> VTP/1 CAN characteristic (§6), with the
+// subscription table the Control plane edits (§9.1, §9.2, §6.8).
+#pragma once
+
+#include "vtp_device.h"
+
+// Installs the TWAI driver in listen-only mode and starts the receive task.
+// Sets the CAN and masked_subscriptions capability bits and capacities in
+// g_dev when the driver came up; leaves them clear when it did not.
+void vtp_can_begin();
+
+// The table does not survive a connection (§9.1). Called on connect and on
+// disconnect.
+void vtp_can_clear_table();
+
+// Control-plane entry points. Each returns a vtp_status_t.
+uint8_t vtp_can_reset();
+uint8_t vtp_can_subscribe(uint32_t id, uint32_t mask, uint8_t mode, uint16_t arg);
+uint8_t vtp_can_unsubscribe(uint32_t id, uint32_t mask);
+
+struct VtpCanStats {
+  uint32_t rx_frames, forwarded, batches, dropped;
+  uint32_t bus_errors, err_passive, bus_off, rx_missed, rx_overrun, arb_lost;
+  uint8_t  subs_installed;
+  bool     bus_ok;
+};
+void vtp_can_get_stats(VtpCanStats* out);
