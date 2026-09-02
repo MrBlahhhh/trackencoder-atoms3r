@@ -42,8 +42,8 @@ places at once, with the conformance vectors re-run.
 | | | state |
 |---|---|---|
 | 0 | Pin the spec, run the vectors | **done** 163/163 locally. Synthetic peripheral and harness not yet run on this machine |
-| 2 | Skeleton + IMU: NimBLE server, fixed attribute table, Control by indicate, BMI270 FIFO at 1600 Hz | **compiles, not run.** `src/05_vtp`, first build 2026-09-01: RAM 15.3%, flash 27.0% |
-| 4 | CAN: TWAI listen-only, subscription table, masks, periodic mode, batching, the ring | **compiles, not run.** Pulled forward because the rates decision made it the same job as IMU |
+| 2 | Skeleton + IMU: NimBLE server, fixed attribute table, Control by indicate, BMI270 FIFO at 1600 Hz | **runs.** 2026-09-02: connects first try, 15 ms interval, 2M PHY, 89 notifications/s with zero loss across six connections, IMU_SET_RATE proven, reconnects after a device reset on its own. Harness and hour soak remain |
+| 4 | CAN: TWAI listen-only, subscription table, masks, periodic mode, batching, the ring | **runs on synthetic frames**, 2026-09-02: subscriptions, ring, batching and the phone's decode all proven at 1450 and 3000 f/s with zero loss. TWAI itself has not seen a bus |
 | 3 | GPS: CFG-VALSET 25 Hz, UBX-NAV-PVT, PPS stamping, gps stream live, `GPS_SET_RATE` | waiting on the module |
 | 5 | Bench verdict: everything at once against the real phone, an hour, numbers | **partly answered 2026-09-02 with synthetic CAN**: the whole Haltech bus plus IMU at 1600 Hz is carried with zero loss and a tenfold ring margin; the radio ceiling is ~580 notifications/s. The hour soak and a real bus remain |
 
@@ -51,8 +51,9 @@ Phases 1 and 6 are the app's and are tracked in the app plan.
 
 ## Next
 
-1. `pio run -e vtp -t upload -t monitor`. It builds; nothing past that is
-   known.
+1. `PYTHONIOENCODING=utf-8 pio run -e vtp -t upload -t monitor`. Without
+   the encoding, esptool's progress bar can abort the write partway on a
+   cp1252 console and leave the app partition corrupt.
 2. nRF Connect, then the harness, then the lab app, per
    `src/05_vtp/NOTES.md`.
 3. Put the Haltech on the tap and read `rx=`. The ECU's own broadcast rate
