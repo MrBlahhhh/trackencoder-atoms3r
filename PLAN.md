@@ -45,7 +45,7 @@ places at once, with the conformance vectors re-run.
 | 2 | Skeleton + IMU: NimBLE server, fixed attribute table, Control by indicate, BMI270 FIFO at 1600 Hz | **compiles, not run.** `src/05_vtp`, first build 2026-09-01: RAM 15.3%, flash 27.0% |
 | 4 | CAN: TWAI listen-only, subscription table, masks, periodic mode, batching, the ring | **compiles, not run.** Pulled forward because the rates decision made it the same job as IMU |
 | 3 | GPS: CFG-VALSET 25 Hz, UBX-NAV-PVT, PPS stamping, gps stream live, `GPS_SET_RATE` | waiting on the module |
-| 5 | Bench verdict: everything at once against the real phone, an hour, numbers | after 2 and 4 pass on the bench |
+| 5 | Bench verdict: everything at once against the real phone, an hour, numbers | **partly answered 2026-09-02 with synthetic CAN**: the whole Haltech bus plus IMU at 1600 Hz is carried with zero loss and a tenfold ring margin; the radio ceiling is ~580 notifications/s. The hour soak and a real bus remain |
 
 Phases 1 and 6 are the app's and are tracked in the app plan.
 

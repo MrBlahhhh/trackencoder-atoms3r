@@ -205,46 +205,106 @@ size_t batch_cap() {
   return c > (size_t)MAX_BATCH ? (size_t)MAX_BATCH : c;
 }
 
-void end_batch() {
-  const int n = g_b.n;
-  if (n <= 0) return;
-  g_b.n = 0;
+// Batches wait here for the radio (§8.3). A refused notification is a stall
+// of a connection interval or two, not a reason to lose eighteen samples. On
+// the bench (2026-09-02) CAN at 3000 f/s cost this stream 4 % of its samples
+// exactly that way while CAN itself, which had a ring, lost none. Eight
+// batches is 90 ms at 1600 Hz; past that the oldest goes, and it counts.
+//
+// t_base and the period are fixed when a batch is queued, not when it is
+// sent, so a schedule restart between the two cannot re-stamp it against an
+// anchor it never belonged to. seq and dropped are stamped at send time,
+// because that is what they count (§8.2, §8.3).
+constexpr int TX_RING = 8;
+struct TxBatch {
+  int16_t  v[MAX_BATCH][6];
+  int      n;
+  uint64_t t_base;
+  uint32_t period;
+  bool     saturated;
+};
+TxBatch  g_txr[TX_RING];
+int      g_txr_head = 0, g_txr_tail = 0, g_txr_held = 0;
+uint32_t g_txr_max = 0;
 
+void tx_ring_purge() { g_txr_head = g_txr_tail = g_txr_held = 0; }
+inline void tx_ring_pop() { g_txr_tail = (g_txr_tail + 1) % TX_RING; g_txr_held--; }
+
+// Encodes and sends the oldest queued batch. True when it went out, which is
+// also "there may be more".
+bool try_send() {
+  if (!g_txr_held) return false;
   VtpStream& s = g_dev.imu;
-  s.apply_reset();
-  if (!g_dev.connected || !s.subscribed) return;   // nobody streaming: nothing was accepted for a link
+  if (!g_dev.connected || !s.subscribed) { tx_ring_purge(); return false; }   // nothing accepted for a link
 
+  TxBatch& b = g_txr[g_txr_tail];
+  const int n = b.n;
   const size_t cap = batch_cap();
-  if (cap == 0 || (size_t)n > cap) {               // MTU under the §2 minimum, or it shrank mid-batch
+  if (cap == 0 || (size_t)n > cap) {               // MTU under the §2 minimum, or it shrank
     s.add_dropped((uint32_t)n);
-    return;
+    tx_ring_pop();
+    return false;
   }
 
   vtp_imu_header_t h;
   memset(&h, 0, sizeof h);
   h.seq = s.seq;
   h.dropped = s.take_dropped();
-  h.t_base = sched_time_of(g_b.k_first);
-  h.period = (uint32_t)llround(g_period);
+  h.t_base = b.t_base;
+  h.period = b.period;
   h.count = (uint8_t)n;
-  h.flags = VTP_IMU_FLAGS_ACCEL | VTP_IMU_FLAGS_GYRO | (g_b.saturated ? VTP_IMU_FLAGS_SATURATED : 0);
+  h.flags = VTP_IMU_FLAGS_ACCEL | VTP_IMU_FLAGS_GYRO | (b.saturated ? VTP_IMU_FLAGS_SATURATED : 0);
   h.reserved = 0;
 
   vtp_imu_sample_t smp[MAX_BATCH];
   for (int i = 0; i < n; i++) {
-    smp[i].ax = g_b.v[i][0]; smp[i].ay = g_b.v[i][1]; smp[i].az = g_b.v[i][2];
-    smp[i].gx = g_b.v[i][3]; smp[i].gy = g_b.v[i][4]; smp[i].gz = g_b.v[i][5];
+    smp[i].ax = b.v[i][0]; smp[i].ay = b.v[i][1]; smp[i].az = b.v[i][2];
+    smp[i].gx = b.v[i][3]; smp[i].gy = b.v[i][4]; smp[i].gz = b.v[i][5];
     smp[i].t_device = 0;
   }
 
   const int len = vtp_encode_imu_batch(&h, smp, g_tx, sizeof g_tx);
   if (len < 0) {
     s.add_dropped((uint32_t)n + h.dropped);
+    tx_ring_pop();
     Serial.printf("[imu] encoder refused a batch (count %d, period %lu)\n", n, (unsigned long)h.period);
-    return;
+    return false;
   }
-  if (vtp_stream_send(s, g_tx, (size_t)len)) g_st.batches++;
-  else s.add_dropped((uint32_t)n + h.dropped);    // §8.3: what we took plus this batch rides on the next one
+  if (!vtp_stream_send(s, g_tx, (size_t)len)) {
+    s.add_dropped(h.dropped);   // put the count back; the batch itself stays queued
+    return false;
+  }
+  tx_ring_pop();
+  g_st.batches++;
+  return true;
+}
+
+void pump() {
+  for (int i = 0; i < TX_RING && try_send(); i++) {}
+}
+
+// Closes the batch being filled and queues it. Sends whatever the radio will
+// take right now; the rest waits.
+void end_batch() {
+  const int n = g_b.n;
+  if (n <= 0) return;
+  g_b.n = 0;
+  if (!g_dev.connected || !g_dev.imu.subscribed) return;   // nobody streaming: nothing was accepted for a link
+
+  if (g_txr_held == TX_RING) {                     // full: the oldest goes, and it counts (§8.3)
+    g_dev.imu.add_dropped((uint32_t)g_txr[g_txr_tail].n);
+    tx_ring_pop();
+  }
+  TxBatch& b = g_txr[g_txr_head];
+  memcpy(b.v, g_b.v, sizeof(int16_t) * 6 * (size_t)n);
+  b.n = n;
+  b.t_base = sched_time_of(g_b.k_first);
+  b.period = (uint32_t)llround(g_period);
+  b.saturated = g_b.saturated;
+  g_txr_head = (g_txr_head + 1) % TX_RING;
+  g_txr_held++;
+  if ((uint32_t)g_txr_held > g_txr_max) g_txr_max = g_txr_held;
+  pump();
 }
 
 inline int16_t le16(const uint8_t* p) { return (int16_t)(uint16_t)(p[0] | (p[1] << 8)); }
@@ -412,6 +472,10 @@ void imu_task(void*) {
       g_last_drain_us = 0;
       g_k_total = 0;
     }
+    // A new connection restarts seq (§8.2); whatever is queued belongs to the
+    // old one and is not the new one's to report as dropped.
+    if (g_dev.imu.apply_reset()) tx_ring_purge();
+    pump();                       // anything the transport refused last pass
     if (g_rate) {
       drain();
       if (g_b.n && vtp_now_us() - g_b.wall_first >= VTP_IMU_BATCH_MAX_AGE_US) end_batch();
@@ -479,6 +543,8 @@ void vtp_imu_get_stats(VtpImuStats* o) {
   o->overflows = g_st.overflows;
   o->fifo_max_bytes = g_st.fifo_max;
   o->period_us = g_period;
+  o->tx_ring_held = (uint32_t)g_txr_held;
+  o->tx_ring_max = g_txr_max;
   o->baseline_s = (g_s.valid && g_s.have_base) ? (uint32_t)((g_s.anchor - g_s.base_t) / 1000000ULL) : 0;
   o->rate_hz = g_rate;
   o->order_swapped = g_order_swapped;

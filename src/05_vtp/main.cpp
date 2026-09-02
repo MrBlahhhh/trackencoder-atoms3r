@@ -41,20 +41,20 @@ void status_line() {
   #define PER_S(x) ((unsigned long)llround((double)(x) / win_s))
 
   Serial.printf("[vtp] t=%lu.%01lus conn=%d mtu=%u"
-                " | imu %uHz smp=%lu/s per=%.2fus/%lus seq=%u tx=%lu/s drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
-                " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu ring=%u<=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s"
+                " | imu %uHz smp=%lu/s per=%.2fus/%lus seq=%u tx=%lu/s q=%lu<=%lu drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
+                " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu ring=%u<=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s synth=%lu"
                 " | ctrl req=%lu busy=%lu sent=%lu fail=%lu inert=%lu"
                 " | heap %lu min %lu\n",
                 (unsigned long)(now / 1000000ULL), (unsigned long)((now / 100000ULL) % 10),
                 b.connected ? 1 : 0, b.mtu,
-                i.rate_hz, PER_S(imu_fps), i.period_us, (unsigned long)i.baseline_s, g_dev.imu.seq, PER_S(imu_tx),
+                i.rate_hz, PER_S(imu_fps), i.period_us, (unsigned long)i.baseline_s, g_dev.imu.seq, PER_S(imu_tx), (unsigned long)i.tx_ring_held, (unsigned long)i.tx_ring_max,
                 (unsigned long)i.dropped, (unsigned long)i.fifo_max_bytes, (unsigned long)i.i2c_errors,
                 (unsigned long)i.overflows,
                 PER_S(can_rx), PER_S(can_fwd), PER_S(can_tx), (unsigned long)c.dropped,
                 c.ring_held, (unsigned long)c.ring_max,
                 c.subs_installed, (unsigned long)c.bus_errors, (unsigned long)c.err_passive,
                 (unsigned long)c.bus_off, (unsigned long)(c.rx_missed + c.rx_overrun),
-                c.bus_ok ? "" : " BUS-NOT-OK",
+                c.bus_ok ? "" : " BUS-NOT-OK", (unsigned long)c.synth_fps,
                 (unsigned long)b.ctrl_requests, (unsigned long)b.ctrl_busy, (unsigned long)b.ctrl_sent,
                 (unsigned long)b.ctrl_failed, (unsigned long)b.inert_writes,
                 (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap());
@@ -87,6 +87,24 @@ void setup() {
 
 void loop() {
   vtp_ble_tick();
+#if VTP_CAN_SYNTH
+  // Bench console, stress build only: `s <fps>` sets the synthetic CAN rate,
+  // `s 0` stops it. Nothing reads the console in the production build.
+  static String line;
+  while (Serial.available()) {
+    const char c = (char)Serial.read();
+    if (c == '\n' || c == '\r') {
+      if (line.startsWith("s ")) {
+        const uint32_t fps = (uint32_t)line.substring(2).toInt();
+        vtp_can_set_synth(fps);
+        Serial.printf("[synth] %lu frames/s\n", (unsigned long)fps);
+      }
+      line = "";
+    } else if (line.length() < 32) {
+      line += c;
+    }
+  }
+#endif
   const uint64_t now = vtp_now_us();
   if (now - g_last_status >= 1000000ULL) {
     g_last_status = now;

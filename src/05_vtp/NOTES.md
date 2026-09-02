@@ -79,8 +79,9 @@ One line a second. Every counter is since boot unless it says `/s`.
   baseline whose length follows the slash; it settles within a window and the
   slash number is how long it has been measured over. `drop` counts samples
   lost to FIFO overflow or an I2C error.
-  `fifo<=` is the high-water mark of bytes read in one drain. `ovf` is FIFO
-  overflows.
+  `q=held<=max` is batches waiting on the radio and the high-water mark;
+  eight is the queue and means the IMU is shedding. `fifo<=` is the high-water
+  mark of bytes read in one drain. `ovf` is FIFO overflows.
 - `can rx` is what TWAI delivered, `fwd` what passed the subscription table,
   `tx` notifications sent. `ring=held<=max` is the ring depth now and its
   high-water mark; anything approaching 256 means the radio is behind the bus.
@@ -144,8 +145,8 @@ rate before deciding what the app should subscribe to.
 | IMU samples/s at 1600 | 1600 ± 1, `drop=0`, `i2cerr=0`, `ovf=0` over 10 min | **~1607/s**, all three zero over ~7 min. The BMI270 runs 0.45 % fast. The console said 1616–1621 that evening because its window was 1.00–1.01 s and it divided by one; fixed | console |
 | IMU period estimate | the chip's true period, no steps | **622.50 µs** (1606.4 Hz), stable to 0.01 µs over a 114 s baseline, no steps. Agrees with the rig's own `seq` rate and with the phone's arrival rate to 0.05 %. The 625.00 written here before was the nominal, not the chip | console `per=` |
 | IMU notifications/s | ~89 at MTU 247, none failed | **90/s**, `fail=0`; phone sees 89.2/s arrive | console `tx=` |
-| CAN rx vs sent | equal, `miss=0`, `drop=0` at 500 f/s and at 1000 f/s | not run, no bus. `pass=1 BUS-NOT-OK` with nothing attached is expected | console + CANable log |
-| CAN ring depth | high-water well under 256 with the phone connected | not run | console `ring=` |
+| CAN rx vs sent | equal, `miss=0`, `drop=0` at 500 f/s and at 1000 f/s | no bus yet. **Synthetic** (`vtp-stress`, see below): 1450 f/s forwarded with `drop=0`, ring high-water 18; 3000 f/s `drop=0`, high-water 108; 6000 f/s sheds (3231 in 60 s) with the ring full | console |
+| CAN ring depth | high-water well under 256 with the phone connected | **18** at the whole Haltech bus plus IMU at 1600. 108 at twice that. Full at 6000 | console `ring=` |
 | Haltech frame rate | whatever it is, per identifier | not run | console `rx=`, CANable log |
 | CAN timestamp jitter | under 1 ms end-of-frame to stamp | not run | scope on RX, or PPS-stamped generator later |
 | Connection interval | what the Moto grants; requested 15 ms | **15.00 ms**, latency 0, timeout 5000 ms. Android walks 7.5 → 45 → 15 across the first two seconds | console `onConnParamsUpdate` |
@@ -154,7 +155,33 @@ rate before deciding what the app should subscribe to.
 | Reconnect | seq 0, no gap, table empty | clean four times: two phone-side force-stops (reason 531), two device-side resets from a reflash, where the phone noticed via supervision timeout and was back within ~10 s with no gap | both |
 | IMU_SET_RATE | rate changes, Info says so, no gap | **400 Hz on request**, `ok`, `acc_conf 0xaa`, smp 401–403/s, per 2490.27 µs, 22–23 notifications/s. Same 0.4 % oscillator error as at 1600 | both |
 | Heap | `min` flat after the first minute | **204 KB free, min 202 KB**, flat across five connections and two reflashes | console |
+| Radio ceiling | a number | **~580 notifications/s** at 15 ms and 2M: 6000 f/s CAN made 467–505/s beside the IMU's 89. About 8.7 packets per connection event | console `tx=` |
+| IMU under CAN load | `drop=0` | **0 at 1450 and at 3000 f/s** once batches queued for the radio (eight deep; peaked at 4). Before the queue, 3000 f/s cost 4 % of IMU samples while CAN lost none | console `q=`, phone |
 | Harness | exit 0 | not run | report.md |
+
+## Stress, without a bus
+
+`pio run -e vtp-stress -t upload` builds the device plus a synthetic CAN
+generator that is absent from the production build. On the console, `s 1450`
+fabricates 1450 frames/s on the thirteen Haltech identifiers the car's map
+subscribes to, payloads sweeping, through the same subscription table, ring
+and batching a real frame takes. `s 0` stops it. `synth=` on the status line
+says it is on, so a bench number is never mistaken for a bus.
+
+Measured 2026-09-02, IMU at 1600 Hz throughout, phone at 15 ms and 2M:
+
+| synthetic CAN | CAN notifications/s | CAN ring high-water | CAN dropped | IMU queue peak | IMU dropped |
+|---|---|---|---|---|---|
+| 1450 f/s (the whole Haltech bus) | 150 | 18 / 256 | 0 | 1 / 8 | 0 |
+| 3000 f/s | 328 | 108 | 0 | 4 | 0 |
+| 6000 f/s | 467 | 256, full | 3231 / 60 s | 8, full | 14670 / 60 s |
+| back to 0 | | drained | | drained | 0 |
+
+The realistic load is carried with a factor of ten of ring to spare. The
+radio tops out near 580 notifications a second. Past that both streams shed
+and both say so, which is what §8.3 asks for. Heap flat at 194 KB with both
+rings. The phone reported no transport gaps at any load: every notification
+the rig sent arrived.
 
 ## Compromises, stated
 

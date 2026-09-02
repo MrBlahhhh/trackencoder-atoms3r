@@ -23,7 +23,14 @@ struct VtpCanStats {
   uint32_t bus_errors, err_passive, bus_off, rx_missed, rx_overrun, arb_lost;
   uint16_t ring_held;      // frames waiting on the radio right now
   uint32_t ring_max;       // high-water mark since boot: how close the ring came to shedding
+  uint32_t synth_fps;      // bench build only: fabricated frames/s, else 0
   uint8_t  subs_installed;
   bool     bus_ok;
 };
 void vtp_can_get_stats(VtpCanStats* out);
+
+#if VTP_CAN_SYNTH
+// Bench build only (`pio run -e vtp-stress`): fabricate frames at this rate
+// through the same path real ones take. 0 stops it.
+void vtp_can_set_synth(uint32_t fps);
+#endif

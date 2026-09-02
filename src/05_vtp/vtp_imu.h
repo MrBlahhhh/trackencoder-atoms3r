@@ -14,6 +14,7 @@ void vtp_imu_request_rate(uint16_t hz);       // 0 stops the stream (§9.6)
 struct VtpImuStats {
   uint32_t frames, batches, dropped, i2c_errors, overflows, fifo_max_bytes;
   double   period_us;        // measured, what goes on the wire after rounding
+  uint32_t tx_ring_held, tx_ring_max;   // batches waiting on the radio now, and the high-water mark
   uint32_t baseline_s;       // how long the period has been measured over; its error is ~1 ms / this
   uint16_t rate_hz;
   bool     order_swapped;    // FIFO frame order differed from the datasheet reading

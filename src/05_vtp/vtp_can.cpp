@@ -276,6 +276,57 @@ void handle_alerts(uint32_t a) {
   }
 }
 
+// One frame through the subscription table and into the ring. The TWAI path
+// and, on a bench build, the synthetic generator both come through here, so
+// from this line on they are the same code.
+void accept_frame(uint64_t now, uint32_t id29, bool rtr, uint8_t len, const uint8_t* data) {
+  g_st.rx++;
+  bool shed = false, take;
+  portENTER_CRITICAL(&g_mux);
+  take = select_frame(id29, now, &shed);
+  portEXIT_CRITICAL(&g_mux);
+  if (shed) { g_dev.can.add_dropped(1); g_shed = true; }
+  if (take) {
+    ring_push(now, id29, rtr, len, data);
+    g_st.fwd++;
+  }
+}
+
+#if VTP_CAN_SYNTH
+// Bench only, and absent from the production build. Fabricates frames on the
+// Haltech identifiers the car's map subscribes to, at a rate typed on the
+// console (`s 1450`, `s 0`), so the whole path from subscription table to
+// phone can be loaded without a bus. Payloads sweep so decoded channels move
+// on the HUD. Counted in rx= like real frames, and shown as synth= so nobody
+// mistakes a bench number for a bus.
+volatile uint32_t g_synth_fps = 0;
+uint64_t g_synth_next = 0;
+uint32_t g_synth_n = 0;
+constexpr uint16_t SYNTH_IDS[] = {0x360, 0x361, 0x362, 0x36A, 0x36B, 0x36C, 0x36E,
+                                  0x3E0, 0x3E3, 0x3E5, 0x3E9, 0x3EB, 0x470};
+constexpr int SYNTH_N = sizeof SYNTH_IDS / sizeof SYNTH_IDS[0];
+
+void synth_tick(uint64_t now) {
+  const uint32_t fps = g_synth_fps;
+  if (!fps) { g_synth_next = 0; return; }
+  const uint64_t period = 1000000ULL / fps;
+  if (!g_synth_next) g_synth_next = now;
+  // Bounded catch-up. A stall in this task must not turn into a burst that
+  // says more about the task than about the link.
+  for (int n = 0; now >= g_synth_next && n < 64; n++) {
+    g_synth_next += period;
+    const uint32_t id = SYNTH_IDS[g_synth_n % SYNTH_N];
+    // One 0..2047 sweep in every 16-bit field: RPM 0..2047, wheels 0..127 mph.
+    // Nonsense as data, fine as motion, and inside every sanitize rule.
+    const uint16_t v = (uint16_t)((g_synth_n / SYNTH_N) & 0x07FF);
+    uint8_t d[8];
+    for (int i = 0; i < 8; i += 2) { d[i] = (uint8_t)(v >> 8); d[i + 1] = (uint8_t)v; }
+    g_synth_n++;
+    accept_frame(now, id, false, 8, d);
+  }
+}
+#endif
+
 void can_task(void*) {
   twai_message_t m;
   uint32_t alerts = 0;
@@ -299,19 +350,12 @@ void can_task(void*) {
     const uint64_t now = vtp_now_us();   // the compromise named at the top of this file
 
     if (r == ESP_OK) {
-      g_st.rx++;
       const uint32_t id29 = (m.identifier & 0x1FFFFFFFu) | (m.extd ? (1u << 29) : 0u);
-      bool shed = false, take;
-      portENTER_CRITICAL(&g_mux);
-      take = select_frame(id29, now, &shed);
-      portEXIT_CRITICAL(&g_mux);
-      if (shed) { g_dev.can.add_dropped(1); g_shed = true; }
-
-      if (take) {
-        ring_push(now, id29, m.rtr, m.data_length_code, m.data);
-        g_st.fwd++;
-      }
+      accept_frame(now, id29, m.rtr, m.data_length_code, m.data);
     }
+#if VTP_CAN_SYNTH
+    synth_tick(now);
+#endif
 
     // A full batch goes now; a partial one waits for the flush window, and
     // anything the transport already refused is retried on every pass (§6.1).
@@ -353,6 +397,10 @@ void vtp_can_clear_table() {
   g_order = 0;
   portEXIT_CRITICAL(&g_mux);
 }
+
+#if VTP_CAN_SYNTH
+void vtp_can_set_synth(uint32_t fps) { g_synth_fps = fps > 20000 ? 20000 : fps; }
+#endif
 
 uint8_t vtp_can_reset() {
   vtp_can_clear_table();
@@ -470,6 +518,11 @@ void vtp_can_get_stats(VtpCanStats* o) {
   o->arb_lost = g_st.arb_lost;
   o->ring_held = g_held;
   o->ring_max = g_ring_max;
+#if VTP_CAN_SYNTH
+  o->synth_fps = g_synth_fps;
+#else
+  o->synth_fps = 0;
+#endif
   uint8_t n = 0;
   for (int i = 0; i < VTP_CAN_SLOTS; i++) if (g_subs[i].used) n++;
   o->subs_installed = n;
