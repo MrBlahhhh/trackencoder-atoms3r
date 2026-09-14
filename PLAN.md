@@ -29,11 +29,23 @@ places at once, with the conformance vectors re-run.
   after the instant it describes, p90 within 0.9 ms of that, so arrival
   stamping would put every fix over half an epoch late.
 - **Listen-only** on CAN, always. The car install is receive-only.
-- **The bus is 1 Mbit/s.** The ECU is a Haltech Rebel LS and that is what it
-  broadcasts at. `VTP_CAN_BITRATE_KBPS` in `vtp_device.h`. Decided 2026-09-01;
-  the file said 500 kbps until then, which would have received nothing and
-  said nothing about why. Note that README §6's tap notes were written for
-  500 kbps and the stub budget roughly halves at 1 Mbit.
+- **The bit rate is per car, and the default is 500 kbit/s.** Changed
+  2026-09-13, when the target car became the R53 Mini rather than the Haltech
+  Rebel LS this was planned around. The R53's powertrain pair runs at 500 and
+  does not reach OBD2 from the factory; it was wired to pins 6 and 14, with an
+  AEM gauge on the same pair carrying RPM and lambda on 0x180-0x18F. That is
+  not inference: it is the bridge already running on that car, in
+  `R53_Mini_Kline_Canbus_Logger_Shiftlight/docs/HARDWARE.md`.
+  `VTP_CAN_BITRATE_KBPS` in `vtp_device.h` now defaults to 500 and takes a
+  `-D` override, so a Haltech build is a build flag rather than an edit.
+  Getting this wrong is silent: listen-only at the wrong rate hears nothing
+  and raises no error while it fails to.
+- **The airtime work was sized for the other car.** The 256-frame ring,
+  `VTP_CAN_MAX_FPS = 2000`, the 20 ms batch flush and the 1450/3000 f/s stress
+  runs all answer "can this carry a Haltech broadcasting flat out at 1 Mbit".
+  Against an AEM gauge on a handful of identifiers at 500 kbit they are
+  generous rather than wrong, and the real number still comes from putting the
+  rig on the car and reading `rx=`.
 - **Frames wait on the radio, they do not die on it.** A 256-frame ring sits
   between the receive task and BLE; a refused notification costs latency, not
   data. Only a full ring discards, oldest first, and that alone raises the

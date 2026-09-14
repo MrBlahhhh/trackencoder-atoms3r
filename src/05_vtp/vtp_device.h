@@ -41,10 +41,24 @@
 // measured in the bench verdict; until then this is the ring-buffer design
 // point, and shedding covers the rest (§9.3).
 //
-// The bit rate is the bus's, not a choice. A Haltech Rebel LS broadcasts at
-// 1 Mbit/s, and a receiver at any other rate hears nothing at all: listen-only
-// means it will not even raise error frames while it fails to.
-#define VTP_CAN_BITRATE_KBPS 1000
+// The bit rate is the bus's, not a choice, and it is per car. A receiver at
+// the wrong rate hears nothing at all: listen-only means it will not even
+// raise error frames while it fails to, so the symptom is a dead bus and the
+// cause is this line.
+//
+//   R53 Mini, 500 kbit/s. The default, because that is the car this rig is
+//   going into. Its powertrain pair does not reach OBD2 from the factory and
+//   was wired to pins 6 and 14; an AEM gauge sits on the same pair carrying
+//   RPM and lambda on 0x180-0x18F. Source: R53_Mini_Kline_Canbus_Logger_
+//   Shiftlight/docs/HARDWARE.md, which is a bridge already running on the car.
+//
+//   Haltech Rebel LS, 1000 kbit/s. What PLAN.md's airtime decisions of
+//   2026-09-01 were sized for, and a different car.
+//
+// Override per build rather than editing this: -D VTP_CAN_BITRATE_KBPS=1000.
+#ifndef VTP_CAN_BITRATE_KBPS
+#define VTP_CAN_BITRATE_KBPS 500
+#endif
 #define VTP_CAN_SLOTS        16
 #define VTP_CAN_MAX_FPS      2000
 #define VTP_CAN_RX_QUEUE     128       // TWAI driver queue: 64 ms at the 2000 f/s claim
