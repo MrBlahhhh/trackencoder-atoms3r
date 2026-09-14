@@ -131,6 +131,8 @@ struct VtpDevice {
   uint32_t caps = 0;                       // VTP_CAPABILITIES_* bits, fixed at boot
   volatile uint16_t imu_rate_hz = 0;       // rate in effect, 0 = stopped (§9.6)
   uint16_t imu_max_rate_hz = 0;
+  volatile uint16_t gps_rate_hz = 0;       // likewise. 25 is the M10's ceiling
+  uint16_t gps_max_rate_hz = 0;
   uint16_t can_slots = 0;
   uint32_t can_max_fps = 0;
   uint8_t  clock_flags = VTP_CLOCK_FLAGS_SURVIVES_RECONNECT;

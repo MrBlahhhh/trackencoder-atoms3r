@@ -10,6 +10,7 @@
 #include "vtp_ble.h"
 #include "vtp_imu.h"
 #include "vtp_can.h"
+#include "vtp_gps.h"
 
 VtpDevice g_dev;
 
@@ -17,12 +18,35 @@ namespace {
 
 uint64_t g_last_status = 0;
 uint32_t g_prev_can_rx = 0, g_prev_can_fwd = 0, g_prev_imu_frames = 0;
+uint32_t g_prev_gps_epochs = 0;
+
+// The gps section of the status line, empty when no module answered at boot
+// so a CAN-and-IMU rig reads exactly as it did before. `lat` is the arrival
+// latency against the PPS-anchored epoch, which is what t_device is corrected
+// by: 22.9 ms median on the bench. `unanch` counts epochs that had to be
+// stamped on arrival instead, and wants to be 0 once the module is locked.
+const char* gps_field(const VtpGpsStats& g, double win_s) {
+  static char s[160];
+  if (!g.present) { s[0] = '\0'; return s; }
+  const uint32_t eps = g.epochs - g_prev_gps_epochs;
+  g_prev_gps_epochs = g.epochs;
+  snprintf(s, sizeof s,
+           " | gps %uHz epoch=%lu/s fix=%u sv=%u tx=%lu drop=%lu lat=%.1fms unanch=%lu pps=%lu"
+           " ck=%lu fr=%lu nmea=%lu",
+           g.rate_hz, (unsigned long)llround((double)eps / win_s),
+           g.fix_type, g.num_sv,
+           (unsigned long)g.sent, (unsigned long)g.dropped,
+           g.latency_ms, (unsigned long)g.unanchored, (unsigned long)g.pps,
+           (unsigned long)g.ck_fail, (unsigned long)g.framing, (unsigned long)g.nmea);
+  return s;
+}
 
 void status_line() {
   const uint64_t now = vtp_now_us();
   VtpBleStats b; vtp_ble_get_stats(&b);
   VtpImuStats i; vtp_imu_get_stats(&i);
   VtpCanStats c; vtp_can_get_stats(&c);
+  VtpGpsStats gp; vtp_gps_get_stats(&gp);
 
   const uint32_t imu_tx = g_dev.imu.tx_window; g_dev.imu.tx_window = 0;
   const uint32_t can_tx = g_dev.can.tx_window; g_dev.can.tx_window = 0;
@@ -43,6 +67,7 @@ void status_line() {
   Serial.printf("[vtp] t=%lu.%01lus conn=%d mtu=%u"
                 " | imu %uHz smp=%lu/s per=%.2fus/%lus seq=%u tx=%lu/s q=%lu<=%lu drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
                 " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu ring=%u<=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s synth=%lu"
+                "%s"
                 " | ctrl req=%lu busy=%lu sent=%lu fail=%lu inert=%lu"
                 " | heap %lu min %lu\n",
                 (unsigned long)(now / 1000000ULL), (unsigned long)((now / 100000ULL) % 10),
@@ -55,6 +80,7 @@ void status_line() {
                 c.subs_installed, (unsigned long)c.bus_errors, (unsigned long)c.err_passive,
                 (unsigned long)c.bus_off, (unsigned long)(c.rx_missed + c.rx_overrun),
                 c.bus_ok ? "" : " BUS-NOT-OK", (unsigned long)c.synth_fps,
+                gps_field(gp, win_s),
                 (unsigned long)b.ctrl_requests, (unsigned long)b.ctrl_busy, (unsigned long)b.ctrl_sent,
                 (unsigned long)b.ctrl_failed, (unsigned long)b.inert_writes,
                 (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap());
@@ -76,6 +102,7 @@ void setup() {
   g_dev.caps = VTP_CAPABILITIES_CONTROL;
   vtp_imu_begin();   // adds the imu bit if the BMI270 answers
   vtp_can_begin();   // adds can + masked_subscriptions if TWAI comes up
+  vtp_gps_begin();   // adds the gps bit if a u-blox part answers on the UART
   vtp_ble_begin();   // reads g_dev.caps: must be last
 
   Serial.printf("[vtp] ready. caps 0x%08lx: gps %d imu %d can %d control %d masked %d\n",

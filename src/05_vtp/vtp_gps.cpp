@@ -1,0 +1,537 @@
+// u-blox M10 -> VTP/1 gps characteristic (§5).
+//
+// The UBX framing, the CFG-VALSET block and the PPS anchor are lifted from
+// src/02_gps/main.cpp, which is where they were proven against the hardware
+// on 2026-09-13. Read logs/gps-2026-09-13.md before changing any of it; the
+// numbers that justify the anchor are in there. That file is local, `logs/`
+// being ignored, and the decisive ones are repeated in PLAN.md.
+//
+// Timestamps. §5.6 says t_device is the solution epoch when the
+// solution-epoch flag is set, and the instant the fix reached the device when
+// it is not. NAV-PVT arrives 22.9 ms after the epoch it describes, p90 within
+// 0.9 ms of that, so arrival stamping is over half an epoch late at 25 Hz and
+// is the fallback, not the plan. The plan is the PPS anchor below.
+//
+// The clock is never disciplined. esp_timer free-runs, UTC is mapped onto it,
+// and gnss_disciplined stays clear in Info.
+
+#include <Arduino.h>
+#include <string.h>
+
+#include "vtp_gps.h"
+#include "vtp_ble.h"
+#include "pins.h"
+
+namespace {
+
+// ---------------------------------------------------------------------------
+// Configuration, RAM layer only
+// ---------------------------------------------------------------------------
+// Verified key by key against a real MAX-M10S by CFG-VALGET readback,
+// 2026-09-13. RAM only, so a power cycle returns the module to stock and a
+// swapped module configures itself on the next boot.
+
+struct CfgKv {
+  uint32_t    key;
+  uint64_t    val;
+  const char* name;
+};
+
+const CfgKv kCfg[] = {
+  { 0x10740002UL, 0,  "CFG-UART1OUTPROT-NMEA"        },
+  { 0x10740001UL, 1,  "CFG-UART1OUTPROT-UBX"         },
+  { 0x20910007UL, 1,  "CFG-MSGOUT-UBX_NAV_PVT_UART1" },
+  { 0x30210001UL, 40, "CFG-RATE-MEAS"                },
+  { 0x30210002UL, 1,  "CFG-RATE-NAV"                 },
+  { 0x1031001FUL, 1,  "CFG-SIGNAL-GPS_ENA"           },
+  { 0x10310025UL, 0,  "CFG-SIGNAL-GLO_ENA"           },
+  { 0x10310021UL, 0,  "CFG-SIGNAL-GAL_ENA"           },
+  { 0x10310022UL, 0,  "CFG-SIGNAL-BDS_ENA"           },
+};
+
+const uint32_t kKeyBaud   = 0x40520001UL;   // CFG-UART1-BAUDRATE, U4
+const uint32_t kKeyMeas   = 0x30210001UL;   // CFG-RATE-MEAS, U2, ms
+const uint32_t kKeyMsgout = 0x20910007UL;   // CFG-MSGOUT-UBX_NAV_PVT_UART1, U1
+
+uint8_t key_size(uint32_t key) {
+  switch ((key >> 28) & 0x7) {
+    case 0x1: return 1;
+    case 0x2: return 1;
+    case 0x3: return 2;
+    case 0x4: return 4;
+    case 0x5: return 8;
+    default:  return 0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UBX framing
+// ---------------------------------------------------------------------------
+
+const uint8_t  UBX_SYNC1 = 0xB5, UBX_SYNC2 = 0x62;
+const uint16_t RX_MAX    = 512;   // NAV-PVT is 92; MON-VER with extensions is the large one
+
+uint8_t  g_buf[RX_MAX];
+uint8_t  g_cls, g_id;
+uint16_t g_len, g_have;
+uint8_t  g_ck_a, g_ck_b;
+int      g_state;
+
+struct Stats {
+  uint32_t epochs, sent, ck_fail, framing, nmea, oversize, unanchored;
+} g_st;
+
+void ck_add(uint8_t b) { g_ck_a += b; g_ck_b += g_ck_a; }
+
+bool ubx_feed(uint8_t b) {
+  switch (g_state) {
+    case 0:
+      if (b == UBX_SYNC1) { g_state = 1; }
+      else { g_st.framing++; if (b == '$') g_st.nmea++; }
+      return false;
+    case 1:
+      if (b == UBX_SYNC2) { g_state = 2; g_ck_a = 0; g_ck_b = 0; }
+      else { g_st.framing += 2; g_state = (b == UBX_SYNC1) ? 1 : 0; }
+      return false;
+    case 2: g_cls = b; ck_add(b); g_state = 3; return false;
+    case 3: g_id  = b; ck_add(b); g_state = 4; return false;
+    case 4: g_len = b; ck_add(b); g_state = 5; return false;
+    case 5:
+      g_len |= (uint16_t)b << 8;
+      ck_add(b);
+      if (g_len > RX_MAX) { g_st.oversize++; g_state = 0; return false; }
+      g_have = 0;
+      g_state = g_len ? 6 : 7;
+      return false;
+    case 6:
+      g_buf[g_have++] = b;
+      ck_add(b);
+      if (g_have >= g_len) g_state = 7;
+      return false;
+    case 7:
+      if (b != g_ck_a) { g_st.ck_fail++; g_state = 0; return false; }
+      g_state = 8;
+      return false;
+    case 8:
+      g_state = 0;
+      if (b != g_ck_b) { g_st.ck_fail++; return false; }
+      return true;
+    default:
+      g_state = 0;
+      return false;
+  }
+}
+
+void ubx_send(uint8_t cls, uint8_t id, const uint8_t* p, uint16_t n) {
+  uint8_t h[6] = { UBX_SYNC1, UBX_SYNC2, cls, id, (uint8_t)(n & 0xFF), (uint8_t)(n >> 8) };
+  uint8_t a = 0, b = 0;
+  for (int i = 2; i < 6; i++) { a += h[i]; b += a; }
+  for (uint16_t i = 0; i < n; i++) { a += p[i]; b += a; }
+  Serial1.write(h, 6);
+  if (n) Serial1.write(p, n);
+  const uint8_t ck[2] = { a, b };
+  Serial1.write(ck, 2);
+  Serial1.flush();
+}
+
+bool ubx_wait(uint8_t cls, uint8_t id, uint32_t timeout_ms) {
+  const uint32_t t0 = millis();
+  while (millis() - t0 < timeout_ms) {
+    while (Serial1.available()) {
+      if (ubx_feed((uint8_t)Serial1.read()) && g_cls == cls && g_id == id) return true;
+    }
+    vTaskDelay(1);
+  }
+  return false;
+}
+
+bool ubx_wait_ack(uint8_t cls, uint8_t id, uint32_t timeout_ms) {
+  const uint32_t t0 = millis();
+  while (millis() - t0 < timeout_ms) {
+    while (Serial1.available()) {
+      if (!ubx_feed((uint8_t)Serial1.read())) continue;
+      if (g_cls == 0x05 && g_len >= 2 && g_buf[0] == cls && g_buf[1] == id) return g_id == 0x01;
+    }
+    vTaskDelay(1);
+  }
+  return false;
+}
+
+bool valset(const CfgKv* kv, size_t n) {
+  uint8_t p[256];
+  size_t  o = 0;
+  p[o++] = 0x00;   // version
+  p[o++] = 0x01;   // layers: RAM
+  p[o++] = 0x00;
+  p[o++] = 0x00;
+  for (size_t i = 0; i < n; i++) {
+    const uint8_t sz = key_size(kv[i].key);
+    if (sz == 0 || o + 4 + sz > sizeof(p)) return false;
+    p[o++] = (uint8_t)(kv[i].key);
+    p[o++] = (uint8_t)(kv[i].key >> 8);
+    p[o++] = (uint8_t)(kv[i].key >> 16);
+    p[o++] = (uint8_t)(kv[i].key >> 24);
+    for (uint8_t b = 0; b < sz; b++) p[o++] = (uint8_t)(kv[i].val >> (8 * b));
+  }
+  ubx_send(0x06, 0x8A, p, (uint16_t)o);
+  return ubx_wait_ack(0x06, 0x8A, 1500);
+}
+
+// ---------------------------------------------------------------------------
+// PPS anchor
+// ---------------------------------------------------------------------------
+// The edge is the top of a GPS second and does not say which second. The
+// first epoch after it does: its iTOW floored to 1000 ms. From that pair,
+// every epoch has a true device time of edge + (iTOW - anchor_itow), which
+// is what goes in t_device with the solution-epoch flag set.
+//
+// Measured over 2000 epochs on 2026-09-13: never once unanchored, and the
+// latency it exposes is 22.9 ms median with p90 at 23.8.
+
+volatile uint64_t g_pps_us;
+volatile uint32_t g_pps_count;
+
+void IRAM_ATTR pps_isr() {
+  g_pps_us = (uint64_t)esp_timer_get_time();
+  g_pps_count++;
+}
+
+uint64_t g_anchor_us;
+uint32_t g_anchor_itow;
+uint32_t g_anchor_seen;
+bool     g_anchor_valid;
+double   g_last_latency_ms;
+
+// Device time of the epoch itself, or 0 when there is no usable anchor and
+// the caller must fall back to arrival.
+uint64_t epoch_time_us(uint32_t iTOW, uint64_t t_rx) {
+  const uint32_t count = g_pps_count;
+  const uint64_t edge  = g_pps_us;
+
+  if (count != g_anchor_seen && t_rx > edge) {
+    g_anchor_seen  = count;
+    g_anchor_us    = edge;
+    g_anchor_itow  = (iTOW / 1000) * 1000;
+    g_anchor_valid = true;
+  }
+  if (!g_anchor_valid || iTOW < g_anchor_itow) return 0;
+
+  const uint32_t dt_ms = iTOW - g_anchor_itow;
+  if (dt_ms >= 2000) { g_anchor_valid = false; return 0; }   // the pulse stopped
+
+  const uint64_t t = g_anchor_us + (uint64_t)dt_ms * 1000;
+  if (t > t_rx) return 0;            // an anchor that puts the epoch after its own arrival is wrong
+  g_last_latency_ms = (double)(t_rx - t) / 1000.0;
+  return t;
+}
+
+// ---------------------------------------------------------------------------
+// NAV-PVT
+// ---------------------------------------------------------------------------
+
+inline uint16_t u16(const uint8_t* p, int o) { return (uint16_t)p[o] | ((uint16_t)p[o + 1] << 8); }
+
+inline uint32_t u32(const uint8_t* p, int o) {
+  return (uint32_t)p[o] | ((uint32_t)p[o + 1] << 8) |
+         ((uint32_t)p[o + 2] << 16) | ((uint32_t)p[o + 3] << 24);
+}
+
+inline int32_t i32(const uint8_t* p, int o) { return (int32_t)u32(p, o); }
+
+// Days from 1970-01-01 for a civil date. Howard Hinnant's days_from_civil,
+// which is exact over the whole range and has no table.
+int64_t days_from_civil(int y, unsigned m, unsigned d) {
+  y -= m <= 2;
+  const int64_t era = (y >= 0 ? y : y - 399) / 400;
+  const unsigned yoe = (unsigned)(y - era * 400);
+  const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+  const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  return era * 146097 + (int64_t)doe - 719468;
+}
+
+// Below this the module still reports head_mot and it is noise: the rig sat
+// still on a windowsill on 2026-09-13 and the heading wandered between 129
+// and 274 degrees. §5.1 says a field whose validity bit is clear is absent,
+// and absent is the honest answer for a heading of motion with no motion.
+const int32_t HEAD_MOT_MIN_MM_S = 500;   // 1.8 km/h
+
+uint16_t g_rate_hz = 25;
+uint8_t  g_fix_type, g_num_sv;
+
+// One fix, encoded and ready for the radio.
+struct Pending {
+  uint8_t bytes[VTP_GPS_FIX_SIZE];
+  size_t  len;
+};
+
+// A fix waits on the radio rather than dying on it, same rule as CAN (§6.3),
+// but the depth is small on purpose: at 25 Hz a fix more than a few epochs
+// old is of no use to a HUD, and the position it describes has moved.
+const int RING_N = 8;
+
+Pending  g_ring[RING_N];
+int      g_head, g_tail, g_held;
+
+void build_and_queue(const uint8_t* p, uint64_t t_rx) {
+  const uint32_t iTOW    = u32(p, 0);
+  const uint8_t  valid   = p[11];
+  const int32_t  nano    = i32(p, 16);
+  const uint8_t  fixType = p[20];
+  const uint8_t  flags   = p[21];
+  const uint8_t  numSV   = p[23];
+  const int32_t  gSpeed  = i32(p, 60);
+  const int32_t  headRaw = i32(p, 64);
+
+  g_st.epochs++;
+  g_fix_type = fixType;
+  g_num_sv   = numSV;
+
+  const bool ok = (flags & 0x01) != 0;   // gnssFixOK
+
+  vtp_gps_fix_t f;
+  memset(&f, 0, sizeof f);
+
+  const uint64_t t_epoch = epoch_time_us(iTOW, t_rx);
+  if (t_epoch) {
+    f.t_device  = t_epoch;
+    f.fix_flags = VTP_FIX_FLAGS_SOLUTION_EPOCH;
+  } else {
+    f.t_device = t_rx;      // §5.6: no flag, so a client reads this as arrival
+    g_st.unanchored++;
+  }
+
+  // carrSoln, bits 6-7 of flags. An M10 has no RTK and will report 0; the
+  // mapping is here so a part that does cannot silently report nothing.
+  if (flags & 0x02) f.fix_flags |= VTP_FIX_FLAGS_DIFFERENTIAL;
+  switch ((flags >> 6) & 0x3) {
+    case 1: f.fix_flags |= VTP_FIX_FLAGS_RTK_FLOAT; break;
+    case 2: f.fix_flags |= VTP_FIX_FLAGS_RTK_FIXED; break;
+    default: break;
+  }
+
+  f.fix_type = fixType;     // the UBX enum and VTP's agree value for value
+  f.num_sv   = numSV;
+  f.validity = VTP_GPS_VALIDITY_NUM_SV | VTP_GPS_VALIDITY_P_DOP;
+  f.p_dop    = u16(p, 76);
+
+  if (ok && fixType >= 2) {
+    f.lat = i32(p, 28);
+    f.lon = i32(p, 24);
+    f.validity |= VTP_GPS_VALIDITY_POSITION;
+
+    f.vel_n = i32(p, 48);
+    f.vel_e = i32(p, 52);
+    f.vel_d = i32(p, 56);
+    f.validity |= VTP_GPS_VALIDITY_VELOCITY;
+
+    f.h_acc = u32(p, 40);
+    f.s_acc = u32(p, 68);
+    f.validity |= VTP_GPS_VALIDITY_H_ACC | VTP_GPS_VALIDITY_S_ACC;
+
+    if (gSpeed >= HEAD_MOT_MIN_MM_S) {
+      // UBX is -180..180 in 1e-5 deg, VTP is 0..360. A client rejects a fix
+      // outside that range as a device defect, so the wrap is not optional.
+      f.head_mot = headRaw < 0 ? headRaw + 36000000 : headRaw;
+      f.validity |= VTP_GPS_VALIDITY_HEAD_MOT;
+    }
+  }
+
+  if (ok && fixType == 3) {
+    f.alt_msl       = i32(p, 36);
+    f.alt_ellipsoid = i32(p, 32);
+    f.v_acc         = u32(p, 44);
+    f.validity |= VTP_GPS_VALIDITY_ALT_MSL | VTP_GPS_VALIDITY_ALT_ELLIPSOID |
+                  VTP_GPS_VALIDITY_V_ACC;
+  }
+
+  // validDate | validTime, and fullyResolved for the second bit.
+  if ((valid & 0x03) == 0x03) {
+    const int64_t days = days_from_civil((int)u16(p, 4), p[6], p[7]);
+    const int64_t secs = days * 86400 + (int64_t)p[8] * 3600 + (int64_t)p[9] * 60 + (int64_t)p[10];
+    f.t_utc = secs * 1000 + nano / 1000000;
+    f.validity |= VTP_GPS_VALIDITY_T_UTC;
+    if (valid & 0x04) f.validity |= VTP_GPS_VALIDITY_T_UTC_RESOLVED;
+  }
+
+  VtpStream& s = g_dev.gps;
+  if (!g_dev.connected || !s.subscribed) return;
+
+  f.seq     = s.seq;
+  f.dropped = 0;      // filled at send: a fix that waits may yet be dropped
+  f.ext_count = 0;
+
+  Pending& slot = g_ring[g_head];
+  const int n = vtp_encode_gps_fix(&f, nullptr, 0, slot.bytes, sizeof slot.bytes);
+  if (n < 0) {
+    Serial.println("[gps] encoder refused a fix");
+    return;
+  }
+  slot.len = (size_t)n;
+  g_head = (g_head + 1) % RING_N;
+  if (g_held == RING_N) {
+    g_tail = (g_tail + 1) % RING_N;   // oldest goes; the newest fix is the useful one
+    s.add_dropped(1);
+  } else {
+    g_held++;
+  }
+}
+
+// seq and dropped are written into the buffer at send time, not at build
+// time: a fix that waited may have had others dropped behind it, and §8.2
+// wants seq to be the order it went out in.
+void stamp(Pending& s, uint16_t seq, uint16_t dropped) {
+  s.bytes[VTP_GPS_FIX_OFF_SEQ]         = (uint8_t)(seq & 0xFF);
+  s.bytes[VTP_GPS_FIX_OFF_SEQ + 1]     = (uint8_t)(seq >> 8);
+  s.bytes[VTP_GPS_FIX_OFF_DROPPED]     = (uint8_t)(dropped & 0xFF);
+  s.bytes[VTP_GPS_FIX_OFF_DROPPED + 1] = (uint8_t)(dropped >> 8);
+}
+
+void pump() {
+  VtpStream& s = g_dev.gps;
+  if (s.apply_reset()) { g_head = g_tail = g_held = 0; }
+
+  while (g_held) {
+    if (!g_dev.connected || !s.subscribed) { g_head = g_tail = g_held = 0; return; }
+
+    Pending& p = g_ring[g_tail];
+    const uint16_t dropped = s.take_dropped();
+    stamp(p, s.seq, dropped);
+    if (!vtp_stream_send(s, p.bytes, p.len)) {
+      s.add_dropped(dropped);   // put it back; the fix itself keeps its place
+      return;
+    }
+    g_tail = (g_tail + 1) % RING_N;
+    g_held--;
+    g_st.sent++;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Bring-up and the task
+// ---------------------------------------------------------------------------
+
+const uint32_t kBauds[] = { 115200, 38400, 9600 };
+
+bool mon_ver(char* sw, size_t cap) {
+  ubx_send(0x0A, 0x04, nullptr, 0);
+  if (!ubx_wait(0x0A, 0x04, 1200)) return false;
+  if (g_len < 40) return false;
+  snprintf(sw, cap, "%.30s", (const char*)&g_buf[0]);
+  return true;
+}
+
+uint32_t probe(char* sw, size_t cap) {
+  for (size_t i = 0; i < sizeof(kBauds) / sizeof(kBauds[0]); i++) {
+    Serial1.end();
+    Serial1.begin(kBauds[i], SERIAL_8N1, PIN_GPS_RX, PIN_GPS_TX);
+    vTaskDelay(pdMS_TO_TICKS(150));
+    while (Serial1.available()) Serial1.read();
+    g_state = 0;
+    if (mon_ver(sw, cap)) return kBauds[i];
+  }
+  return 0;
+}
+
+TaskHandle_t g_task;
+
+void gps_task(void*) {
+  for (;;) {
+    bool any = false;
+    while (Serial1.available()) {
+      if (!ubx_feed((uint8_t)Serial1.read())) continue;
+      const uint64_t t_rx = (uint64_t)esp_timer_get_time();
+      if (g_cls == 0x01 && g_id == 0x07 && g_len >= 92) { build_and_queue(g_buf, t_rx); any = true; }
+    }
+    pump();
+    vTaskDelay(any ? 1 : pdMS_TO_TICKS(4));
+  }
+}
+
+}  // namespace
+
+// ---------------------------------------------------------------------------
+
+void vtp_gps_begin() {
+  memset(&g_st, 0, sizeof g_st);
+
+  pinMode(PIN_GPS_PPS, INPUT);
+  attachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS), pps_isr, RISING);
+
+  char sw[40] = { 0 };
+  const uint32_t baud = probe(sw, sizeof sw);
+  if (!baud) {
+    Serial.printf("[gps] nothing answered UBX on G%d/G%d. The characteristic stays inert.\n",
+                  PIN_GPS_TX, PIN_GPS_RX);
+    detachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS));
+    return;
+  }
+  Serial.printf("[gps] %s at %lu\n", sw, (unsigned long)baud);
+  if (!strstr(sw, "SPG")) {
+    Serial.println("[gps] WARNING: not an SPG build. A real M10 reports SPG 5.x.");
+  }
+
+  if (!valset(kCfg, sizeof(kCfg) / sizeof(kCfg[0]))) {
+    Serial.println("[gps] CFG-VALSET was not accepted; the module is in an unknown state");
+  }
+  if (baud != GPS_BAUD) {
+    const CfgKv b = { kKeyBaud, GPS_BAUD, "CFG-UART1-BAUDRATE" };
+    valset(&b, 1);
+    vTaskDelay(pdMS_TO_TICKS(150));
+    Serial1.updateBaudRate(GPS_BAUD);
+    vTaskDelay(pdMS_TO_TICKS(150));
+    g_state = 0;
+  }
+
+  g_rate_hz = 25;
+  g_dev.caps |= VTP_CAPABILITIES_GPS;
+  g_dev.gps_rate_hz     = g_rate_hz;
+  g_dev.gps_max_rate_hz = 25;   // the M10 ceiling, and only on one constellation
+
+  xTaskCreatePinnedToCore(gps_task, "vtp_gps", 4096, nullptr, 5, &g_task, 1);
+  Serial.printf("[gps] %u Hz, TX G%d RX G%d PPS G%d\n",
+                g_rate_hz, PIN_GPS_TX, PIN_GPS_RX, PIN_GPS_PPS);
+}
+
+// CFG-RATE-MEAS is a period in whole milliseconds, so a rate is supported
+// when it divides 1000 and is inside the M10's ceiling.
+bool vtp_gps_rate_supported(uint16_t hz) {
+  return hz && hz <= 25 && (1000 % hz) == 0;
+}
+
+void vtp_gps_request_rate(uint16_t hz) {
+  if (hz == 0) {
+    const CfgKv off = { kKeyMsgout, 0, "CFG-MSGOUT-UBX_NAV_PVT_UART1" };
+    valset(&off, 1);
+    g_rate_hz = 0;
+    g_dev.gps_rate_hz = 0;
+    return;
+  }
+  const CfgKv on[2] = {
+    { kKeyMsgout, 1,          "CFG-MSGOUT-UBX_NAV_PVT_UART1" },
+    { kKeyMeas,   1000u / hz, "CFG-RATE-MEAS"                },
+  };
+  if (!valset(on, 2)) {
+    Serial.printf("[gps] the module refused %u Hz\n", hz);
+    return;
+  }
+  g_rate_hz = hz;
+  g_dev.gps_rate_hz = hz;
+  g_anchor_valid = false;   // the cadence changed; re-anchor on the next pulse
+}
+
+void vtp_gps_get_stats(VtpGpsStats* o) {
+  o->epochs     = g_st.epochs;
+  o->sent       = g_st.sent;
+  o->dropped    = g_dev.gps.total_dropped;
+  o->ck_fail    = g_st.ck_fail;
+  o->framing    = g_st.framing;
+  o->nmea       = g_st.nmea;
+  o->oversize   = g_st.oversize;
+  o->pps        = g_pps_count;
+  o->unanchored = g_st.unanchored;
+  o->latency_ms = g_last_latency_ms;
+  o->rate_hz    = g_rate_hz;
+  o->fix_type   = g_fix_type;
+  o->num_sv     = g_num_sv;
+  o->present    = (g_dev.caps & VTP_CAPABILITIES_GPS) != 0;
+}

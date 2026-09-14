@@ -1,9 +1,10 @@
 // NimBLE GATT server for VTP/1.
 //
 // The attribute table is fixed (§4.1): all seven characteristics exist
-// whatever the capability bits say. gps is inert on this build (its CCCD
-// accepts a write and nothing is ever sent on it), monitor_values rejects
-// writes, aiding discards them.
+// whatever the capability bits say. A characteristic without its capability
+// bit is inert: its CCCD accepts a write and nothing is ever sent on it. gps
+// is inert only when no module answered at boot. monitor_values rejects
+// writes, aiding discards them, and neither has a capability bit here.
 //
 // One deviation, stated: NimBLE-Arduino 2.x gives an onWrite callback no way
 // to return an ATT error, so monitor_values is declared write-with-encryption.
@@ -13,6 +14,7 @@
 #include "vtp_ble.h"
 #include "vtp_imu.h"
 #include "vtp_can.h"
+#include "vtp_gps.h"
 
 #include <NimBLEDevice.h>
 #include <string.h>
@@ -120,9 +122,15 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
     if (n != 8) return VTP_STATUS_BAD_PARAMS;
     return vtp_can_unsubscribe(rd32(prm), rd32(prm + 4));
 
-  case 0x10:  // GPS_SET_RATE  hz:u16
+  case 0x10: {  // GPS_SET_RATE  hz:u16  (§9.6)
     if (!(caps & VTP_CAPABILITIES_GPS)) return VTP_STATUS_UNSUPPORTED_OPCODE;
-    return VTP_STATUS_BAD_PARAMS;   // no build sets the gps bit yet
+    if (n != 2) return VTP_STATUS_BAD_PARAMS;
+    const uint16_t hz = rd16(prm);
+    if (hz > g_dev.gps_max_rate_hz) return VTP_STATUS_RATE_EXCEEDED;
+    if (hz != 0 && !vtp_gps_rate_supported(hz)) return VTP_STATUS_BAD_PARAMS;
+    vtp_gps_request_rate(hz);
+    return VTP_STATUS_OK;
+  }
 
   case 0x20: {  // IMU_SET_RATE  hz:u16  (§9.6)
     if (!(caps & VTP_CAPABILITIES_IMU)) return VTP_STATUS_UNSUPPORTED_OPCODE;
@@ -217,8 +225,8 @@ void info_refresh() {
   i.protocol_major = VTP_MAJOR;
   i.protocol_minor = VTP_MINOR;
   i.capabilities = g_dev.caps;
-  i.gps_rate_hz = 0;
-  i.gps_max_rate_hz = 0;
+  i.gps_rate_hz = g_dev.gps_rate_hz;
+  i.gps_max_rate_hz = g_dev.gps_max_rate_hz;
   i.can_subscription_slots = g_dev.can_slots;
   i.can_max_frames_per_s = g_dev.can_max_fps;
   i.imu_rate_hz = g_dev.imu_rate_hz;
