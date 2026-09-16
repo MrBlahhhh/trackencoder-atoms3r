@@ -29,6 +29,13 @@ struct VtpCanStats {
 };
 void vtp_can_get_stats(VtpCanStats* out);
 
+// Every id seen since the last reset, with rate and the most recent payload.
+// Setting up a decoder row means knowing what this car actually sends, and
+// the bus is the only source that cannot be wrong - two of the three public
+// R53 tables disagree about 0x153 alone.
+void vtp_can_census_print();
+void vtp_can_census_reset();
+
 #if VTP_CAN_SYNTH
 // Bench build only (`pio run -e vtp-stress`): fabricate frames at this rate
 // through the same path real ones take. 0 stops it.

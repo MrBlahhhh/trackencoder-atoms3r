@@ -112,8 +112,26 @@ void setup() {
                 !!(g_dev.caps & VTP_CAPABILITIES_MASKED_SUBSCRIPTIONS));
 }
 
+// One-letter console, in every build and not just the stress one.
+//
+//   i   the CAN id census - what this car actually sends
+//   r   reset it and start counting again
+//
+// Added because picking a decoder row from a forum table is guesswork, and
+// the bus settles it in five seconds.
+void console_tick() {
+  while (Serial.available()) {
+    const char c = (char)Serial.read();
+    if (c == 'i') vtp_can_census_print();
+    else if (c == 'r') { vtp_can_census_reset(); Serial.println("[can] census reset"); }
+  }
+}
+
 void loop() {
   vtp_ble_tick();
+#if !VTP_CAN_SYNTH
+  console_tick();
+#endif
 #if VTP_CAN_SYNTH
   // Bench console, stress build only: `s <fps>` sets the synthetic CAN rate,
   // `s 0` stops it. Nothing reads the console in the production build.

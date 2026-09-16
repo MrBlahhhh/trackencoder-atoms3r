@@ -327,6 +327,89 @@ void synth_tick(uint64_t now) {
 }
 #endif
 
+constexpr size_t VTP_CAN_CENSUS_MAX = 40;
+
+struct CensusRow {
+  uint32_t id;
+  uint32_t count;
+  uint64_t last_us;
+  uint8_t  dlc;
+  uint8_t  data[8];
+};
+
+// ---------------------------------------------------------------------------
+// ID census
+// ---------------------------------------------------------------------------
+//
+// Setting up a decoder row means knowing which ids this car actually sends,
+// and the honest source for that is the bus, not a forum table. Two of the
+// three public R53 sources disagree about 0x153 alone.
+//
+// So: every id seen, how often, and the most recent payload. The app reads
+// this to offer real ids to pick from instead of a text box, and the console
+// prints it for anyone with a cable.
+//
+// Fixed table, no allocation, and it silently stops learning new ids when
+// full rather than evicting - a census that forgets is worse than one that
+// admits it is full, because the missing id looks like an absent one.
+
+CensusRow g_census[VTP_CAN_CENSUS_MAX];
+size_t    g_census_n = 0;
+bool      g_census_full = false;
+uint64_t  g_census_t0 = 0;
+
+void census_note(uint64_t now, uint32_t id29, uint8_t dlc, const uint8_t* data) {
+  if (g_census_t0 == 0) g_census_t0 = now;
+  for (size_t i = 0; i < g_census_n; i++) {
+    if (g_census[i].id == id29) {
+      g_census[i].count++;
+      g_census[i].last_us = now;
+      g_census[i].dlc = dlc;
+      for (int b = 0; b < dlc && b < 8; b++) g_census[i].data[b] = data[b];
+      return;
+    }
+  }
+  if (g_census_n >= VTP_CAN_CENSUS_MAX) { g_census_full = true; return; }
+  CensusRow& r = g_census[g_census_n++];
+  r.id = id29;
+  r.count = 1;
+  r.last_us = now;
+  r.dlc = dlc;
+  for (int b = 0; b < 8; b++) r.data[b] = (b < dlc) ? data[b] : 0;
+}
+
+}  // namespace
+
+void vtp_can_census_reset() {
+  g_census_n = 0;
+  g_census_full = false;
+  g_census_t0 = 0;
+}
+
+void vtp_can_census_print() {
+  const uint64_t now = vtp_now_us();
+  const double secs = g_census_t0 ? (now - g_census_t0) / 1e6 : 0.0;
+  Serial.printf("[can] census: %u id(s) over %.1fs%s" "\n",
+                (unsigned)g_census_n, secs, g_census_full ? " (TABLE FULL)" : "");
+  if (g_census_n == 0) {
+    Serial.println("[can]   nothing on the bus - check ground, then the 120 ohm");
+    return;
+  }
+  for (size_t i = 0; i < g_census_n; i++) {
+    const CensusRow& r = g_census[i];
+    char line[96];
+    int n = snprintf(line, sizeof(line), "[can]   %03lX  %6.1f/s  [%u]",
+                     (unsigned long)(r.id & 0x1FFFFFFFu),
+                     secs > 0.2 ? r.count / secs : 0.0, (unsigned)r.dlc);
+    for (int b = 0; b < r.dlc && b < 8 && n < (int)sizeof(line) - 4; b++)
+      n += snprintf(line + n, sizeof(line) - n, " %02X", r.data[b]);
+    Serial.println(line);
+  }
+}
+
+namespace {
+
+
 void can_task(void*) {
   twai_message_t m;
   uint32_t alerts = 0;
@@ -351,6 +434,7 @@ void can_task(void*) {
 
     if (r == ESP_OK) {
       const uint32_t id29 = (m.identifier & 0x1FFFFFFFu) | (m.extd ? (1u << 29) : 0u);
+      census_note(now, id29, m.data_length_code, m.data);
       accept_frame(now, id29, m.rtr, m.data_length_code, m.data);
     }
 #if VTP_CAN_SYNTH
