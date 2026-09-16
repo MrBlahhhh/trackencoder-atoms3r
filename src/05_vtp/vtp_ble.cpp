@@ -473,6 +473,31 @@ void vtp_ble_tick() {
     const bool ok = g_srv->updatePhy(g_dev.conn_handle, BLE_GAP_LE_PHY_2M_MASK, BLE_GAP_LE_PHY_2M_MASK, 0);
     Serial.printf("[ble] asked for 2M phy: %s\n", ok ? "sent" : "refused by the stack");
   }
+
+  // NimBLE does not resume advertising once a central disconnects, and the
+  // adv->start() in setup was the only call in this build. So the device
+  // advertised from boot until the first phone attached, then went silent for
+  // good the moment that phone dropped - recoverable only by a reset.
+  //
+  // On the car that read as a dead radio. It worked immediately after every
+  // flash, because a flash resets it, and never again after; carrying it to
+  // within inches of the phone changed nothing, because distance was never
+  // what was wrong. Diagnosed 2026-09-16 by reading this file rather than by
+  // moving hardware, which is the order it should have been done in.
+  //
+  // Restarted from the tick and not from onDisconnect: that callback runs on
+  // the NimBLE host task, and starting advertising from inside it is the trap
+  // the shift-light bridge documents at its main.cpp:3883. Once a second is
+  // far more often than a disconnect can happen, and costs a bool check.
+  static uint64_t adv_check_due = 0;
+  const uint64_t t_adv = vtp_now_us();
+  if (t_adv >= adv_check_due) {
+    adv_check_due = t_adv + 1000000ULL;
+    if (!g_dev.connected && !NimBLEDevice::getAdvertising()->isAdvertising()) {
+      Serial.println("[ble] advertising had stopped - restarting");
+      NimBLEDevice::getAdvertising()->start();
+    }
+  }
 }
 
 void vtp_ble_get_stats(VtpBleStats* o) {
