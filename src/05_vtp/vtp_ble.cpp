@@ -31,6 +31,28 @@ NimBLECharacteristic* g_mon_chr  = nullptr;
 NimBLECharacteristic* g_aid_chr  = nullptr;
 
 TaskHandle_t g_ctrl_task = nullptr;
+
+/*
+ * When the central was last provably there.
+ *
+ * A peripheral can be left holding a connection that no longer exists. Seen
+ * on 2026-09-16: the Atom reported conn=1 with mtu=23 and no subscriptions
+ * *after* the phone's Bluetooth adapter had been disabled and re-enabled,
+ * which no live link can survive. onDisconnect never ran, so g_dev.connected
+ * stayed true, and the advertising watchdog below could not help because it
+ * only acts when that flag is false. The radio was then unreachable until
+ * someone reset the board over USB - which at a track means nobody.
+ *
+ * So: anything that could only have come from a central alive at the other
+ * end stamps this. A link with nothing to show for VTP_BLE_DEAD_US is
+ * dropped, which lets onDisconnect run, which lets advertising restart.
+ */
+volatile uint64_t g_last_peer_us = 0;
+
+// Generous against the gap between connecting and subscribing - the phone
+// reads Info, runs five TIME_SYNC rounds and installs CAN subscriptions
+// before the first notification - and far short of a session.
+constexpr uint64_t VTP_BLE_DEAD_US = 20000000ULL;
 portMUX_TYPE g_ctrl_mux  = portMUX_INITIALIZER_UNLOCKED;
 
 uint32_t g_inert_writes    = 0;
@@ -270,6 +292,7 @@ class ServerCb : public NimBLEServerCallbacks {
     ctrl_reset();
     vtp_can_clear_table();          // §9.1: a client always finds an empty table
     g_dev.connected = true;
+    g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
     s->setDataLen(ci.getConnHandle(), 251);              // §2.1
     g_conn_params_due = vtp_now_us() + 1500000ULL;      // §2.3: ask once the phone has done its own update
     Serial.printf("[ble] connected, handle %u, mtu %u\n", ci.getConnHandle(), ci.getMTU());
@@ -289,6 +312,7 @@ class ServerCb : public NimBLEServerCallbacks {
 
   void onMTUChange(uint16_t mtu, NimBLEConnInfo& ci) override {
     g_dev.att_mtu = mtu;
+    g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
     Serial.printf("[ble] mtu %u -> payload %u: imu %u samples/notification, can %u frames\n",
                   mtu, (unsigned)vtp_payload_cap(),
                   (unsigned)((vtp_payload_cap() > VTP_IMU_HEADER_SIZE) ? (vtp_payload_cap() - VTP_IMU_HEADER_SIZE) / VTP_IMU_SAMPLE_SIZE : 0),
@@ -311,6 +335,7 @@ class StreamCb : public NimBLECharacteristicCallbacks {
   explicit StreamCb(VtpStream& st) : s(st) {}
   void onSubscribe(NimBLECharacteristic* c, NimBLEConnInfo& ci, uint16_t subValue) override {
     s.subscribed = (subValue & 0x0001) != 0;
+    g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
     Serial.printf("[ble] %s notifications %s\n", s.name, s.subscribed ? "on" : "off");
   }
 };
@@ -344,6 +369,7 @@ class CtrlCb : public NimBLECharacteristicCallbacks {
     const uint8_t* p = v.data();
     const size_t n = v.size();
     g_ctrl.requests++;
+    g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
 
     if (n < 2) { g_ctrl.discarded++; return; }                // no tag to echo
     const uint8_t op = p[0], tag = p[1];
@@ -392,6 +418,9 @@ bool vtp_stream_send(VtpStream& s, const uint8_t* buf, size_t len) {
   if (!c || !g_dev.connected || !s.subscribed) return false;
   const bool ok = c->notify(buf, len, g_dev.conn_handle);
   if (ok) {
+    // A notification the transport took is the cheapest possible proof the
+    // link is real, and on a streaming session it arrives ~90 times a second.
+    g_last_peer_us = vtp_now_us();
     s.seq++;            // §8.2: counts notifications the transport accepted
     s.total_tx++;
     s.tx_window++;
@@ -497,6 +526,16 @@ void vtp_ble_tick() {
   // the NimBLE host task, and starting advertising from inside it is the trap
   // the shift-light bridge documents at its main.cpp:3883. Once a second is
   // far more often than a disconnect can happen, and costs a bool check.
+  // Drop a connection with nothing to show for itself, so onDisconnect runs
+  // and the advertising watchdog below can do its job.
+  if (g_dev.connected && g_last_peer_us != 0 &&
+      vtp_now_us() - g_last_peer_us > VTP_BLE_DEAD_US) {
+    Serial.printf("[ble] no sign of the central for %us - dropping the link" "\n",
+                  (unsigned)(VTP_BLE_DEAD_US / 1000000ULL));
+    g_last_peer_us = vtp_now_us();          // do not fire again while it tears down
+    NimBLEDevice::getServer()->disconnect(g_dev.conn_handle);
+  }
+
   static uint64_t adv_check_due = 0;
   const uint64_t t_adv = vtp_now_us();
   if (t_adv >= adv_check_due) {
