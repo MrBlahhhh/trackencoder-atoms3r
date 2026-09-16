@@ -11,6 +11,12 @@ void vtp_imu_begin();
 bool vtp_imu_rate_supported(uint16_t hz);     // the chip's discrete ODR set
 void vtp_imu_request_rate(uint16_t hz);       // 0 stops the stream (§9.6)
 
+// Gyro zero (opcode 0x21). mode 0 takes the bias from the most recent
+// half-second window, mode 1 clears it. Returns a VTP_STATUS_*: BUSY when
+// the car is moving or no window has completed yet, which means try again
+// rather than something is broken. The bias persists in NVS.
+uint8_t vtp_imu_zero(uint8_t mode);
+
 struct VtpImuStats {
   uint32_t frames, batches, dropped, i2c_errors, overflows, fifo_max_bytes;
   double   period_us;        // measured, what goes on the wire after rounding
@@ -19,5 +25,6 @@ struct VtpImuStats {
   uint16_t rate_hz;
   bool     order_swapped;    // FIFO frame order differed from the datasheet reading
   int32_t  rest_mg;          // |accel| seen during the boot self-check
+  int32_t  gyr_bias[3];      // raw LSB being subtracted from every gyro sample
 };
 void vtp_imu_get_stats(VtpImuStats* out);

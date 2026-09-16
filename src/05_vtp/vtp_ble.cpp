@@ -142,6 +142,14 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
     return VTP_STATUS_OK;
   }
 
+  case 0x21: {  // IMU_ZERO  mode:u8   0 = zero the gyro now, 1 = clear the zero
+    if (!(caps & VTP_CAPABILITIES_IMU)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    if (n != 1) return VTP_STATUS_BAD_PARAMS;
+    // BUSY comes back when the car is moving. The status set is fixed by the
+    // schema and BUSY already means "not now, ask again", which is the advice.
+    return vtp_imu_zero(prm[0]);
+  }
+
   case 0x30: {  // TIME_SYNC  (§9.5): no owning capability
     if (n != 0) return VTP_STATUS_BAD_PARAMS;   // likewise: the request is two bytes, opcode and tag
     vtp_time_sync_t ts;

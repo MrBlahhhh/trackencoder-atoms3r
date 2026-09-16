@@ -23,6 +23,7 @@
 #include "vtp_ble.h"
 
 #include <M5Unified.h>
+#include <Preferences.h>
 #include <math.h>
 #include <string.h>
 
@@ -64,6 +65,65 @@ uint16_t g_rate   = 0;
 double   g_period = 1e6 / VTP_IMU_DEFAULT_HZ;   // us, measured after the first window
 bool     g_order_swapped = false;
 int32_t  g_rest_mg = -1;
+
+// ---- Gyro zero (opcode 0x21) ----------------------------------------------
+//
+// A BMI270's gyro carries a bias of a few tenths of a deg/s that moves with
+// temperature, and yaw is the integral of it: half a deg/s is thirty degrees
+// of invented rotation a minute. RaceCapture zeroes this on demand for the
+// same reason.
+//
+// It must not block. handle_request() runs inside the NimBLE GATT write
+// callback, so averaging a second of samples there would stall the host task
+// and the connection with it. So the drain task keeps a completed window of
+// gyro statistics available at all times and the request just reads it: O(1)
+// memory, no waiting, and a real answer instead of "accepted, ask later".
+//
+// The same window says whether the car is moving. A bias is a *constant*
+// offset and rotation is a varying one, so the test is peak-to-peak inside
+// the window rather than the size of the mean. Testing the mean would refuse
+// a perfectly good zeroing on a sensor with a large honest bias, and accept
+// one on a trailer turning at a steady rate - baking that rate in forever.
+constexpr uint32_t ZERO_WIN_N    = 800;    // 0.5 s at 1600 Hz
+constexpr int32_t  ZERO_MAX_P2P  = 655;    // ~20 deg/s peak-to-peak: it is moving
+constexpr int32_t  ZERO_MAX_BIAS = 1638;   // ~50 deg/s mean: that is not a bias
+
+struct GyroWin {
+  int64_t  sum[3];
+  int32_t  lo[3], hi[3];
+  uint32_t n;
+};
+GyroWin g_win_acc = {};                 // the window filling now
+volatile bool g_win_valid = false;      // a completed window exists to read
+int32_t g_win_mean[3] = {0, 0, 0};      // from the last completed window
+int32_t g_win_p2p[3]  = {0, 0, 0};
+int32_t g_gyr_bias[3] = {0, 0, 0};      // raw LSB, subtracted from every sample
+
+void win_reset() {
+  for (int i = 0; i < 3; i++) {
+    g_win_acc.sum[i] = 0;
+    g_win_acc.lo[i]  = INT32_MAX;
+    g_win_acc.hi[i]  = INT32_MIN;
+  }
+  g_win_acc.n = 0;
+}
+
+inline void win_feed(int16_t gx, int16_t gy, int16_t gz) {
+  const int32_t v[3] = { gx, gy, gz };
+  for (int i = 0; i < 3; i++) {
+    g_win_acc.sum[i] += v[i];
+    if (v[i] < g_win_acc.lo[i]) g_win_acc.lo[i] = v[i];
+    if (v[i] > g_win_acc.hi[i]) g_win_acc.hi[i] = v[i];
+  }
+  if (++g_win_acc.n >= ZERO_WIN_N) {
+    for (int i = 0; i < 3; i++) {
+      g_win_mean[i] = (int32_t)(g_win_acc.sum[i] / (int64_t)g_win_acc.n);
+      g_win_p2p[i]  = g_win_acc.hi[i] - g_win_acc.lo[i];
+    }
+    g_win_valid = true;
+    win_reset();
+  }
+}
 
 // Sampling schedule (§7). The period is the slope of the longest baseline the
 // schedule has, from the first window's envelope point to the latest one's.
@@ -334,9 +394,20 @@ void push_frame(const uint8_t* f, uint64_t k) {
     g_b.wall_first = vtp_now_us();
     g_b.saturated = false;
   }
+  // The window sees the sensor as it is, before the bias is taken off, so a
+  // second zeroing measures the residual rather than re-measuring a number it
+  // has already applied.
+  win_feed(gx, gy, gz);
+
+  // Bias is removed in raw LSB, not in the 0.05 deg/s wire units, so the
+  // correction does not inherit the rounding of the unit conversion.
+  const int16_t bx = (int16_t)(gx - g_gyr_bias[0]);
+  const int16_t by = (int16_t)(gy - g_gyr_bias[1]);
+  const int16_t bz = (int16_t)(gz - g_gyr_bias[2]);
+
   int16_t* v = g_b.v[g_b.n];
   v[0] = acc_mg(ax); v[1] = acc_mg(ay); v[2] = acc_mg(az);
-  v[3] = gyr_u(gx);  v[4] = gyr_u(gy);  v[5] = gyr_u(gz);
+  v[3] = gyr_u(bx);  v[4] = gyr_u(by);  v[5] = gyr_u(bz);
   if (sat) g_b.saturated = true;   // §7.2: a lower bound, not a measurement
   g_b.n++;
 
@@ -497,7 +568,13 @@ void vtp_imu_request_rate(uint16_t hz) {
   g_rate_change = true;
 }
 
+// Defined below, next to the zeroing they serve.
+void bias_load();
+void bias_save();
+
 void vtp_imu_begin() {
+  win_reset();
+  bias_load();
   memset(&g_s, 0, sizeof g_s);
   memset(&g_b, 0, sizeof g_b);
   memset(&g_st, 0, sizeof g_st);
@@ -535,6 +612,81 @@ void vtp_imu_begin() {
                 g_rate, VTP_IMU_DRAIN_MS);
 }
 
+// Persisted, because the driver zeroes in the paddock and then shuts the car
+// off. A zero that evaporates on the next key cycle is a zero nobody trusts.
+void bias_load() {
+  Preferences p;
+  if (!p.begin("vtpimu", true)) return;
+  g_gyr_bias[0] = p.getInt("bx", 0);
+  g_gyr_bias[1] = p.getInt("by", 0);
+  g_gyr_bias[2] = p.getInt("bz", 0);
+  p.end();
+  if (g_gyr_bias[0] || g_gyr_bias[1] || g_gyr_bias[2])
+    Serial.printf("[imu] gyro zero restored: %ld %ld %ld LSB (%.2f %.2f %.2f deg/s)\n",
+                  (long)g_gyr_bias[0], (long)g_gyr_bias[1], (long)g_gyr_bias[2],
+                  g_gyr_bias[0] * 1000.0 / 32768.0,
+                  g_gyr_bias[1] * 1000.0 / 32768.0,
+                  g_gyr_bias[2] * 1000.0 / 32768.0);
+}
+
+void bias_save() {
+  Preferences p;
+  if (!p.begin("vtpimu", false)) {
+    Serial.println("[imu] could not open NVS; the zero holds until reboot only");
+    return;
+  }
+  p.putInt("bx", g_gyr_bias[0]);
+  p.putInt("by", g_gyr_bias[1]);
+  p.putInt("bz", g_gyr_bias[2]);
+  p.end();
+}
+
+// mode 0: take the zero from the last completed window. mode 1: clear it.
+//
+// Returns BUSY rather than a bespoke status when the car is moving, because
+// the status set is fixed by the VTP schema and BUSY already means "not now,
+// ask again" - which is exactly the advice. The console line says why.
+uint8_t vtp_imu_zero(uint8_t mode) {
+  if (mode == 1) {
+    g_gyr_bias[0] = g_gyr_bias[1] = g_gyr_bias[2] = 0;
+    bias_save();
+    Serial.println("[imu] gyro zero cleared; raw sensor bias is back");
+    return VTP_STATUS_OK;
+  }
+  if (mode != 0) return VTP_STATUS_BAD_PARAMS;
+
+  if (!g_win_valid) {
+    Serial.println("[imu] gyro zero refused: no complete window yet, try again in a second");
+    return VTP_STATUS_BUSY;
+  }
+  for (int i = 0; i < 3; i++) {
+    if (g_win_p2p[i] > ZERO_MAX_P2P) {
+      Serial.printf("[imu] gyro zero refused: axis %d moving, %.1f deg/s peak-to-peak "
+                    "over %u samples. Stop the car and repeat.\n",
+                    i, g_win_p2p[i] * 1000.0 / 32768.0, (unsigned)ZERO_WIN_N);
+      return VTP_STATUS_BUSY;
+    }
+    if (g_win_mean[i] > ZERO_MAX_BIAS || g_win_mean[i] < -ZERO_MAX_BIAS) {
+      Serial.printf("[imu] gyro zero refused: axis %d reads %.1f deg/s, too large to be "
+                    "a bias. Check the mount, not the sensor.\n",
+                    i, g_win_mean[i] * 1000.0 / 32768.0);
+      return VTP_STATUS_BUSY;
+    }
+  }
+  for (int i = 0; i < 3; i++) g_gyr_bias[i] = g_win_mean[i];
+  bias_save();
+  Serial.printf("[imu] gyro zeroed: %.3f %.3f %.3f deg/s removed "
+                "(p2p %.2f %.2f %.2f over %u samples)\n",
+                g_gyr_bias[0] * 1000.0 / 32768.0,
+                g_gyr_bias[1] * 1000.0 / 32768.0,
+                g_gyr_bias[2] * 1000.0 / 32768.0,
+                g_win_p2p[0] * 1000.0 / 32768.0,
+                g_win_p2p[1] * 1000.0 / 32768.0,
+                g_win_p2p[2] * 1000.0 / 32768.0,
+                (unsigned)ZERO_WIN_N);
+  return VTP_STATUS_OK;
+}
+
 void vtp_imu_get_stats(VtpImuStats* o) {
   o->frames = g_st.frames;
   o->batches = g_st.batches;
@@ -549,4 +701,7 @@ void vtp_imu_get_stats(VtpImuStats* o) {
   o->rate_hz = g_rate;
   o->order_swapped = g_order_swapped;
   o->rest_mg = g_rest_mg;
+  o->gyr_bias[0] = g_gyr_bias[0];
+  o->gyr_bias[1] = g_gyr_bias[1];
+  o->gyr_bias[2] = g_gyr_bias[2];
 }
