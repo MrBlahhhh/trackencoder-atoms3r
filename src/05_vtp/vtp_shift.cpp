@@ -416,7 +416,11 @@ bool vtp_shift_apply(const uint8_t* data, size_t len) {
 
 uint16_t vtp_shift_rpm()       { return rpm_now(); }
 uint8_t  vtp_shift_level()     { return g_level; }
-uint16_t vtp_shift_frames_per_sec() { return g_fps; }
+// g_fps is only latched when a frame arrives, so a bus that went quiet would
+// keep reporting its last rate. Past two windows with no latch, it is 0.
+uint16_t vtp_shift_frames_per_sec() {
+  return (millis() - g_fps_window_ms) >= 2000u ? 0 : g_fps;
+}
 uint8_t  vtp_shift_car_count() { return CAR_COUNT; }
 const ShiftCar* vtp_shift_car(uint8_t idx) { return idx < CAR_COUNT ? &CARS[idx] : nullptr; }
 
@@ -527,7 +531,12 @@ void vtp_shift_can_frame(uint32_t id29, uint8_t dlc, const uint8_t* data) {
     g_fps_window_ms = now_ms;
   }
 
-  if (id29 == g_watch_id && dlc) {
+  // Matched on the bare 29-bit id. Bit 29 marks an extended frame in id29, but
+  // everything that sets these ids (`l id`, `w`, the phone's sniffer list) has
+  // the bare id, so comparing id29 whole never matched an extended frame.
+  const uint32_t id = id29 & 0x1FFFFFFFu;
+
+  if (id == g_watch_id && dlc) {
     const uint8_t k = dlc > 8 ? 8 : dlc;
     portENTER_CRITICAL(&g_watch_mux);
     memcpy(g_watch_data, data, k);
@@ -543,13 +552,13 @@ void vtp_shift_can_frame(uint32_t id29, uint8_t dlc, const uint8_t* data) {
     if (!want) {
       const uint8_t fn = g_filter_n;
       for (uint8_t i = 0; i < fn; i++) {
-        if (g_filter[i] == (id29 & 0x1FFFFFFFu)) { want = true; break; }
+        if (g_filter[i] == id) { want = true; break; }
       }
     }
     if (want) {
       CanFrameRec r;
       r.tsMs     = now_ms;
-      r.id       = id29 & 0x1FFFFFFFu;
+      r.id       = id;
       r.dlcFlags = (uint8_t)((dlc & 0x0F) | ((id29 & (1u << 29)) ? SL_FRAME_EXT : 0));
       memset(r.data, 0, sizeof r.data);
       memcpy(r.data, data, dlc > 8 ? 8 : dlc);
@@ -570,7 +579,7 @@ void vtp_shift_can_frame(uint32_t id29, uint8_t dlc, const uint8_t* data) {
     }
   }
 
-  if (id29 != cfg.canRpmId) return;
+  if (id != cfg.canRpmId) return;
 
   const uint8_t  off = cfg.rpmOffset, len = cfg.rpmLen, end = cfg.rpmEndian;
   const uint16_t div = cfg.rpmScaleX10;

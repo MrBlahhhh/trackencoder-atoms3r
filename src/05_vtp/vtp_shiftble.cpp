@@ -16,9 +16,11 @@ NimBLECharacteristic* s_canframe  = nullptr;
 
 bool s_connected = false;
 
-// Whether the phone has a notify subscription open on this service. The link
-// watchdog leans on this: see the note where telemetry is sent.
-volatile bool s_subscribed = false;
+// Whether the phone is subscribed to telemetry specifically. The link watchdog
+// leans on this: see the note where telemetry is sent. Its own flag, because a
+// shared one went false when the app dropped the CAN stream while still
+// listening to telemetry, and the watchdog then hung up on it.
+volatile bool s_tlm_subscribed = false;
 
 // Negotiated ATT MTU for the current connection. 23 is the spec minimum and
 // what is in force until the exchange completes, so the first batch or two go
@@ -32,6 +34,16 @@ volatile uint16_t s_mtu = 23;
 volatile bool s_want_save     = false;
 volatile bool s_want_identify = false;
 volatile bool s_want_reboot   = false;
+volatile bool s_want_defaults = false;
+
+// A config write, parked for loop(). cfg is read by render() on the other core,
+// so it is only ever written from loop(): adopting it here on the host task let
+// render() see a half-written blob, and SL_CMD_DEFAULTS' memset left
+// blinkPeriodMs at 0 under an enabled strip, a divide by zero.
+uint8_t      s_pending[SL_CONFIG_SIZE_V2];
+size_t       s_pending_len = 0;
+volatile bool s_want_apply = false;
+portMUX_TYPE s_pending_mux = portMUX_INITIALIZER_UNLOCKED;
 
 uint32_t s_last_tlm = 0;
 
@@ -45,22 +57,37 @@ class ConfigCb : public NimBLECharacteristicCallbacks {
   void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
     vtp_ble_note_peer();
     NimBLEAttValue v = c->getValue();
-    if (!vtp_shift_apply(v.data(), v.size())) {
-      Serial.printf("[sl] config rejected (%u bytes)\n", (unsigned)v.size());
-      // Overwrite the attribute with what is actually running. A rejected write
-      // otherwise leaves the phone's value sitting in the characteristic, and
-      // the next read hands it back as though it had been accepted.
-      publish_config();
-      return;
-    }
-    // Echo the adopted blob back. The firmware may have changed `car` out from
-    // under the phone (the decode is what decides which profile this is, not
-    // what the phone claimed), and a v1 writer needs to see the v2 tail it did
-    // not send.
-    publish_config();
-    Serial.println("[sl] config applied (not yet saved)");
+    const size_t len = v.size();
+    portENTER_CRITICAL(&s_pending_mux);
+    memcpy(s_pending, v.data(), len < sizeof s_pending ? len : sizeof s_pending);
+    s_pending_len = len;   // the real length: apply() rejects anything but 32 or 36
+    portEXIT_CRITICAL(&s_pending_mux);
+    s_want_apply = true;
   }
 };
+
+void apply_pending() {
+  uint8_t buf[sizeof s_pending];
+  portENTER_CRITICAL(&s_pending_mux);
+  const size_t len = s_pending_len;
+  memcpy(buf, s_pending, sizeof buf);
+  portEXIT_CRITICAL(&s_pending_mux);
+
+  if (!vtp_shift_apply(buf, len)) {
+    Serial.printf("[sl] config rejected (%u bytes)\n", (unsigned)len);
+    // Overwrite the attribute with what is actually running. A rejected write
+    // otherwise leaves the phone's value sitting in the characteristic, and
+    // the next read hands it back as though it had been accepted.
+    publish_config();
+    return;
+  }
+  // Echo the adopted blob back. The firmware may have changed `car` out from
+  // under the phone (the decode is what decides which profile this is, not
+  // what the phone claimed), and a v1 writer needs to see the v2 tail it did
+  // not send.
+  publish_config();
+  Serial.println("[sl] config applied (not yet saved)");
+}
 
 class CommandCb : public NimBLECharacteristicCallbacks {
   void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
@@ -75,8 +102,7 @@ class CommandCb : public NimBLECharacteristicCallbacks {
         break;
 
       case SL_CMD_DEFAULTS:
-        vtp_shift_defaults();
-        publish_config();
+        s_want_defaults = true;   // writes cfg, so loop() does it
         break;
 
       case SL_CMD_STREAM:
@@ -108,16 +134,23 @@ class CommandCb : public NimBLECharacteristicCallbacks {
 
 // A CCCD write is the phone saying "start sending me this", which is both
 // inbound traffic and the moment a passive client goes quiet for good.
-class SubCb : public NimBLECharacteristicCallbacks {
+class TelemetrySubCb : public NimBLECharacteristicCallbacks {
   void onSubscribe(NimBLECharacteristic*, NimBLEConnInfo&, uint16_t sub) override {
     vtp_ble_note_peer();
-    s_subscribed = sub != 0;
+    s_tlm_subscribed = sub != 0;
   }
 };
 
-ConfigCb  s_config_cb;
-CommandCb s_command_cb;
-SubCb     s_sub_cb;
+class CanFrameSubCb : public NimBLECharacteristicCallbacks {
+  void onSubscribe(NimBLECharacteristic*, NimBLEConnInfo&, uint16_t) override {
+    vtp_ble_note_peer();
+  }
+};
+
+ConfigCb       s_config_cb;
+CommandCb      s_command_cb;
+TelemetrySubCb s_tlm_sub_cb;
+CanFrameSubCb  s_can_sub_cb;
 
 }  // namespace
 
@@ -131,11 +164,11 @@ void vtp_shiftble_begin(NimBLEServer* srv) {
 
   s_telemetry = svc->createCharacteristic(
       SL_TELEMETRY_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY, sizeof(TelemetryBlob));
-  s_telemetry->setCallbacks(&s_sub_cb);
+  s_telemetry->setCallbacks(&s_tlm_sub_cb);
 
   s_canframe = svc->createCharacteristic(
       SL_CANFRAME_UUID, NIMBLE_PROPERTY::NOTIFY, 1 + SL_FRAMES_PER_PKT * sizeof(CanFrameRec));
-  s_canframe->setCallbacks(&s_sub_cb);
+  s_canframe->setCallbacks(&s_can_sub_cb);
 
   NimBLECharacteristic* cmd = svc->createCharacteristic(
       SL_COMMAND_UUID, NIMBLE_PROPERTY::WRITE, 1 + SL_MAX_FILTER * 4);
@@ -152,13 +185,13 @@ void vtp_shiftble_begin(NimBLEServer* srv) {
 
 void vtp_shiftble_on_connect() {
   s_connected = true;
-  s_subscribed = false;   // subscriptions do not survive a connection
+  s_tlm_subscribed = false;   // subscriptions do not survive a connection
   s_mtu = 23;             // the previous connection's MTU says nothing about this one
 }
 
 void vtp_shiftble_on_disconnect() {
   s_connected = false;
-  s_subscribed = false;
+  s_tlm_subscribed = false;
   // Streaming is per-connection state. Leaving it on would keep filling the
   // ring for a phone that has gone, so the next client inherits a backlog of
   // frames from someone else's session.
@@ -171,6 +204,15 @@ bool vtp_shiftble_connected() { return s_connected; }
 
 void vtp_shiftble_poll() {
   // Deferred callback work, on the main task where blocking is safe.
+  if (s_want_defaults) {
+    s_want_defaults = false;
+    vtp_shift_defaults();
+    publish_config();
+  }
+  if (s_want_apply) {
+    s_want_apply = false;
+    apply_pending();
+  }
   if (s_want_save) {
     s_want_save = false;
     Serial.println(vtp_shift_save() ? "[sl] saved" : "[sl] SAVE FAILED");
@@ -220,7 +262,7 @@ void vtp_shiftble_poll() {
     // watchdog exists to catch (2026-09-16) had MTU 23 and no subscriptions at
     // all, so it would never reach this line: `subscribed && accepted` is the
     // narrow case, not "the shift light is connected so stop checking".
-    if (accepted && s_subscribed) vtp_ble_note_peer();
+    if (accepted && s_tlm_subscribed) vtp_ble_note_peer();
   }
 
   // One batch per pass, not a drain-until-empty. A flood on the bus would
