@@ -193,6 +193,8 @@ Same table as `include/pins.h`. If they ever disagree, the header is right.
 | `GPS_PPS` | **`G7`** (bottom) | module `PPS` | carrier keeps GPIO2 for this |
 | GPS power | 3V3 / GND (bottom) | module `VCC` / `GND` | **not Grove.** Grove is 5 V and the MAX-M10S is a 1.76–3.6 V part |
 | IMU | internal | — | nothing to wire |
+| `SHIFT_LED` | **`G2`** (Grove yellow) | strip `DIN` | 330–470 Ω in series. See §3.1 |
+| strip power | 5 V / GND (**Grove**) | strip `5V` / `GND` | bench only. A car install gets its own 5 V, grounds tied |
 
 **No Grove cable, and the Grove port stays empty.** `G1` and `G2` live on that
 connector and nowhere else, so using them would mean a Grove lead for two
@@ -218,6 +220,30 @@ a strapping pin as the clock. Not a place to hang a 30 cm flying lead.
 
 `G7`, `G8` and the whole proto area stay free. That is where stage 2 goes.
 
+### 3.1 The shift light
+
+The Grove port, because it is the only connector on the Atom that brings data,
+5 V and ground out together, and with `GPS_ON_GROVE = 0` it is otherwise empty.
+`G39` is the alternative and costs you a second power lead.
+
+Two things the bench forgives and a car does not.
+
+**Logic level.** A WS2812B running at 5 V wants 0.7 × VDD = 3.5 V to read a
+one, and `G2` swings 3.3. It works on a short lead at room temperature and goes
+intermittent on a long warm one. Either a 74AHCT125 in the path, or feed the
+strip about 4.4 V through a series diode so the threshold comes down to meet
+the pin. The S3-Zero in the car today has the same 200 mV shortfall, so this is
+a risk the shift-light project already carries rather than a new one.
+
+**Current.** Grove 5 V *is* the USB input, shared with the S3, the M10 and the
+transceiver. Eight pixels at full white is about 480 mA on their own. At
+brightness 75 with a few slots lit it is nearer 60 mA and a bench sweep is
+fine; anything sustained gets its own supply.
+
+Change `PIN_SHIFT_LED` in `pins.h` to move it. Setting `GPS_ON_GROVE = 1`
+while the strip is still on `G2` is a compile error rather than a fight over
+the connector.
+
 ---
 
 ## 4. Layout of this repo
@@ -228,7 +254,8 @@ src/01_imu/         BMI270 at 200 Hz, six-position sign check
 src/02_gps/         M10 at 25 Hz, UBX-NAV-PVT, epoch jitter
 src/03_can/         TWAI at 500 kbps against the USB adapter
 src/04_combined/    all three on one 40 ms tick, with a timing histogram
-src/05_vtp/         the rig as a VTP/1 BLE device: IMU at 1600 Hz, CAN, Control
+src/05_vtp/         the rig as a VTP/1 BLE device: IMU at 1600 Hz, CAN, Control,
+                    and the shift light hanging off the same TWAI receive task
 lib/vtp1/           vendored VTP/1 reference encoder, pinned to one spec commit
 PLAN.md             VTP adoption, firmware side: phases, status, decisions
 ```

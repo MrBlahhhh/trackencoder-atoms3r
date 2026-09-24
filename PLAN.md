@@ -29,6 +29,24 @@ places at once, with the conformance vectors re-run.
   after the instant it describes, p90 within 0.9 ms of that, so arrival
   stamping would put every fix over half an epoch late.
 - **Listen-only** on CAN, always. The car install is receive-only.
+- **The shift light lives inside `05_vtp`, not beside it.** Added 2026-09-19.
+  It taps the TWAI receive task directly rather than the subscription table,
+  so the strip keeps working with no client connected, and it adds no
+  characteristic, capability bit or Control opcode: the attribute table stays
+  the fixed seven the spec pins at `VTP_SCHEMA_COMMIT`, and a client that has
+  never heard of a shift light sees an unchanged device. There is therefore no
+  build where this is a VTP peripheral and not a shift light.
+- **The RPM decode is per car and editable at runtime**, because three cars
+  are in scope: R53, GT86, 135i. `CARS[]` in `vtp_shift.cpp` carries the
+  identifier, byte offset, width, byte order, divisor and thresholds, and
+  every one of those is settable from the console and persisted to NVS. Only
+  the R53 row is marked `verified`, meaning read off that car's own bus; the
+  other two are copied from public tables and are marked so, loudly, at boot
+  and on every `l car`. The `w <id>` console verb exists to settle them
+  against the bus, which is the only source that cannot be wrong.
+- **All three cars are 500 kbit**, so `VTP_CAN_BITRATE_KBPS` is untouched.
+  `vtp_shift_begin()` shouts if a profile's expected rate ever disagrees with
+  the build, because the symptom otherwise is a silent bus with no error.
 - **The bit rate is per car, and the default is 500 kbit/s.** Changed
   2026-09-13, when the target car became the R53 Mini rather than the Haltech
   Rebel LS this was planned around. The R53's powertrain pair runs at 500 and

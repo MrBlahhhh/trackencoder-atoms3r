@@ -21,6 +21,7 @@
 
 #include "vtp_can.h"
 #include "vtp_ble.h"
+#include "vtp_shift.h"
 #include "pins.h"
 
 #include "driver/twai.h"
@@ -435,6 +436,11 @@ void can_task(void*) {
     if (r == ESP_OK) {
       const uint32_t id29 = (m.identifier & 0x1FFFFFFFu) | (m.extd ? (1u << 29) : 0u);
       census_note(now, id29, m.data_length_code, m.data);
+      // The shift light taps here rather than downstream of accept_frame,
+      // because the strip must keep working when no client is connected and
+      // no subscription exists. It is two comparisons on the vast majority of
+      // frames and it must stay that cheap: this is the receive task.
+      vtp_shift_can_frame(id29, m.data_length_code, m.data);
       accept_frame(now, id29, m.rtr, m.data_length_code, m.data);
     }
 #if VTP_CAN_SYNTH

@@ -24,11 +24,12 @@ this. Expect a first build to shake out a few names.
 | `vtp_ble.cpp` | NimBLE server: the seven characteristics, DIS, Control request/indicate machinery, connection lifecycle |
 | `vtp_imu.cpp` | BMI270 at register level through M5Unified's I2C device: FIFO in headerless acc+gyr mode, sample-schedule estimator, batch encoder |
 | `vtp_can.cpp` | TWAI listen-only at 1 Mbit/s, subscription table with masks and periodic mode, the ring, batch encoder |
-| `main.cpp` | boot order and the one-line-a-second console status |
+| `vtp_shift.cpp` | shift light: per-car RPM decode tapped off the receive task, WS2812B render, the `l` and `w` console verbs |
+| `main.cpp` | boot order, the line console, and the one-line-a-second status |
 | `../../lib/vtp1/` | vendored `vtp1.h`, `vtp1_generated.h`, `vtp1_encode.[ch]` |
 
 Pins come from `include/pins.h`: CAN1 on TX 6 / RX 5, IMU on the internal
-I2C M5Unified already owns.
+I2C M5Unified already owns, strip on G2 (Grove).
 
 ## Rates
 
@@ -89,9 +90,57 @@ One line a second. Every counter is since boot unless it says `/s`.
   wire, though it does not raise the shedding flag, because those frames were
   lost before the subscription table ever saw them. `BUS-NOT-OK` appears when
   TWAI is not in the running state.
+- `shift` is the car profile in force, the decoded RPM, the lit slots out of
+  the total, `hits` frames matching the configured id since boot, and `show`
+  the number of times FastLED actually clocked the strip in the last second.
+  A `?` on the RPM means the reading is stale and the strip is dark; a `*`
+  means it is the bench sweep, not the bus. `show` is the one to watch: an
+  unchanged frame is not re-sent, so it reads 0 at idle, about 10 while
+  blinking, and under 20 through a colour ramp. That is the whole cost of the
+  RMT channel, and it is what would interfere with NimBLE or the I2C drain if
+  anything is going to.
 - `ctrl busy` is requests refused because one was still owed. `fail` is
   indications that never confirmed. `inert` is writes to monitor_values or
   aiding, all ignored.
+
+## The console
+
+Line based, so the old bare letters want an Enter after them now.
+
+| | |
+|---|---|
+| `i` / `r` | the CAN id census, and reset it |
+| `l` | show the shift-light config |
+| `l car r53｜gt86｜e82` | load a profile, discarding decode edits, keeping the strip settings |
+| `l id <hex>` | the frame carrying RPM |
+| `l at <off> <1｜2> <le｜be> <divx10>` | where in it, how wide, which order, over what |
+| `l rpm <start> <mid> <red> <blink>` | thresholds |
+| `l led <n> <brightness> <0｜1 mirrored>` | the strip |
+| `l on` / `l off` / `l sweep` / `l save` | `sweep` is a 1000–9000 ramp over 10 s and does not persist; `save` writes NVS |
+| `w <hex>` / `w off` | watch one id: every adjacent byte pair, both orders, raw and scaled, 4/s |
+| `s <fps>` | `vtp-stress` only |
+
+Edits are rejected rather than clamped, and a rejected line leaves the running
+config untouched, for the same reason `settingsApply()` rejects in the R53
+firmware: a config that fails validation did not come from something that
+agrees with this build, and repairing it quietly hides the mismatch until the
+strip does something surprising at 7000 rpm.
+
+## Putting an unverified car on the bus
+
+Only the R53 decode in `vtp_shift.cpp` has been read off a real car. The GT86
+and E82 rows are copied from public tables, which is guesswork with a
+plausible-looking failure mode: a wrong offset lights the strip off road speed
+or coolant temperature convincingly enough to waste an afternoon. So:
+
+1. `l car gt86`, then `i` to see what the bus actually sends.
+2. `w 140`. Rev the engine and watch which column tracks it. Every adjacent
+   pair is printed in both byte orders, raw and divided by the divisor in
+   force, four times a second.
+3. `l at <off> <len> <le|be> <divx10>` until the `rpm=` field on the status
+   line reads the tachometer, then `l rpm ...` for the thresholds.
+4. `l save`, and set `verified` in the profile table with a note saying where
+   the number came from.
 
 ## Testing, in order
 
@@ -160,6 +209,8 @@ rate before deciding what the app should subscribe to.
 | Harness | exit 0 | **run twice**, `logs/harness-2026-09-02-{a,b}.md`. First run: 38 passed, 3 failed. One was real: CAN_RESET and TIME_SYNC answered `ok` with a stray parameter byte; fixed, second run passes it. The other two (§9.1 table cleared, §8.2 seq restarts on reconnect) are a Windows artefact: the rig console shows **no link-layer disconnect** during the harness's "link drop", so there was nothing to reset. The phone's twelve real disconnects reset both every time | logs/ |
 | Refusals | the right status | `IMU_SET_RATE 1000` → `bad_params`; a 17th subscription → `table_full`, rig `subs=16` | phone logcat |
 | Periodic mode | first frame then rationed | `0x360` at 25 Hz among twelve every-frame ids at 1450 f/s synthetic: `rx 1452, fwd 1362`, 89/s rationed against 87 expected, `drop=0` | console |
+| Shift light, cost of the RMT channel | `show=` small, and the IMU counters unmoved | **0/s at idle, 10/s blinking, ≤17/s through a colour ramp**, because an unchanged frame is not re-sent. IMU held 1604–1610 smp/s with `drop=0 i2cerr=0 ovf=0` across a full 1000–9000 sweep, 2026-09-19. Heap flat at 186 KB. Caveat: bench only, **no strip on the pin and no bus on the transceiver**, so this measures the render path and not a lit strip | console |
+| Shift light, against a real bus | `hits=` climbing and `rpm=` tracking the tacho | not run. The R53 decode is inherited from a bridge already running on that car; GT86 and E82 are unverified table copies. `w <id>` is the procedure | console |
 | Screen off | link survives | 60 s with the phone asleep: 60/60 connected, 88–90 notifications/s | console |
 | Bluetooth off/on | disconnect, then reconnect on its own | link dropped 2 s after `svc bluetooth disable` (root), phone back and reading Info 4 s after `enable` | both |
 | Reconnect storm | no leak | 10 force-stop/relaunch cycles 9 s apart: 10 clean connects on the rig, 0 gaps on the phone, heap 197 KB, floor 194 KB | both |

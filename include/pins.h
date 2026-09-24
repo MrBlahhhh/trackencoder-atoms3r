@@ -112,3 +112,36 @@
 #define SAMPLE_INTERVAL_MS 40   // 25 Hz, 1:1 with a GPS epoch
 #define IMU_RATE_HZ        200
 #define CAN_BITRATE        500000
+
+// ---------------------------------------------------------------------------
+// Shift light - WS2812B strip
+// ---------------------------------------------------------------------------
+// The Grove port, because it is the only connector on the Atom carrying data,
+// 5 V and ground together, and with GPS_ON_GROVE at 0 it is sitting empty.
+// G2 is the yellow pin. G39, the one spare bottom pin, is the alternative, but
+// then power and ground come off a header that already has one 3V3 socket and
+// one GND socket serving two loads.
+//
+// Two things the bench forgives and a car does not:
+//
+//   Logic level. A WS2812B at 5 V wants 0.7 x VDD = 3.5 V to read a one, and
+//   this pin swings 3.3. It works on a short lead at room temperature and goes
+//   intermittent on a long warm one. Either a 74AHCT125 in the path, or run
+//   the strip off ~4.4 V through a series diode so the threshold comes down to
+//   meet the pin. The S3-Zero in the car today has the same 200 mV shortfall,
+//   so this is a risk the project already carries rather than a new one.
+//
+//   Current. Grove 5 V is the USB input, shared with the S3, the GPS and the
+//   transceiver. Eight pixels at full white is about 480 mA on their own. At
+//   brightness 75 with a few slots lit it is nearer 60 mA and bench sweeps are
+//   fine; a car install gets its own 5 V supply with the grounds tied.
+//
+// 330-470 ohm in series at the MCU end, bulk cap across the strip at its end.
+
+#ifndef PIN_SHIFT_LED
+#define PIN_SHIFT_LED 2   // Grove yellow
+#endif
+
+#if GPS_ON_GROVE && PIN_SHIFT_LED == 2
+#error "Grove cannot carry both a Matek GPS and the strip: move PIN_SHIFT_LED to 39"
+#endif

@@ -11,6 +11,8 @@
 #include "vtp_imu.h"
 #include "vtp_can.h"
 #include "vtp_gps.h"
+#include "vtp_shift.h"
+#include "vtp_shiftble.h"
 
 VtpDevice g_dev;
 
@@ -19,6 +21,22 @@ namespace {
 uint64_t g_last_status = 0;
 uint32_t g_prev_can_rx = 0, g_prev_can_fwd = 0, g_prev_imu_frames = 0;
 uint32_t g_prev_gps_epochs = 0;
+uint32_t g_prev_shift_shows = 0;
+
+// The shift-light section. `show=/s` is the one number worth watching beside
+// the IMU counters: it is how often the RMT channel actually ran, which is
+// what could plausibly interfere with NimBLE or the 1600 Hz I2C drain. Below
+// rpm_start it should read 0, because an unchanged frame is not re-sent.
+const char* shift_field() {
+  static char s[96];
+  VtpShiftStats sh; vtp_shift_get_stats(&sh);
+  const uint32_t shows = sh.shows - g_prev_shift_shows;
+  g_prev_shift_shows = sh.shows;
+  snprintf(s, sizeof s, " | shift %s rpm=%u%s lvl=%u/%u hits=%lu show=%lu",
+           sh.car, sh.rpm, sh.sweeping ? "*" : (sh.fresh ? "" : "?"),
+           sh.level, sh.slots, (unsigned long)sh.hits, (unsigned long)shows);
+  return s;
+}
 
 // The gps section of the status line, empty when no module answered at boot
 // so a CAN-and-IMU rig reads exactly as it did before. `lat` is the arrival
@@ -67,7 +85,7 @@ void status_line() {
   Serial.printf("[vtp] t=%lu.%01lus conn=%d mtu=%u"
                 " | imu %uHz smp=%lu/s per=%.2fus/%lus seq=%u tx=%lu/s q=%lu<=%lu drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
                 " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu ring=%u<=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s synth=%lu"
-                "%s"
+                "%s%s"
                 " | ctrl req=%lu busy=%lu sent=%lu fail=%lu inert=%lu"
                 " | heap %lu min %lu\n",
                 (unsigned long)(now / 1000000ULL), (unsigned long)((now / 100000ULL) % 10),
@@ -80,7 +98,7 @@ void status_line() {
                 c.subs_installed, (unsigned long)c.bus_errors, (unsigned long)c.err_passive,
                 (unsigned long)c.bus_off, (unsigned long)(c.rx_missed + c.rx_overrun),
                 c.bus_ok ? "" : " BUS-NOT-OK", (unsigned long)c.synth_fps,
-                gps_field(gp, win_s),
+                gps_field(gp, win_s), shift_field(),
                 (unsigned long)b.ctrl_requests, (unsigned long)b.ctrl_busy, (unsigned long)b.ctrl_sent,
                 (unsigned long)b.ctrl_failed, (unsigned long)b.inert_writes,
                 (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap());
@@ -101,6 +119,10 @@ void setup() {
 
   g_dev.caps = VTP_CAPABILITIES_CONTROL;
   vtp_imu_begin();   // adds the imu bit if the BMI270 answers
+  // Strictly before vtp_can_begin(): that call starts the receive task, and
+  // the first frame it takes reaches vtp_shift_can_frame(), which divides by
+  // a divisor this sets. Nothing in the shift light touches g_dev.caps.
+  vtp_shift_begin();
   vtp_can_begin();   // adds can + masked_subscriptions if TWAI comes up
   vtp_gps_begin();   // adds the gps bit if a u-blox part answers on the UART
   vtp_ble_begin();   // reads g_dev.caps: must be last
@@ -112,44 +134,56 @@ void setup() {
                 !!(g_dev.caps & VTP_CAPABILITIES_MASKED_SUBSCRIPTIONS));
 }
 
-// One-letter console, in every build and not just the stress one.
+// Bench console, in every build and not just the stress one. Line based since
+// the shift light needs arguments; the bare letters still work, they just want
+// an Enter after them now.
 //
-//   i   the CAN id census - what this car actually sends
-//   r   reset it and start counting again
+//   i            the CAN id census - what this car actually sends
+//   r            reset it and start counting again
+//   l ...        shift light: profile, decode, thresholds, strip (`l` to show)
+//   w <hex>      watch one id, every field, both byte orders
+//   s <fps>      stress build only: synthetic CAN rate, 0 stops
 //
 // Added because picking a decoder row from a forum table is guesswork, and
 // the bus settles it in five seconds.
+void console_line(const char* line) {
+  if (line[0] == '\0') return;
+  if (strcmp(line, "i") == 0)      { vtp_can_census_print(); return; }
+  if (strcmp(line, "r") == 0)      { vtp_can_census_reset(); Serial.println("[can] census reset"); return; }
+#if VTP_CAN_SYNTH
+  if (line[0] == 's' && line[1] == ' ') {
+    const uint32_t fps = (uint32_t)strtoul(line + 2, nullptr, 10);
+    vtp_can_set_synth(fps);
+    Serial.printf("[synth] %lu frames/s\n", (unsigned long)fps);
+    return;
+  }
+#endif
+  if (vtp_shift_console(line)) return;
+  Serial.println("[vtp] i census | r reset | l shift light | w watch id");
+}
+
 void console_tick() {
+  static char buf[48];
+  static size_t n = 0;
   while (Serial.available()) {
     const char c = (char)Serial.read();
-    if (c == 'i') vtp_can_census_print();
-    else if (c == 'r') { vtp_can_census_reset(); Serial.println("[can] census reset"); }
+    if (c == '\n' || c == '\r') {
+      buf[n] = '\0';
+      console_line(buf);
+      n = 0;
+    } else if (n < sizeof buf - 1) {
+      buf[n++] = c;
+    }
+    // A line longer than the buffer keeps its first 47 characters and drops
+    // the rest, rather than wrapping into a second bogus command.
   }
 }
 
 void loop() {
   vtp_ble_tick();
-#if !VTP_CAN_SYNTH
   console_tick();
-#endif
-#if VTP_CAN_SYNTH
-  // Bench console, stress build only: `s <fps>` sets the synthetic CAN rate,
-  // `s 0` stops it. Nothing reads the console in the production build.
-  static String line;
-  while (Serial.available()) {
-    const char c = (char)Serial.read();
-    if (c == '\n' || c == '\r') {
-      if (line.startsWith("s ")) {
-        const uint32_t fps = (uint32_t)line.substring(2).toInt();
-        vtp_can_set_synth(fps);
-        Serial.printf("[synth] %lu frames/s\n", (unsigned long)fps);
-      }
-      line = "";
-    } else if (line.length() < 32) {
-      line += c;
-    }
-  }
-#endif
+  vtp_shift_tick();     // self-gates to VTP_SHIFT_HZ
+  vtp_shiftble_poll();  // telemetry, one frame batch, deferred callback work
   const uint64_t now = vtp_now_us();
   if (now - g_last_status >= 1000000ULL) {
     g_last_status = now;

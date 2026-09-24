@@ -1,0 +1,250 @@
+#include "vtp_shiftble.h"
+#include "vtp_shift.h"
+#include "vtp_can.h"
+#include "vtp_ble.h"
+#include "sl_proto.h"
+
+#include <Arduino.h>
+#include <NimBLEDevice.h>
+#include <string.h>
+
+namespace {
+
+NimBLECharacteristic* s_config    = nullptr;
+NimBLECharacteristic* s_telemetry = nullptr;
+NimBLECharacteristic* s_canframe  = nullptr;
+
+bool s_connected = false;
+
+// Whether the phone has a notify subscription open on this service. The link
+// watchdog leans on this: see the note where telemetry is sent.
+volatile bool s_subscribed = false;
+
+// Negotiated ATT MTU for the current connection. 23 is the spec minimum and
+// what is in force until the exchange completes, so the first batch or two go
+// out small and the rest run full size.
+volatile uint16_t s_mtu = 23;
+
+// Deferred work from BLE callbacks. NimBLE runs those on its own host task, and
+// doing anything slow there (an NVS commit, a blocking LED flash) stalls the
+// stack and gets the connection dropped. The callback records the intent; the
+// main loop carries it out.
+volatile bool s_want_save     = false;
+volatile bool s_want_identify = false;
+volatile bool s_want_reboot   = false;
+
+uint32_t s_last_tlm = 0;
+
+void publish_config() {
+  if (s_config) s_config->setValue((uint8_t*)&cfg, sizeof cfg);
+}
+
+class ConfigCb : public NimBLECharacteristicCallbacks {
+  void onRead(NimBLECharacteristic*, NimBLEConnInfo&) override { vtp_ble_note_peer(); }
+
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
+    vtp_ble_note_peer();
+    NimBLEAttValue v = c->getValue();
+    if (!vtp_shift_apply(v.data(), v.size())) {
+      Serial.printf("[sl] config rejected (%u bytes)\n", (unsigned)v.size());
+      // Overwrite the attribute with what is actually running. A rejected write
+      // otherwise leaves the phone's value sitting in the characteristic, and
+      // the next read hands it back as though it had been accepted.
+      publish_config();
+      return;
+    }
+    // Echo the adopted blob back. The firmware may have changed `car` out from
+    // under the phone (the decode is what decides which profile this is, not
+    // what the phone claimed), and a v1 writer needs to see the v2 tail it did
+    // not send.
+    publish_config();
+    Serial.println("[sl] config applied (not yet saved)");
+  }
+};
+
+class CommandCb : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
+    vtp_ble_note_peer();
+    NimBLEAttValue v = c->getValue();
+    if (v.size() < 1) return;
+    const uint8_t* p = v.data();
+
+    switch (p[0]) {
+      case SL_CMD_SAVE:
+        s_want_save = true;
+        break;
+
+      case SL_CMD_DEFAULTS:
+        vtp_shift_defaults();
+        publish_config();
+        break;
+
+      case SL_CMD_STREAM:
+        if (v.size() >= 2) vtp_shift_set_stream(p[1]);
+        break;
+
+      case SL_CMD_FILTER: {
+        uint32_t ids[SL_MAX_FILTER];
+        size_t n = (v.size() - 1) / 4;
+        if (n > SL_MAX_FILTER) n = SL_MAX_FILTER;
+        for (size_t i = 0; i < n; i++) memcpy(&ids[i], p + 1 + i * 4, 4);
+        vtp_shift_set_filter(ids, n);
+        break;
+      }
+
+      case SL_CMD_REBOOT:
+        s_want_reboot = true;
+        break;
+
+      case SL_CMD_IDENTIFY:
+        s_want_identify = true;
+        break;
+
+      default:
+        break;
+    }
+  }
+};
+
+// A CCCD write is the phone saying "start sending me this", which is both
+// inbound traffic and the moment a passive client goes quiet for good.
+class SubCb : public NimBLECharacteristicCallbacks {
+  void onSubscribe(NimBLECharacteristic*, NimBLEConnInfo&, uint16_t sub) override {
+    vtp_ble_note_peer();
+    s_subscribed = sub != 0;
+  }
+};
+
+ConfigCb  s_config_cb;
+CommandCb s_command_cb;
+SubCb     s_sub_cb;
+
+}  // namespace
+
+void vtp_shiftble_begin(NimBLEServer* srv) {
+  NimBLEService* svc = srv->createService(SL_SERVICE_UUID);
+
+  s_config = svc->createCharacteristic(
+      SL_CONFIG_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE, sizeof(ConfigBlob));
+  s_config->setCallbacks(&s_config_cb);
+  publish_config();
+
+  s_telemetry = svc->createCharacteristic(
+      SL_TELEMETRY_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY, sizeof(TelemetryBlob));
+  s_telemetry->setCallbacks(&s_sub_cb);
+
+  s_canframe = svc->createCharacteristic(
+      SL_CANFRAME_UUID, NIMBLE_PROPERTY::NOTIFY, 1 + SL_FRAMES_PER_PKT * sizeof(CanFrameRec));
+  s_canframe->setCallbacks(&s_sub_cb);
+
+  NimBLECharacteristic* cmd = svc->createCharacteristic(
+      SL_COMMAND_UUID, NIMBLE_PROPERTY::WRITE, 1 + SL_MAX_FILTER * 4);
+  cmd->setCallbacks(&s_command_cb);
+
+  // No svc->start() here. NimBLE 2.x starts every service when the server
+  // starts, and calling it is a deprecation warning for no effect. What does
+  // matter is that this runs before advertising, which is what starts the
+  // server: a service created after that point is never published.
+
+  Serial.printf("[sl] service up, proto v%d, config %u bytes (v1 writes of %u also accepted)\n",
+                SL_PROTO_VERSION, (unsigned)sizeof(ConfigBlob), SL_CONFIG_SIZE_V1);
+}
+
+void vtp_shiftble_on_connect() {
+  s_connected = true;
+  s_subscribed = false;   // subscriptions do not survive a connection
+  s_mtu = 23;             // the previous connection's MTU says nothing about this one
+}
+
+void vtp_shiftble_on_disconnect() {
+  s_connected = false;
+  s_subscribed = false;
+  // Streaming is per-connection state. Leaving it on would keep filling the
+  // ring for a phone that has gone, so the next client inherits a backlog of
+  // frames from someone else's session.
+  vtp_shift_set_stream(SL_STREAM_OFF);
+}
+
+void vtp_shiftble_set_mtu(uint16_t mtu) { s_mtu = mtu; }
+
+bool vtp_shiftble_connected() { return s_connected; }
+
+void vtp_shiftble_poll() {
+  // Deferred callback work, on the main task where blocking is safe.
+  if (s_want_save) {
+    s_want_save = false;
+    Serial.println(vtp_shift_save() ? "[sl] saved" : "[sl] SAVE FAILED");
+    publish_config();
+  }
+  if (s_want_identify) {
+    s_want_identify = false;
+    vtp_shift_identify();
+  }
+  if (s_want_reboot) {
+    s_want_reboot = false;
+    Serial.println("[sl] rebooting on request");
+    delay(100);
+    ESP.restart();
+  }
+
+  if (!s_connected) return;
+
+  const uint32_t now = millis();
+  if (now - s_last_tlm >= (1000u / SL_TELEMETRY_HZ)) {
+    s_last_tlm = now;
+
+    VtpCanStats cs; vtp_can_get_stats(&cs);
+
+    TelemetryBlob t;
+    t.rpm   = vtp_shift_rpm();
+    t.flags = 0;
+    if (cs.bus_ok)                         t.flags |= SL_TLM_CAN_UP;
+    if (vtp_shift_rpm_fresh())             t.flags |= SL_TLM_RPM_FRESH;
+    if (cfg.flags & SL_FLAG_SIMULATE)      t.flags |= SL_TLM_SIMULATING;
+    if (vtp_shift_unsaved())               t.flags |= SL_TLM_UNSAVED;
+    t.ledLevel     = vtp_shift_level();
+    t.framesPerSec = vtp_shift_frames_per_sec();
+    const uint32_t missed = cs.rx_missed + cs.rx_overrun;
+    t.rxMissed     = missed > 0xFFFFu ? 0xFFFFu : (uint16_t)missed;
+    t.uptimeSec    = now / 1000u;
+    s_telemetry->setValue((uint8_t*)&t, sizeof t);
+    const bool accepted = s_telemetry->notify();
+
+    // The other half of keeping a passive client alive. A shift-light phone
+    // subscribes once and then only listens, so inbound stamps dry up and the
+    // 20-second watchdog in vtp_ble.cpp would hang up on a perfectly good
+    // session. A notification the stack took, on a characteristic something is
+    // actually subscribed to, is the evidence that stands in for it.
+    //
+    // Deliberately not a blanket exemption. The phantom connection this
+    // watchdog exists to catch (2026-09-16) had MTU 23 and no subscriptions at
+    // all, so it would never reach this line: `subscribed && accepted` is the
+    // narrow case, not "the shift light is connected so stop checking".
+    if (accepted && s_subscribed) vtp_ble_note_peer();
+  }
+
+  // One batch per pass, not a drain-until-empty. A flood on the bus would
+  // otherwise keep this running until the ring emptied, and the strip would
+  // visibly stutter while the phone caught up.
+  //
+  // Cap the batch to what this connection's MTU carries. A notify is not
+  // fragmented: anything past ATT_MTU-3 is dropped on the floor, and since the
+  // count byte still claims the full batch the client discards the packet
+  // whole. No error, no short read, just a CAN stream that silently never
+  // arrives. Android requests 247 and lands on 13; iOS never offers more than
+  // 185 and lands on 10.
+  const uint16_t mtu = s_mtu < 23 ? 23 : s_mtu;
+  size_t max_recs = (size_t)(mtu - 3 - 1) / sizeof(CanFrameRec);
+  if (max_recs < 1) max_recs = 1;
+  if (max_recs > SL_FRAMES_PER_PKT) max_recs = SL_FRAMES_PER_PKT;
+
+  CanFrameRec recs[SL_FRAMES_PER_PKT];
+  const size_t n = vtp_shift_drain_frames(recs, max_recs);
+  if (n > 0) {
+    uint8_t pkt[1 + SL_FRAMES_PER_PKT * sizeof(CanFrameRec)];
+    pkt[0] = (uint8_t)n;
+    memcpy(pkt + 1, recs, n * sizeof(CanFrameRec));
+    s_canframe->setValue(pkt, 1 + n * sizeof(CanFrameRec));
+    s_canframe->notify();
+  }
+}

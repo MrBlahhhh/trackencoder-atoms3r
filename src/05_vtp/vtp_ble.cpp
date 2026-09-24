@@ -14,6 +14,8 @@
 #include "vtp_ble.h"
 #include "vtp_imu.h"
 #include "vtp_can.h"
+#include "vtp_shiftble.h"
+#include "sl_proto.h"
 #include "vtp_gps.h"
 
 #include <NimBLEDevice.h>
@@ -292,6 +294,7 @@ class ServerCb : public NimBLEServerCallbacks {
     ctrl_reset();
     vtp_can_clear_table();          // §9.1: a client always finds an empty table
     g_dev.connected = true;
+    vtp_shiftble_on_connect();       // the other service on this link
     g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
     s->setDataLen(ci.getConnHandle(), 251);              // §2.1
     g_conn_params_due = vtp_now_us() + 1500000ULL;      // §2.3: ask once the phone has done its own update
@@ -305,6 +308,7 @@ class ServerCb : public NimBLEServerCallbacks {
     g_dev.imu.subscribed = false;
     ctrl_reset();
     vtp_can_clear_table();
+    vtp_shiftble_on_disconnect();
     g_conn_params_due = 0;
     g_phy_due = 0;
     Serial.printf("[ble] disconnected, reason %d\n", reason);
@@ -312,6 +316,7 @@ class ServerCb : public NimBLEServerCallbacks {
 
   void onMTUChange(uint16_t mtu, NimBLEConnInfo& ci) override {
     g_dev.att_mtu = mtu;
+    vtp_shiftble_set_mtu(mtu);
     g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
     Serial.printf("[ble] mtu %u -> payload %u: imu %u samples/notification, can %u frames\n",
                   mtu, (unsigned)vtp_payload_cap(),
@@ -470,16 +475,37 @@ void vtp_ble_begin() {
 
   info_refresh();
 
-  // §3.3: the service UUID in the advertisement, the three-byte service data
-  // in the scan response. 128-bit UUID (18) + flags (3) + 8-char name (10)
-  // is exactly the 31 bytes an advertisement holds.
-  const uint8_t sd[3] = { VTP_MINOR, (uint8_t)(g_dev.caps & 0xFF), 0 };
+  // The shift light's service, on this same server and this same connection.
+  // It carries the strip and its sniffer; every byte that makes this a VTP
+  // device is still on the service above, untouched.
+  vtp_shiftble_begin(g_srv);
+
+  // Two 128-bit service UUIDs, one advertisement each. Flags are 3 bytes and
+  // each UUID is 18, so they cannot share the primary packet.
+  //
+  // The shift light's UUID goes in the primary packet and VTP's moves to the
+  // scan response. That split is not arbitrary: the Android app filters on
+  // SL_SERVICE_UUID, and an offloaded scan filter only sees the primary packet
+  // on a good many chipsets, so a phone would never find this board if the two
+  // were the other way round. A VTP client pays that cost instead, and can:
+  // the harness and the lab app both connect by name or by address, and §3.3
+  // calls the advertisement advisory, requiring a client to read Info on every
+  // connection regardless.
+  //
+  // The arithmetic for the primary packet: flags 3 + UUID 18 + an 8-character
+  // name 10 is exactly the 31 bytes on offer, so VTP_DEVICE_NAME still goes on
+  // air unchanged. What is lost is §3.3's three bytes of service data, which
+  // would need 21 more and has nowhere to go.
   NimBLEAdvertisementData ad;
   ad.setFlags(BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP);
-  ad.addServiceUUID(NimBLEUUID(VTP_SERVICE_UUID));
+  ad.addServiceUUID(NimBLEUUID(SL_SERVICE_UUID));
   ad.setName(VTP_DEVICE_NAME);
   NimBLEAdvertisementData sr;
-  sr.setServiceData(NimBLEUUID(VTP_SERVICE_UUID), sd, sizeof sd);
+  // Refuses rather than truncates when it does not fit. Silence would mean a
+  // board that scans as a shift light and is invisible to anything looking for
+  // VTP, which is a long way from an obvious symptom.
+  if (!sr.addServiceUUID(NimBLEUUID(VTP_SERVICE_UUID)))
+    Serial.println("[ble] scan response overflowed - VTP is not being advertised");
 
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   adv->setAdvertisementData(ad);
@@ -489,8 +515,8 @@ void vtp_ble_begin() {
 
   xTaskCreatePinnedToCore(ctrl_task, "vtp_ctrl", 4096, nullptr, 4, &g_ctrl_task, 0);
 
-  Serial.printf("[ble] advertising %s, service %s, caps 0x%08lx\n",
-                VTP_DEVICE_NAME, VTP_SERVICE_UUID, (unsigned long)g_dev.caps);
+  Serial.printf("[ble] advertising %s: shift light %s (primary), VTP %s (scan rsp), caps 0x%08lx\n",
+                VTP_DEVICE_NAME, SL_SERVICE_UUID, VTP_SERVICE_UUID, (unsigned long)g_dev.caps);
 }
 
 void vtp_ble_tick() {
@@ -546,6 +572,8 @@ void vtp_ble_tick() {
     }
   }
 }
+
+void vtp_ble_note_peer() { g_last_peer_us = vtp_now_us(); }
 
 void vtp_ble_get_stats(VtpBleStats* o) {
   o->connected = g_dev.connected;

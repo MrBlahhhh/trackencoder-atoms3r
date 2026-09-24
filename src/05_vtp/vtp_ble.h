@@ -7,6 +7,17 @@
 void vtp_ble_begin();          // call after g_dev.caps is final
 void vtp_ble_tick();           // from loop(): deferred connection-parameter request
 
+// Evidence that the central at the other end is alive, from anything that is
+// not VTP. The link watchdog in vtp_ble.cpp drops a connection with nothing to
+// show for 20 seconds, and it was written when VTP was the only protocol on
+// this server: every one of its own stamps is a VTP read, write or CCCD.
+//
+// A shift-light client is not like a VTP client. It subscribes once and then
+// listens, so after the MTU exchange it would go permanently quiet by that
+// measure and be hung up on mid-session. Call this from the other service on
+// anything that shows the peer is still there.
+void vtp_ble_note_peer();
+
 // Notify one stream. Returns true once the transport accepted the buffer;
 // increments seq only then (§8.2). Caller owns the dropped accounting.
 bool vtp_stream_send(VtpStream& s, const uint8_t* buf, size_t len);
