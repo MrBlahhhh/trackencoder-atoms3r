@@ -10,12 +10,12 @@
 void vtp_gps_begin();
 
 bool vtp_gps_rate_supported(uint16_t hz);   // what CFG-RATE-MEAS can divide to
-void vtp_gps_request_rate(uint16_t hz);     // 0 stops the stream (§9.6)
+void vtp_gps_request_rate(uint16_t hz);     // 0 stops the stream (§9.6); applied by the read task
 
 struct VtpGpsStats {
   uint32_t epochs, sent, dropped;
   uint32_t ck_fail, framing, nmea, oversize;
-  uint32_t pps;              // PPS edges since boot
+  uint32_t pps;              // PPS pulses since boot: edges one second after the last
   uint32_t unanchored;       // epochs stamped on arrival, no usable PPS anchor
   double   latency_ms;       // last arrival latency against the anchored epoch
   uint16_t rate_hz;

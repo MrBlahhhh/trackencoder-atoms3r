@@ -98,16 +98,16 @@
 // Solder a header into the proto area and bus the rails there.
 
 // ---------------------------------------------------------------------------
-// Timing — for the 01-04 bring-up sketches ONLY
+// Timing: for the 01-04 bring-up sketches ONLY
 // ---------------------------------------------------------------------------
 // 05_vtp uses none of these. It has no shared tick, runs the IMU at 1600 Hz,
-// and takes its bit rate from VTP_CAN_BITRATE_KBPS in src/05_vtp/vtp_device.h,
-// which is 1000 because that is what a Haltech broadcasts.
+// and takes its bit rate from VTP_CAN_BITRATE_KBPS in src/05_vtp/vtp_device.h:
+// 500 for the R53 by default, -D VTP_CAN_BITRATE_KBPS=1000 for a Haltech.
 //
-// Left here because 01-04 still reference them. Do not read the 500000 below
-// as this rig's CAN speed: change the bit rate in vtp_device.h, and a
-// listen-only node at the wrong rate hears nothing and reports no error while
-// it fails to.
+// Left here because 01-04 still reference them. The 500000 below matching the
+// 05_vtp default is a coincidence, not a link: change the bit rate in
+// vtp_device.h, and a listen-only node at the wrong rate hears nothing and
+// reports no error while it fails to.
 
 #define SAMPLE_INTERVAL_MS 40   // 25 Hz, 1:1 with a GPS epoch
 #define IMU_RATE_HZ        200

@@ -244,12 +244,13 @@ bool try_send() {
     // the ring behind frames that will never encode.
     g_tail = i;
     g_held -= n;
-    s.add_dropped((uint32_t)n + h.dropped);
+    s.add_dropped((uint32_t)n);
+    s.put_back_dropped(h.dropped);
     Serial.printf("[can] encoder refused a batch of %u\n", (unsigned)n);
     return false;
   }
   if (!vtp_stream_send(s, g_tx, (size_t)len)) {
-    s.add_dropped(h.dropped);   // put the count back; the frames themselves stay
+    s.put_back_dropped(h.dropped);   // the frames themselves stay
     return false;
   }
   g_tail = i;
@@ -435,12 +436,15 @@ void can_task(void*) {
 
     if (r == ESP_OK) {
       const uint32_t id29 = (m.identifier & 0x1FFFFFFFu) | (m.extd ? (1u << 29) : 0u);
-      census_note(now, id29, m.data_length_code, m.data);
+      // An RTR frame's DLC is the length it asks for; it carries no data, so
+      // the census and the RPM decode get a length of 0 rather than stale bytes.
+      const uint8_t data_len = m.rtr ? 0 : m.data_length_code;
+      census_note(now, id29, data_len, m.data);
       // The shift light taps here rather than downstream of accept_frame,
       // because the strip must keep working when no client is connected and
       // no subscription exists. It is two comparisons on the vast majority of
       // frames and it must stay that cheap: this is the receive task.
-      vtp_shift_can_frame(id29, m.data_length_code, m.data);
+      vtp_shift_can_frame(id29, data_len, m.data);
       accept_frame(now, id29, m.rtr, m.data_length_code, m.data);
     }
 #if VTP_CAN_SYNTH
@@ -548,8 +552,7 @@ uint8_t vtp_can_unsubscribe(uint32_t id, uint32_t mask) {
 }
 
 void vtp_can_begin() {
-  memset(&g_st, 0, sizeof g_st);
-  g_st.bus_ok = true;
+  memset(&g_st, 0, sizeof g_st);   // bus_ok false until twai_start() succeeds
   vtp_can_clear_table();
 
   twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)PIN_CAN1_TX, (gpio_num_t)PIN_CAN1_RX,
@@ -586,6 +589,7 @@ void vtp_can_begin() {
     return;
   }
   g_driver_ok = true;
+  g_st.bus_ok = true;
   g_dev.caps |= VTP_CAPABILITIES_CAN | VTP_CAPABILITIES_MASKED_SUBSCRIPTIONS;
   g_dev.can_slots = VTP_CAN_SLOTS;
   g_dev.can_max_fps = VTP_CAN_MAX_FPS;

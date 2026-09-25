@@ -12,8 +12,9 @@
 // anchor is tracked from the earliest-arriving reads: every drain gives an
 // upper bound on when the newest sample was taken, and the minimum of those
 // bounds over a two-second window sits on the true schedule plus the fixed
-// FIFO_LENGTH read latency. The residual is that latency, about 60 us,
-// plus the sensor's own filter group delay, which this does not remove.
+// time from the FIFO_LENGTH latch to the read returning, about 60 us, which is
+// subtracted. What is left is driver overhead past that estimate and the
+// sensor's own filter group delay, which this does not remove.
 //
 // Frame layout, headerless, accel + gyro enabled, no aux: 12 bytes, gyro x/y/z
 // then accel x/y/z, int16 little-endian. A boot self-check confirms the order
@@ -52,7 +53,7 @@ constexpr size_t  FRAME      = 12;
 constexpr size_t  FIFO_BYTES = 2048;
 constexpr size_t  MAX_FRAMES = FIFO_BYTES / FRAME;   // 170
 constexpr size_t  I2C_CHUNK  = 240;                  // 20 frames per transaction
-constexpr int64_t READ_LATENCY_US = 60;              // FIFO_LENGTH read at 400 kHz
+constexpr int64_t READ_LATENCY_US = 60;              // FIFO_LENGTH latch to the read returning, 400 kHz
 constexpr uint64_t WINDOW_US = 2000000;
 constexpr int     MAX_BATCH  = 64;
 
@@ -74,17 +75,18 @@ int32_t  g_rest_mg = -1;
 // same reason.
 //
 // It must not block. handle_request() runs inside the NimBLE GATT write
-// callback, so averaging a second of samples there would stall the host task
-// and the connection with it. So the drain task keeps a completed window of
-// gyro statistics available at all times and the request just reads it: O(1)
-// memory, no waiting, and a real answer instead of "accepted, ask later".
+// callback, on the host task's 4 KB stack, so the request only decides: the
+// drain task keeps the last completed window of gyro statistics, the request
+// reads it and sets the bias under g_zero_mux, and loop() does the NVS write
+// and the report (vtp_imu_poll). A real answer, and no waiting.
 //
 // The same window says whether the car is moving. A bias is a *constant*
 // offset and rotation is a varying one, so the test is peak-to-peak inside
 // the window rather than the size of the mean. Testing the mean would refuse
 // a perfectly good zeroing on a sensor with a large honest bias, and accept
-// one on a trailer turning at a steady rate - baking that rate in forever.
-constexpr uint32_t ZERO_WIN_N    = 800;    // 0.5 s at 1600 Hz
+// one on a trailer turning at a steady rate, baking that rate in forever.
+constexpr uint32_t ZERO_WIN_MIN_N      = 12;        // half a second at 25 Hz
+constexpr uint64_t ZERO_WIN_MAX_AGE_US = 2000000;   // older and the stream has stalled
 constexpr int32_t  ZERO_MAX_P2P  = 655;    // ~20 deg/s peak-to-peak: it is moving
 constexpr int32_t  ZERO_MAX_BIAS = 1638;   // ~50 deg/s mean: that is not a bias
 
@@ -93,11 +95,30 @@ struct GyroWin {
   int32_t  lo[3], hi[3];
   uint32_t n;
 };
-GyroWin g_win_acc = {};                 // the window filling now
-volatile bool g_win_valid = false;      // a completed window exists to read
-int32_t g_win_mean[3] = {0, 0, 0};      // from the last completed window
-int32_t g_win_p2p[3]  = {0, 0, 0};
-int32_t g_gyr_bias[3] = {0, 0, 0};      // raw LSB, subtracted from every sample
+GyroWin  g_win_acc = {};                // the window filling now, drain task only
+uint32_t g_win_n = VTP_IMU_DEFAULT_HZ / 2;   // half a second at the rate in force
+
+// The last completed window and the zero in force. The drain task and the
+// Control request touch these from different cores, so always under the lock.
+portMUX_TYPE g_zero_mux = portMUX_INITIALIZER_UNLOCKED;
+bool     g_win_valid = false;
+uint64_t g_win_done_us = 0;
+uint32_t g_win_done_n = 0;
+int32_t  g_win_mean[3] = {0, 0, 0};
+int32_t  g_win_p2p[3]  = {0, 0, 0};
+int32_t  g_gyr_bias[3] = {0, 0, 0};     // raw LSB
+int32_t  g_bias_now[3] = {0, 0, 0};     // the drain task's copy, taken once per drain
+
+// What the last IMU_ZERO did, for loop() to print and save.
+enum ZeroOutcome : uint8_t { ZERO_NONE, ZERO_SET, ZERO_CLEARED, ZERO_NO_WINDOW, ZERO_MOVING, ZERO_NOT_A_BIAS };
+struct ZeroReport {
+  ZeroOutcome outcome;
+  int         axis;
+  int32_t     bias[3], mean[3], p2p[3];
+  uint32_t    n;
+};
+ZeroReport g_zero_report = {};   // under g_zero_mux
+bool       g_zero_save = false;  // under g_zero_mux
 
 void win_reset() {
   for (int i = 0; i < 3; i++) {
@@ -115,14 +136,33 @@ inline void win_feed(int16_t gx, int16_t gy, int16_t gz) {
     if (v[i] < g_win_acc.lo[i]) g_win_acc.lo[i] = v[i];
     if (v[i] > g_win_acc.hi[i]) g_win_acc.hi[i] = v[i];
   }
-  if (++g_win_acc.n >= ZERO_WIN_N) {
+  if (++g_win_acc.n >= g_win_n) {
+    int32_t mean[3], p2p[3];
     for (int i = 0; i < 3; i++) {
-      g_win_mean[i] = (int32_t)(g_win_acc.sum[i] / (int64_t)g_win_acc.n);
-      g_win_p2p[i]  = g_win_acc.hi[i] - g_win_acc.lo[i];
+      mean[i] = (int32_t)(g_win_acc.sum[i] / (int64_t)g_win_acc.n);
+      p2p[i]  = g_win_acc.hi[i] - g_win_acc.lo[i];
     }
+    const uint64_t now = vtp_now_us();
+    portENTER_CRITICAL(&g_zero_mux);
+    memcpy(g_win_mean, mean, sizeof mean);
+    memcpy(g_win_p2p, p2p, sizeof p2p);
+    g_win_done_n = g_win_acc.n;
+    g_win_done_us = now;
     g_win_valid = true;
+    portEXIT_CRITICAL(&g_zero_mux);
     win_reset();
   }
+}
+
+// A window mixes samples from one rate only, and one from before a stop says
+// nothing about now. Half a second at any rate: a fixed 800 samples was a
+// 32 s window at 25 Hz.
+void win_restart(uint16_t hz) {
+  win_reset();
+  g_win_n = hz / 2 > ZERO_WIN_MIN_N ? hz / 2 : ZERO_WIN_MIN_N;
+  portENTER_CRITICAL(&g_zero_mux);
+  g_win_valid = false;
+  portEXIT_CRITICAL(&g_zero_mux);
 }
 
 // Sampling schedule (§7). The period is the slope of the longest baseline the
@@ -325,13 +365,14 @@ bool try_send() {
 
   const int len = vtp_encode_imu_batch(&h, smp, g_tx, sizeof g_tx);
   if (len < 0) {
-    s.add_dropped((uint32_t)n + h.dropped);
+    s.add_dropped((uint32_t)n);
+    s.put_back_dropped(h.dropped);
     tx_ring_pop();
     Serial.printf("[imu] encoder refused a batch (count %d, period %lu)\n", n, (unsigned long)h.period);
     return false;
   }
   if (!vtp_stream_send(s, g_tx, (size_t)len)) {
-    s.add_dropped(h.dropped);   // put the count back; the batch itself stays queued
+    s.put_back_dropped(h.dropped);   // the batch itself stays queued
     return false;
   }
   tx_ring_pop();
@@ -369,6 +410,14 @@ void end_batch() {
 
 inline int16_t le16(const uint8_t* p) { return (int16_t)(uint16_t)(p[0] | (p[1] << 8)); }
 
+// Saturates rather than wraps: 32767 less a -100 bias is 32867, which cast to
+// int16 is -32669, a full-scale spin reported the wrong way round.
+inline int16_t sat16(int32_t v, bool* clipped) {
+  if (v > 32767)  { *clipped = true; return 32767; }
+  if (v < -32768) { *clipped = true; return -32768; }
+  return (int16_t)v;
+}
+
 // mg: raw * 8000 / 32768 = raw * 1000 / 4096, rounded to nearest
 inline int16_t acc_mg(int16_t raw) {
   const int32_t x = (int32_t)raw * 1000;
@@ -401,14 +450,15 @@ void push_frame(const uint8_t* f, uint64_t k) {
 
   // Bias is removed in raw LSB, not in the 0.05 deg/s wire units, so the
   // correction does not inherit the rounding of the unit conversion.
-  const int16_t bx = (int16_t)(gx - g_gyr_bias[0]);
-  const int16_t by = (int16_t)(gy - g_gyr_bias[1]);
-  const int16_t bz = (int16_t)(gz - g_gyr_bias[2]);
+  bool clipped = false;
+  const int16_t bx = sat16((int32_t)gx - g_bias_now[0], &clipped);
+  const int16_t by = sat16((int32_t)gy - g_bias_now[1], &clipped);
+  const int16_t bz = sat16((int32_t)gz - g_bias_now[2], &clipped);
 
   int16_t* v = g_b.v[g_b.n];
   v[0] = acc_mg(ax); v[1] = acc_mg(ay); v[2] = acc_mg(az);
   v[3] = gyr_u(bx);  v[4] = gyr_u(by);  v[5] = gyr_u(bz);
-  if (sat) g_b.saturated = true;   // §7.2: a lower bound, not a measurement
+  if (sat || clipped) g_b.saturated = true;   // §7.2: a lower bound, not a measurement
   g_b.n++;
 
   size_t cap = batch_cap();
@@ -423,13 +473,20 @@ void discontinuity() {
 }
 
 void drain() {
-  const uint64_t t_read = vtp_now_us();
   uint8_t l[2];
-  if (!g_bmi->readRegister(REG_FIFO_LENGTH_0, l, 2)) {
+  const bool have_len = g_bmi->readRegister(REG_FIFO_LENGTH_0, l, 2);
+  // Stamped once FIFO_LENGTH is back, which is what READ_LATENCY_US is
+  // measured from. Stamped before the read, the latency was taken off a time
+  // already ahead of the latch and every t_base came out ~150 us early.
+  const uint64_t t_read = vtp_now_us();
+  if (!have_len) {
     g_st.i2c_errors++;
     discontinuity();
     return;
   }
+  portENTER_CRITICAL(&g_zero_mux);
+  memcpy(g_bias_now, g_gyr_bias, sizeof g_bias_now);
+  portEXIT_CRITICAL(&g_zero_mux);
   const size_t avail = (size_t)l[0] | ((size_t)(l[1] & 0x3F) << 8);
   if (avail > g_st.fifo_max) g_st.fifo_max = avail;
 
@@ -528,6 +585,7 @@ void imu_task(void*) {
       const uint16_t r = g_req_rate;
       end_batch();            // §9.6: never reuse a batch across the change
       sched_invalidate();
+      win_restart(r);
       if (r == 0) {
         stop_stream();
         g_rate = 0;
@@ -570,7 +628,6 @@ void vtp_imu_request_rate(uint16_t hz) {
 
 // Defined below, next to the zeroing they serve.
 void bias_load();
-void bias_save();
 
 void vtp_imu_begin() {
   win_reset();
@@ -629,15 +686,15 @@ void bias_load() {
                   g_gyr_bias[2] * 1000.0 / 32768.0);
 }
 
-void bias_save() {
+void bias_save(const int32_t bias[3]) {
   Preferences p;
   if (!p.begin("vtpimu", false)) {
     Serial.println("[imu] could not open NVS; the zero holds until reboot only");
     return;
   }
-  p.putInt("bx", g_gyr_bias[0]);
-  p.putInt("by", g_gyr_bias[1]);
-  p.putInt("bz", g_gyr_bias[2]);
+  p.putInt("bx", bias[0]);
+  p.putInt("by", bias[1]);
+  p.putInt("bz", bias[2]);
   p.end();
 }
 
@@ -645,46 +702,80 @@ void bias_save() {
 //
 // Returns BUSY rather than a bespoke status when the car is moving, because
 // the status set is fixed by the VTP schema and BUSY already means "not now,
-// ask again" - which is exactly the advice. The console line says why.
+// ask again", which is the advice. The console line from vtp_imu_poll() says why.
 uint8_t vtp_imu_zero(uint8_t mode) {
+  if (mode > 1) return VTP_STATUS_BAD_PARAMS;
+  const uint64_t now = vtp_now_us();
+  uint8_t status = VTP_STATUS_OK;
+
+  portENTER_CRITICAL(&g_zero_mux);
+  ZeroReport& r = g_zero_report;
+  r.axis = -1;
+  r.n = g_win_done_n;
+  memcpy(r.mean, g_win_mean, sizeof r.mean);
+  memcpy(r.p2p, g_win_p2p, sizeof r.p2p);
   if (mode == 1) {
     g_gyr_bias[0] = g_gyr_bias[1] = g_gyr_bias[2] = 0;
-    bias_save();
-    Serial.println("[imu] gyro zero cleared; raw sensor bias is back");
-    return VTP_STATUS_OK;
+    r.outcome = ZERO_CLEARED;
+    g_zero_save = true;
+  } else if (!g_win_valid || now - g_win_done_us > ZERO_WIN_MAX_AGE_US) {
+    r.outcome = ZERO_NO_WINDOW;
+    status = VTP_STATUS_BUSY;
+  } else {
+    r.outcome = ZERO_SET;
+    for (int i = 0; i < 3 && r.outcome == ZERO_SET; i++) {
+      if (r.p2p[i] > ZERO_MAX_P2P) { r.outcome = ZERO_MOVING; r.axis = i; }
+      else if (r.mean[i] > ZERO_MAX_BIAS || r.mean[i] < -ZERO_MAX_BIAS) { r.outcome = ZERO_NOT_A_BIAS; r.axis = i; }
+    }
+    if (r.outcome == ZERO_SET) {
+      memcpy(g_gyr_bias, r.mean, sizeof g_gyr_bias);
+      g_zero_save = true;
+    } else {
+      status = VTP_STATUS_BUSY;
+    }
   }
-  if (mode != 0) return VTP_STATUS_BAD_PARAMS;
+  memcpy(r.bias, g_gyr_bias, sizeof r.bias);
+  portEXIT_CRITICAL(&g_zero_mux);
+  return status;
+}
 
-  if (!g_win_valid) {
-    Serial.println("[imu] gyro zero refused: no complete window yet, try again in a second");
-    return VTP_STATUS_BUSY;
+void vtp_imu_poll() {
+  portENTER_CRITICAL(&g_zero_mux);
+  const ZeroReport r = g_zero_report;
+  g_zero_report.outcome = ZERO_NONE;
+  const bool save = g_zero_save;
+  g_zero_save = false;
+  portEXIT_CRITICAL(&g_zero_mux);
+
+  if (save) bias_save(r.bias);
+
+  const double k = 1000.0 / 32768.0;   // raw LSB to deg/s
+  switch (r.outcome) {
+  case ZERO_NONE:
+    break;
+  case ZERO_CLEARED:
+    Serial.println("[imu] gyro zero cleared; raw sensor bias is back");
+    break;
+  case ZERO_NO_WINDOW:
+    Serial.println("[imu] gyro zero refused: no recent window, try again in a second");
+    break;
+  case ZERO_MOVING:
+    Serial.printf("[imu] gyro zero refused: axis %d moving, %.1f deg/s peak-to-peak "
+                  "over %u samples. Stop the car and repeat.\n",
+                  r.axis, r.p2p[r.axis] * k, (unsigned)r.n);
+    break;
+  case ZERO_NOT_A_BIAS:
+    Serial.printf("[imu] gyro zero refused: axis %d reads %.1f deg/s, too large to be "
+                  "a bias. Check the mount, not the sensor.\n",
+                  r.axis, r.mean[r.axis] * k);
+    break;
+  case ZERO_SET:
+    Serial.printf("[imu] gyro zeroed: %.3f %.3f %.3f deg/s removed "
+                  "(p2p %.2f %.2f %.2f over %u samples)\n",
+                  r.bias[0] * k, r.bias[1] * k, r.bias[2] * k,
+                  r.p2p[0] * k, r.p2p[1] * k, r.p2p[2] * k, (unsigned)r.n);
+    break;
   }
-  for (int i = 0; i < 3; i++) {
-    if (g_win_p2p[i] > ZERO_MAX_P2P) {
-      Serial.printf("[imu] gyro zero refused: axis %d moving, %.1f deg/s peak-to-peak "
-                    "over %u samples. Stop the car and repeat.\n",
-                    i, g_win_p2p[i] * 1000.0 / 32768.0, (unsigned)ZERO_WIN_N);
-      return VTP_STATUS_BUSY;
-    }
-    if (g_win_mean[i] > ZERO_MAX_BIAS || g_win_mean[i] < -ZERO_MAX_BIAS) {
-      Serial.printf("[imu] gyro zero refused: axis %d reads %.1f deg/s, too large to be "
-                    "a bias. Check the mount, not the sensor.\n",
-                    i, g_win_mean[i] * 1000.0 / 32768.0);
-      return VTP_STATUS_BUSY;
-    }
-  }
-  for (int i = 0; i < 3; i++) g_gyr_bias[i] = g_win_mean[i];
-  bias_save();
-  Serial.printf("[imu] gyro zeroed: %.3f %.3f %.3f deg/s removed "
-                "(p2p %.2f %.2f %.2f over %u samples)\n",
-                g_gyr_bias[0] * 1000.0 / 32768.0,
-                g_gyr_bias[1] * 1000.0 / 32768.0,
-                g_gyr_bias[2] * 1000.0 / 32768.0,
-                g_win_p2p[0] * 1000.0 / 32768.0,
-                g_win_p2p[1] * 1000.0 / 32768.0,
-                g_win_p2p[2] * 1000.0 / 32768.0,
-                (unsigned)ZERO_WIN_N);
-  return VTP_STATUS_OK;
 }
 
 void vtp_imu_get_stats(VtpImuStats* o) {
@@ -701,7 +792,7 @@ void vtp_imu_get_stats(VtpImuStats* o) {
   o->rate_hz = g_rate;
   o->order_swapped = g_order_swapped;
   o->rest_mg = g_rest_mg;
-  o->gyr_bias[0] = g_gyr_bias[0];
-  o->gyr_bias[1] = g_gyr_bias[1];
-  o->gyr_bias[2] = g_gyr_bias[2];
+  portENTER_CRITICAL(&g_zero_mux);
+  memcpy(o->gyr_bias, g_gyr_bias, sizeof o->gyr_bias);
+  portEXIT_CRITICAL(&g_zero_mux);
 }

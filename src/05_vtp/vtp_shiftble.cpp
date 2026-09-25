@@ -3,6 +3,7 @@
 #include "vtp_can.h"
 #include "vtp_ble.h"
 #include "sl_proto.h"
+#include "appverify.h"
 
 #include <Arduino.h>
 #include <NimBLEDevice.h>
@@ -35,6 +36,7 @@ volatile bool s_want_save     = false;
 volatile bool s_want_identify = false;
 volatile bool s_want_reboot   = false;
 volatile bool s_want_defaults = false;
+volatile bool s_want_publish  = false;   // a refused write left the phone's bytes in the attribute
 
 // A config write, parked for loop(). cfg is read by render() on the other core,
 // so it is only ever written from loop(): adopting it here on the host task let
@@ -46,16 +48,46 @@ volatile bool s_want_apply = false;
 portMUX_TYPE s_pending_mux = portMUX_INITIALIZER_UNLOCKED;
 
 uint32_t s_last_tlm = 0;
+uint32_t s_published_gen = 0;
 
+// loop() only: cfg is written there, so reading it here is never torn.
 void publish_config() {
-  if (s_config) s_config->setValue((uint8_t*)&cfg, sizeof cfg);
+  if (!s_config) return;
+  s_published_gen = vtp_shift_config_gen();
+  s_config->setValue((uint8_t*)&cfg, sizeof cfg);
 }
+
+// The challenge and the verified byte differ per connection and the attribute
+// holds one value, so it is set for each reader. NimBLE calls onRead on the
+// host task just before copying the value into the response, and every read is
+// served from that one task, so two readers can't swap values in between.
+class AuthCb : public NimBLECharacteristicCallbacks {
+  void onRead(NimBLECharacteristic* c, NimBLEConnInfo& ci) override {
+    vtp_ble_note_peer();
+    uint8_t value[SL_AUTH_CHALLENGE_LEN];
+    const size_t len = appVerifyReadValue(ci.getConnHandle(), value);
+    c->setValue(value, len);
+  }
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo& ci) override {
+    vtp_ble_note_peer();
+    NimBLEAttValue v = c->getValue();
+    appVerifyOnResponse(ci.getConnHandle(), v.data(), v.size());
+  }
+};
 
 class ConfigCb : public NimBLECharacteristicCallbacks {
   void onRead(NimBLECharacteristic*, NimBLEConnInfo&) override { vtp_ble_note_peer(); }
 
-  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
+  // Dropped here, before anything is parked for loop(), unless this connection
+  // has verified. The write still succeeds at the ATT level: NimBLE-Arduino has
+  // no way for onWrite to return an error.
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo& ci) override {
     vtp_ble_note_peer();
+    if (!appVerified(ci.getConnHandle())) {
+      Serial.println("[sl] config write refused: app not verified");
+      s_want_publish = true;   // put back what is running, so a read shows nothing changed
+      return;
+    }
     NimBLEAttValue v = c->getValue();
     const size_t len = v.size();
     portENTER_CRITICAL(&s_pending_mux);
@@ -90,11 +122,15 @@ void apply_pending() {
 }
 
 class CommandCb : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo& ci) override {
     vtp_ble_note_peer();
     NimBLEAttValue v = c->getValue();
     if (v.size() < 1) return;
     const uint8_t* p = v.data();
+    if (!appVerified(ci.getConnHandle())) {
+      Serial.printf("[sl] command %u refused: app not verified\n", (unsigned)p[0]);
+      return;
+    }
 
     switch (p[0]) {
       case SL_CMD_SAVE:
@@ -147,6 +183,7 @@ class CanFrameSubCb : public NimBLECharacteristicCallbacks {
   }
 };
 
+AuthCb         s_auth_cb;
 ConfigCb       s_config_cb;
 CommandCb      s_command_cb;
 TelemetrySubCb s_tlm_sub_cb;
@@ -174,6 +211,10 @@ void vtp_shiftble_begin(NimBLEServer* srv) {
       SL_COMMAND_UUID, NIMBLE_PROPERTY::WRITE, 1 + SL_MAX_FILTER * 4);
   cmd->setCallbacks(&s_command_cb);
 
+  NimBLECharacteristic* auth = svc->createCharacteristic(
+      SL_AUTH_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE, SL_AUTH_CHALLENGE_LEN);
+  auth->setCallbacks(&s_auth_cb);
+
   // No svc->start() here. NimBLE 2.x starts every service when the server
   // starts, and calling it is a deprecation warning for no effect. What does
   // matter is that this runs before advertising, which is what starts the
@@ -183,15 +224,17 @@ void vtp_shiftble_begin(NimBLEServer* srv) {
                 SL_PROTO_VERSION, (unsigned)sizeof(ConfigBlob), SL_CONFIG_SIZE_V1);
 }
 
-void vtp_shiftble_on_connect() {
+void vtp_shiftble_on_connect(uint16_t conn_handle) {
   s_connected = true;
   s_tlm_subscribed = false;   // subscriptions do not survive a connection
   s_mtu = 23;             // the previous connection's MTU says nothing about this one
+  appVerifyOnConnect(conn_handle);
 }
 
-void vtp_shiftble_on_disconnect() {
+void vtp_shiftble_on_disconnect(uint16_t conn_handle) {
   s_connected = false;
   s_tlm_subscribed = false;
+  appVerifyOnDisconnect(conn_handle);
   // Streaming is per-connection state. Leaving it on would keep filling the
   // ring for a phone that has gone, so the next client inherits a backlog of
   // frames from someone else's session.
@@ -201,9 +244,14 @@ void vtp_shiftble_on_disconnect() {
 void vtp_shiftble_set_mtu(uint16_t mtu) { s_mtu = mtu; }
 
 bool vtp_shiftble_connected() { return s_connected; }
+bool vtp_shiftble_subscribed() { return s_tlm_subscribed; }
 
 void vtp_shiftble_poll() {
   // Deferred callback work, on the main task where blocking is safe.
+  if (s_want_publish) {
+    s_want_publish = false;
+    publish_config();
+  }
   if (s_want_defaults) {
     s_want_defaults = false;
     vtp_shift_defaults();
@@ -228,6 +276,9 @@ void vtp_shiftble_poll() {
     delay(100);
     ESP.restart();
   }
+  // Console edits, and anything else that moved cfg without going through the
+  // calls above.
+  if (vtp_shift_config_gen() != s_published_gen) publish_config();
 
   if (!s_connected) return;
 
@@ -250,19 +301,17 @@ void vtp_shiftble_poll() {
     t.rxMissed     = missed > 0xFFFFu ? 0xFFFFu : (uint16_t)missed;
     t.uptimeSec    = now / 1000u;
     s_telemetry->setValue((uint8_t*)&t, sizeof t);
-    const bool accepted = s_telemetry->notify();
 
-    // The other half of keeping a passive client alive. A shift-light phone
-    // subscribes once and then only listens, so inbound stamps dry up and the
-    // 20-second watchdog in vtp_ble.cpp would hang up on a perfectly good
-    // session. A notification the stack took, on a characteristic something is
-    // actually subscribed to, is the evidence that stands in for it.
-    //
-    // Deliberately not a blanket exemption. The phantom connection this
-    // watchdog exists to catch (2026-09-16) had MTU 23 and no subscriptions at
-    // all, so it would never reach this line: `subscribed && accepted` is the
-    // narrow case, not "the shift light is connected so stop checking".
-    if (accepted && s_tlm_subscribed) vtp_ble_note_peer();
+    // A shift-light phone subscribes once and then only listens, so a
+    // notification the stack took stands in for inbound traffic and keeps the
+    // link watchdog in vtp_ble.cpp from hanging up on it. Sent to the handle:
+    // the no-argument notify() goes through ble_gatts_chr_updated(), returns
+    // true whatever happens, and kept a dead link alive forever. The handle
+    // path returns the stack's real answer but skips the CCCD check, so the
+    // subscription test comes first.
+    if (s_tlm_subscribed && s_telemetry->notify((uint8_t*)&t, sizeof t, g_dev.conn_handle)) {
+      vtp_ble_note_peer();
+    }
   }
 
   // One batch per pass, not a drain-until-empty. A flood on the bus would

@@ -294,7 +294,7 @@ class ServerCb : public NimBLEServerCallbacks {
     ctrl_reset();
     vtp_can_clear_table();          // §9.1: a client always finds an empty table
     g_dev.connected = true;
-    vtp_shiftble_on_connect();       // the other service on this link
+    vtp_shiftble_on_connect(ci.getConnHandle());   // the other service on this link
     g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
     s->setDataLen(ci.getConnHandle(), 251);              // §2.1
     g_conn_params_due = vtp_now_us() + 1500000ULL;      // §2.3: ask once the phone has done its own update
@@ -308,7 +308,7 @@ class ServerCb : public NimBLEServerCallbacks {
     g_dev.imu.subscribed = false;
     ctrl_reset();
     vtp_can_clear_table();
-    vtp_shiftble_on_disconnect();
+    vtp_shiftble_on_disconnect(ci.getConnHandle());
     g_conn_params_due = 0;
     g_phy_due = 0;
     Serial.printf("[ble] disconnected, reason %d\n", reason);
@@ -346,7 +346,10 @@ class StreamCb : public NimBLECharacteristicCallbacks {
 };
 
 class InfoCb : public NimBLECharacteristicCallbacks {
-  void onRead(NimBLECharacteristic* c, NimBLEConnInfo& ci) override { info_refresh(); }
+  void onRead(NimBLECharacteristic* c, NimBLEConnInfo& ci) override {
+    g_last_peer_us = vtp_now_us();   // a read needs a live client too
+    info_refresh();
+  }
 };
 
 class InertCb : public NimBLECharacteristicCallbacks {
@@ -469,7 +472,7 @@ void vtp_ble_begin() {
   // §3.4 Device Information: what answers "which firmware is this" to generic tools.
   NimBLEService* dis = g_srv->createService(NimBLEUUID((uint16_t)0x180A));
   dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A29), NIMBLE_PROPERTY::READ)->setValue("mini-r53-logger");
-  dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A24), NIMBLE_PROPERTY::READ)->setValue("AtomS3R Ext VTP rig");
+  dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A24), NIMBLE_PROPERTY::READ)->setValue(g_dev.model);
   dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A26), NIMBLE_PROPERTY::READ)->setValue(VTP_FW_BUILD " vtp1@6a67515");
   dis->start();
 
@@ -537,31 +540,34 @@ void vtp_ble_tick() {
     Serial.printf("[ble] asked for 2M phy: %s\n", ok ? "sent" : "refused by the stack");
   }
 
-  // NimBLE does not resume advertising once a central disconnects, and the
-  // adv->start() in setup was the only call in this build. So the device
-  // advertised from boot until the first phone attached, then went silent for
-  // good the moment that phone dropped - recoverable only by a reset.
-  //
-  // On the car that read as a dead radio. It worked immediately after every
-  // flash, because a flash resets it, and never again after; carrying it to
-  // within inches of the phone changed nothing, because distance was never
-  // what was wrong. Diagnosed 2026-09-16 by reading this file rather than by
-  // moving hardware, which is the order it should have been done in.
-  //
-  // Restarted from the tick and not from onDisconnect: that callback runs on
-  // the NimBLE host task, and starting advertising from inside it is the trap
-  // the shift-light bridge documents at its main.cpp:3883. Once a second is
-  // far more often than a disconnect can happen, and costs a bool check.
   // Drop a connection with nothing to show for itself, so onDisconnect runs
   // and the advertising watchdog below can do its job.
+  //
+  // A client subscribed to streams that have nothing to send (IMU stopped,
+  // CAN ids this car does not send, no GPS) shows nothing either, and was
+  // hung up on every 20 s. The 2026-09-16 phantom had no subscriptions at
+  // all, so a subscribed link gets one more test: whether the controller
+  // still has the connection. Read RSSI fails on a handle it has dropped.
   if (g_dev.connected && g_last_peer_us != 0 &&
       vtp_now_us() - g_last_peer_us > VTP_BLE_DEAD_US) {
-    Serial.printf("[ble] no sign of the central for %us - dropping the link" "\n",
-                  (unsigned)(VTP_BLE_DEAD_US / 1000000ULL));
-    g_last_peer_us = vtp_now_us();          // do not fire again while it tears down
-    NimBLEDevice::getServer()->disconnect(g_dev.conn_handle);
+    const bool subscribed = g_dev.gps.subscribed || g_dev.can.subscribed || g_dev.imu.subscribed ||
+                            g_ctrl.ind_enabled || vtp_shiftble_subscribed();
+    int8_t rssi = 0;
+    if (subscribed && ble_gap_conn_rssi(g_dev.conn_handle, &rssi) == 0) {
+      g_last_peer_us = vtp_now_us();          // quiet, not gone: look again in 20 s
+    } else {
+      Serial.printf("[ble] no sign of the central for %us - dropping the link\n",
+                    (unsigned)(VTP_BLE_DEAD_US / 1000000ULL));
+      g_last_peer_us = vtp_now_us();          // do not fire again while it tears down
+      NimBLEDevice::getServer()->disconnect(g_dev.conn_handle);
+    }
   }
 
+  // NimBLE does not resume advertising once a central disconnects, and the
+  // board went silent for good after the first phone dropped until a reset
+  // (diagnosed 2026-09-16). Restarted from the tick, not from onDisconnect:
+  // that runs on the host task, and starting advertising there is the trap the
+  // shift-light bridge documents at its main.cpp:3883.
   static uint64_t adv_check_due = 0;
   const uint64_t t_adv = vtp_now_us();
   if (t_adv >= adv_check_due) {

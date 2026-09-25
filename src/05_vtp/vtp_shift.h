@@ -69,8 +69,9 @@ bool vtp_shift_console(const char* line);
 
 bool     vtp_shift_apply(const uint8_t* data, size_t len);  // validate then adopt
 void     vtp_shift_defaults();                              // live copy only
-bool     vtp_shift_save();                                  // commit to NVS
-bool     vtp_shift_unsaved();                               // live differs from NVS
+bool     vtp_shift_save();                                  // commit to NVS, never the sweep
+bool     vtp_shift_unsaved();                               // live differs from NVS, sweep aside
+uint32_t vtp_shift_config_gen();                            // changes whenever cfg does
 uint16_t vtp_shift_rpm();          // 0 when stale, which is how the strip reads it
 bool     vtp_shift_rpm_fresh();
 uint8_t  vtp_shift_level();

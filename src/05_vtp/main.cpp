@@ -1,5 +1,5 @@
-// AtomS3R Ext as a VTP/1 device: Info, Control, IMU and CAN live; GPS inert
-// until the MAX-M10S is on the bench.
+// AtomS3R Ext, or the AtomS3R with the screen, as a VTP/1 device: Info,
+// Control, IMU and CAN live; GPS inert until the MAX-M10S is on the bench.
 //
 // Everything a client sees is on BLE. This serial console is for the person
 // at the bench: one status line a second, and the boot self-checks.
@@ -111,11 +111,21 @@ void setup() {
   cfg.internal_imu = true;
   cfg.serial_baudrate = 115200;
   M5.begin(cfg);
+  // The AtomS3R with the 0.85" screen comes up with its backlight on and
+  // nothing drawn, which is current for a black square. Off here, before the
+  // IMU task starts: the backlight driver (LP5562) shares the internal I2C
+  // bus with the BMI270, and M5GFX's I2C has no lock against the drain task,
+  // so nothing may change the brightness once vtp_imu_begin() has run.
+  if (M5.getBoard() == m5::board_t::board_M5AtomS3R) {
+    M5.Display.setBrightness(0);
+    M5.Display.sleep();
+    g_dev.model = "AtomS3R VTP rig";
+  }
   delay(300);
 
   Serial.printf("\n[vtp] %s, VTP/1 schema %s\n", VTP_FW_BUILD, VTP_SCHEMA_COMMIT);
-  Serial.printf("[vtp] M5Unified board id %d, psram %lu bytes, heap %lu\n",
-                (int)M5.getBoard(), (unsigned long)ESP.getPsramSize(), (unsigned long)ESP.getFreeHeap());
+  Serial.printf("[vtp] M5Unified board id %d (%s), psram %lu bytes, heap %lu\n",
+                (int)M5.getBoard(), g_dev.model, (unsigned long)ESP.getPsramSize(), (unsigned long)ESP.getFreeHeap());
 
   g_dev.caps = VTP_CAPABILITIES_CONTROL;
   vtp_imu_begin();   // adds the imu bit if the BMI270 answers
@@ -184,6 +194,7 @@ void loop() {
   console_tick();
   vtp_shift_tick();     // self-gates to VTP_SHIFT_HZ
   vtp_shiftble_poll();  // telemetry, one frame batch, deferred callback work
+  vtp_imu_poll();       // a gyro zero's NVS write and its console line
   const uint64_t now = vtp_now_us();
   if (now - g_last_status >= 1000000ULL) {
     g_last_status = now;

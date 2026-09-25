@@ -14,8 +14,13 @@ void vtp_imu_request_rate(uint16_t hz);       // 0 stops the stream (§9.6)
 // Gyro zero (opcode 0x21). mode 0 takes the bias from the most recent
 // half-second window, mode 1 clears it. Returns a VTP_STATUS_*: BUSY when
 // the car is moving or no window has completed yet, which means try again
-// rather than something is broken. The bias persists in NVS.
+// rather than something is broken. Safe from the GATT write callback: it only
+// decides, and vtp_imu_poll() does the NVS write and the console report.
 uint8_t vtp_imu_zero(uint8_t mode);
+
+// From loop(): persists a zero set or cleared since the last pass, and prints
+// what the last IMU_ZERO request did.
+void vtp_imu_poll();
 
 struct VtpImuStats {
   uint32_t frames, batches, dropped, i2c_errors, overflows, fifo_max_bytes;

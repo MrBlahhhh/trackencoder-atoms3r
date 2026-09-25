@@ -145,12 +145,18 @@ bool ubx_wait(uint8_t cls, uint8_t id, uint32_t timeout_ms) {
   return false;
 }
 
+void build_and_queue(const uint8_t* p, uint64_t t_rx);
+
+// A NAV-PVT that arrives while waiting for an ACK is still a fix: a rate
+// change at runtime happens with the stream running, and dropping the epochs
+// in between would put a gap in it for nothing.
 bool ubx_wait_ack(uint8_t cls, uint8_t id, uint32_t timeout_ms) {
   const uint32_t t0 = millis();
   while (millis() - t0 < timeout_ms) {
     while (Serial1.available()) {
       if (!ubx_feed((uint8_t)Serial1.read())) continue;
       if (g_cls == 0x05 && g_len >= 2 && g_buf[0] == cls && g_buf[1] == id) return g_id == 0x01;
+      if (g_cls == 0x01 && g_id == 0x07 && g_len >= 92) build_and_queue(g_buf, (uint64_t)esp_timer_get_time());
     }
     vTaskDelay(1);
   }
@@ -190,9 +196,22 @@ bool valset(const CfgKv* kv, size_t n) {
 
 volatile uint64_t g_pps_us;
 volatile uint32_t g_pps_count;
+uint64_t          g_pps_prev_us;   // the last edge of any kind, ISR only
+
+// Only an edge one second after the previous one is a pulse. With PPS unwired
+// or a module that has none (GPS_ON_GROVE), ignition noise lands edges on the
+// pin at random, and each one used to become an anchor that stamped fixes as
+// solution-epoch times up to hundreds of ms out. A real pulse train passes
+// from its second edge on; a noise edge costs at most the next real one.
+constexpr uint64_t PPS_PERIOD_US    = 1000000;
+constexpr uint64_t PPS_TOLERANCE_US = 10000;
 
 void IRAM_ATTR pps_isr() {
-  g_pps_us = (uint64_t)esp_timer_get_time();
+  const uint64_t now = (uint64_t)esp_timer_get_time();
+  const uint64_t gap = now - g_pps_prev_us;
+  g_pps_prev_us = now;
+  if (gap < PPS_PERIOD_US - PPS_TOLERANCE_US || gap > PPS_PERIOD_US + PPS_TOLERANCE_US) return;
+  g_pps_us = now;
   g_pps_count++;
 }
 
@@ -397,7 +416,7 @@ void pump() {
     const uint16_t dropped = s.take_dropped();
     stamp(p, s.seq, dropped);
     if (!vtp_stream_send(s, p.bytes, p.len)) {
-      s.add_dropped(dropped);   // put it back; the fix itself keeps its place
+      s.put_back_dropped(dropped);   // the fix itself keeps its place
       return;
     }
     g_tail = (g_tail + 1) % RING_N;
@@ -434,8 +453,40 @@ uint32_t probe(char* sw, size_t cap) {
 
 TaskHandle_t g_task;
 
+// GPS_SET_RATE, parked for gps_task. The request arrives on the NimBLE host
+// task, and running valset() there meant two tasks reading Serial1 through one
+// parser: gps_task ate the ACK, the host task timed out after 1.5 s and left
+// g_rate_hz wrong, and the parser state was shared by both.
+volatile bool     g_rate_req_pending = false;
+volatile uint16_t g_rate_req_hz = 0;
+
+void apply_rate(uint16_t hz) {
+  if (hz == 0) {
+    const CfgKv off = { kKeyMsgout, 0, "CFG-MSGOUT-UBX_NAV_PVT_UART1" };
+    valset(&off, 1);
+    g_rate_hz = 0;
+    g_dev.gps_rate_hz = 0;
+    return;
+  }
+  const CfgKv on[2] = {
+    { kKeyMsgout, 1,          "CFG-MSGOUT-UBX_NAV_PVT_UART1" },
+    { kKeyMeas,   1000u / hz, "CFG-RATE-MEAS"                },
+  };
+  if (!valset(on, 2)) {
+    Serial.printf("[gps] the module refused %u Hz\n", hz);
+    return;
+  }
+  g_rate_hz = hz;
+  g_dev.gps_rate_hz = hz;
+  g_anchor_valid = false;   // the cadence changed; re-anchor on the next pulse
+}
+
 void gps_task(void*) {
   for (;;) {
+    if (g_rate_req_pending) {
+      g_rate_req_pending = false;
+      apply_rate(g_rate_req_hz);
+    }
     bool any = false;
     while (Serial1.available()) {
       if (!ubx_feed((uint8_t)Serial1.read())) continue;
@@ -454,7 +505,9 @@ void gps_task(void*) {
 void vtp_gps_begin() {
   memset(&g_st, 0, sizeof g_st);
 
-  pinMode(PIN_GPS_PPS, INPUT);
+  // Pulled down so an unwired pin sits low instead of floating. The M10's
+  // timepulse is a push-pull output, so the pull costs a wired one nothing.
+  pinMode(PIN_GPS_PPS, INPUT_PULLDOWN);
   attachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS), pps_isr, RISING);
 
   char sw[40] = { 0 };
@@ -498,25 +551,11 @@ bool vtp_gps_rate_supported(uint16_t hz) {
   return hz && hz <= 25 && (1000 % hz) == 0;
 }
 
+// Applied by gps_task within a few ms. Info reports the rate in effect, so it
+// shows the new rate once the module has acknowledged it (§9.6).
 void vtp_gps_request_rate(uint16_t hz) {
-  if (hz == 0) {
-    const CfgKv off = { kKeyMsgout, 0, "CFG-MSGOUT-UBX_NAV_PVT_UART1" };
-    valset(&off, 1);
-    g_rate_hz = 0;
-    g_dev.gps_rate_hz = 0;
-    return;
-  }
-  const CfgKv on[2] = {
-    { kKeyMsgout, 1,          "CFG-MSGOUT-UBX_NAV_PVT_UART1" },
-    { kKeyMeas,   1000u / hz, "CFG-RATE-MEAS"                },
-  };
-  if (!valset(on, 2)) {
-    Serial.printf("[gps] the module refused %u Hz\n", hz);
-    return;
-  }
-  g_rate_hz = hz;
-  g_dev.gps_rate_hz = hz;
-  g_anchor_valid = false;   // the cadence changed; re-anchor on the next pulse
+  g_rate_req_hz = hz;
+  g_rate_req_pending = true;
 }
 
 void vtp_gps_get_stats(VtpGpsStats* o) {

@@ -15,7 +15,7 @@
 #include "vtp1_encode.h"
 
 #define VTP_SCHEMA_COMMIT "6a67515254950592585965c80536b3c65378e136"
-#define VTP_FW_BUILD      "05_vtp b1"
+#define VTP_FW_BUILD      "05_vtp b2"
 #define VTP_DEVICE_NAME   "VTP-Atom"     // 8 chars: fits the advertisement beside a 128-bit UUID
 
 // ---------------------------------------------------------------------------
@@ -125,6 +125,13 @@ struct VtpStream {
     dropped = (dropped > 0xFFFFFFFFu - n) ? 0xFFFFFFFFu : dropped + n;
   }
 
+  // Returns a count taken with take_dropped() for a notification that then did
+  // not go out. It went into total_dropped when the drop happened, so it does
+  // not go in again: add_dropped() here re-counted it on every refused retry.
+  void put_back_dropped(uint32_t n) {
+    dropped = (dropped > 0xFFFFFFFFu - n) ? 0xFFFFFFFFu : dropped + n;
+  }
+
   // Saturates on the wire, never wraps (§8.3).
   uint16_t take_dropped() {
     uint32_t d = dropped;
@@ -150,6 +157,7 @@ struct VtpDevice {
   uint16_t can_slots = 0;
   uint32_t can_max_fps = 0;
   uint8_t  clock_flags = VTP_CLOCK_FLAGS_SURVIVES_RECONNECT;
+  const char* model = "AtomS3R Ext VTP rig";   // DIS model string; setup() names the board it found
 
   VtpStream gps{"gps"};
   VtpStream can{"can"};

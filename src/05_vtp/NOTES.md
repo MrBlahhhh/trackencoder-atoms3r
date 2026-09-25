@@ -5,6 +5,13 @@ BLE. Info, Control, IMU and CAN are live. GPS, monitor_values and aiding are
 present but inert, as the fixed attribute table requires, until the MAX-M10S
 is on the bench.
 
+The AtomS3R with the 0.85" screen runs the same build: same module, and every
+pin this uses is on the same connector. M5Unified detects it by its panel,
+`setup()` turns the backlight off before the IMU task starts, and DIS reports
+`AtomS3R VTP rig`. It is a different PCB from the Ext, so **redo the
+six-position sign check on it** before trusting the IMU axes; there is no axis
+remap in the firmware.
+
 Spec pinned to commit `6a67515254950592585965c80536b3c65378e136` (2026-09-01,
 v0.9 RC). The reference encoder from that commit is vendored in `lib/vtp1/`
 and the hash is `VTP_SCHEMA_COMMIT` in `vtp_device.h`. Bump both together.
@@ -23,8 +30,10 @@ this. Expect a first build to shake out a few names.
 | `vtp_device.h` | tuning constants, the µs clock (`esp_timer`), per-stream seq/dropped state, `g_dev` |
 | `vtp_ble.cpp` | NimBLE server: the seven characteristics, DIS, Control request/indicate machinery, connection lifecycle |
 | `vtp_imu.cpp` | BMI270 at register level through M5Unified's I2C device: FIFO in headerless acc+gyr mode, sample-schedule estimator, batch encoder |
-| `vtp_can.cpp` | TWAI listen-only at 1 Mbit/s, subscription table with masks and periodic mode, the ring, batch encoder |
+| `vtp_can.cpp` | TWAI listen-only at the car's bit rate, subscription table with masks and periodic mode, the ring, batch encoder |
 | `vtp_shift.cpp` | shift light: per-car RPM decode tapped off the receive task, WS2812B render, the `l` and `w` console verbs |
+| `vtp_shiftble.cpp` | the shift light's own GATT service, the one the Android app talks to |
+| `appverify.cpp`, `appkey.h` | the app handshake, copied from esp32-shift-light-R53-mini: shift-light config and command writes need a verified app |
 | `main.cpp` | boot order, the line console, and the one-line-a-second status |
 | `../../lib/vtp1/` | vendored `vtp1.h`, `vtp1_generated.h`, `vtp1_encode.[ch]` |
 
@@ -45,11 +54,11 @@ Both sensors run at their own ceiling. There is no shared tick.
   a 2000 frame/s figure that is a budget claim, not a measurement. Measure it
   (see below) and correct the constant if it lies.
 
-**The bus is 1 Mbit/s**, set by `VTP_CAN_BITRATE_KBPS`, because that is what a
-Haltech broadcasts. Get this wrong and there is no symptom to find: a
-listen-only node at the wrong rate receives nothing and, by design, raises no
-error while it does so. `rx=0/s` with a bus that is definitely talking means
-check this first.
+**The bus rate is per car**, set by `VTP_CAN_BITRATE_KBPS`: 500 kbit/s by
+default, for the R53, and `-D VTP_CAN_BITRATE_KBPS=1000` for a Haltech. Get
+this wrong and there is no symptom to find: a listen-only node at the wrong
+rate receives nothing and, by design, raises no error while it does so.
+`rx=0/s` with a bus that is definitely talking means check this first.
 
 Airtime at 1600 Hz IMU: 12 bytes a sample plus a 20-byte header, 18 samples
 per notification at MTU 247, so about 89 notifications/s and 20 KB/s. That is
@@ -59,8 +68,8 @@ streams share whatever the phone grants per connection event, and the IMU is
 the one with a dial on it (`config/imu_hz.txt` in the app).
 
 **The ring.** Frames sit in a 256-slot ring between the receive task and the
-radio, and leave it only when the transport accepts a notification. A refused
-notification therefore costs latency, not data: a 100 ms BLE stall at 1000 f/s
+radio, and leave it only when the transport accepts a notification. So a
+refused notification costs latency, not data: a 100 ms BLE stall at 1000 f/s
 is 100 frames, which the ring holds and drains over the next few connection
 intervals. Only when the ring itself fills does anything go, oldest first,
 counted in `dropped` and flagged as shedding on the batch that reports it.
@@ -116,7 +125,7 @@ Line based, so the old bare letters want an Enter after them now.
 | `l at <off> <1｜2> <le｜be> <divx10>` | where in it, how wide, which order, over what |
 | `l rpm <start> <mid> <red> <blink>` | thresholds |
 | `l led <n> <brightness> <0｜1 mirrored>` | the strip |
-| `l on` / `l off` / `l sweep` / `l save` | `sweep` is a 1000–9000 ramp over 10 s and does not persist; `save` writes NVS |
+| `l on` / `l off` / `l sweep` / `l save` | `sweep` is a 1000–9000 ramp over 10 s and never persists: `l save` and the app's Save write the config without it, and a sweep saved by firmware before b2 is ignored at boot; `save` writes NVS |
 | `w <hex>` / `w off` | watch one id: every adjacent byte pair, both orders, raw and scaled, 4/s |
 | `s <fps>` | `vtp-stress` only |
 
@@ -124,7 +133,21 @@ Edits are rejected rather than clamped, and a rejected line leaves the running
 config untouched, for the same reason `settingsApply()` rejects in the R53
 firmware: a config that fails validation did not come from something that
 agrees with this build, and repairing it quietly hides the mismatch until the
-strip does something surprising at 7000 rpm.
+strip does something surprising at 7000 rpm. A number too big for its field
+is rejected as out of range, not wrapped into one that fits. Every edit is
+republished to the phone's config characteristic, so the app reads what the
+console set.
+
+## App verification
+
+The shift light's service does the R53 firmware's silent handshake: config
+and command writes count only from a connection that has answered the board's
+challenge with the shared app key (`sl_proto.h`, `appverify.cpp`). Reads and
+telemetry stay open, and so does the whole VTP service, so a logger that only
+speaks VTP never verifies and still gets everything. The Android app from 1.2,
+the web app from eb49c8b and the twins app verify; an older app can watch and
+not change anything, and the console says `[sl] config write refused: app not
+verified`.
 
 ## Putting an unverified car on the bus
 
@@ -171,10 +194,11 @@ radio usually is.
 the IMU channels and the loss counters, then pull the USB cable mid-stream
 and check the counters say what happened.
 
-**4. CAN.** CANable on the bus **at 1 Mbit/s**, terminated at its end, the Atom
-listen-only on the tap per README §6 T5. Note that README's tap notes were
-written for 500 kbps: at 1 Mbit the tolerable stub is about half as long, so
-check the tap before blaming the firmware. Generate a few hundred frames/s and
+**4. CAN.** CANable on the bus **at the build's bit rate** (500 kbit/s unless
+built with `-D VTP_CAN_BITRATE_KBPS=1000`), terminated at its end, the Atom
+listen-only on the tap per README §6 T5. README's tap notes were written for
+500 kbps: at 1 Mbit the tolerable stub is about half as long, so on a 1000
+build check the tap before blaming the firmware. Generate a few hundred frames/s and
 compare `rx` to what the adapter sent. Then subscribe from the app or nRF
 Connect (`02 tt id(4) mode arg(2)`) and confirm `fwd` tracks the filter; with
 `mode` 1 and `arg` an interval in milliseconds, `fwd` should fall to the rate
@@ -233,6 +257,11 @@ Measured 2026-09-02, IMU at 1600 Hz throughout, phone at 15 ms and 2M:
 | 3000 f/s | 328 | 108 | 0 | 4 | 0 |
 | 6000 f/s | 467 | 256, full | 3231 / 60 s | 8, full | 14670 / 60 s |
 | back to 0 | | drained | | drained | 0 |
+
+The two dropped figures at 6000 f/s are high. Until b2 the console's `drop=`
+counted a drop again every time a notification carrying it was refused and
+retried, and at 6000 f/s the radio refused constantly. The wire's `dropped`
+field was right; the console total was not. Re-run the row before quoting it.
 
 The realistic load is carried with a factor of ten of ring to spare. The
 radio tops out near 580 notifications a second. Past that both streams shed

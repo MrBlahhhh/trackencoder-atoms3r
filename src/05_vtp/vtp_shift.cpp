@@ -122,6 +122,25 @@ portMUX_TYPE      g_watch_mux = portMUX_INITIALIZER_UNLOCKED;
 
 Preferences g_prefs;
 
+// Bumped on every change to cfg, from any path, so vtp_shiftble_poll() can
+// republish the config characteristic. Console edits never reached it: the
+// phone read the boot-time blob, wrote it back with one field changed, and
+// undid whatever the console had set.
+volatile uint32_t g_cfg_gen = 0;
+
+void cfg_changed() {
+  g_shadow_valid = false;   // thresholds or flags moved, so the last frame proves nothing
+  g_cfg_gen = g_cfg_gen + 1;
+}
+
+// The sweep is live only. Saving it meant the next key cycle booted into a
+// 1000-9000 ramp that ignores the bus, on the car, while driving.
+ConfigBlob without_sweep(const ConfigBlob& c) {
+  ConfigBlob out = c;
+  out.flags &= ~SL_FLAG_SIMULATE;
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Config
 // ---------------------------------------------------------------------------
@@ -336,9 +355,18 @@ bool commit(ConfigBlob& next, const char* what) {
     return false;
   }
   cfg = next;
-  g_shadow_valid = false;   // thresholds moved, so the last frame proves nothing
+  cfg_changed();
   print_cfg();
   return true;
+}
+
+// sscanf's %u reads 32 bits and these fields are 8 or 16, so each number is
+// checked against its field before the cast. Cast first and `l led 264` was
+// 8 LEDs, which valid() then passed.
+bool fits(unsigned v, unsigned max, const char* what) {
+  if (v <= max) return true;
+  Serial.printf("[shift] rejected: %s %u is out of range (max %u)\n", what, v, max);
+  return false;
 }
 
 void watch_print() {
@@ -375,18 +403,26 @@ void watch_print() {
 
 void vtp_shift_defaults() {
   defaults_into(cfg);
-  g_shadow_valid = false;
+  cfg_changed();
 }
 
-bool vtp_shift_unsaved() { return memcmp(&cfg, &saved, sizeof cfg) != 0; }
+// A running sweep is not an unsaved change: counting it as one showed the app
+// an Unsaved badge that invited exactly the save that used to persist it.
+bool vtp_shift_unsaved() {
+  const ConfigBlob live = without_sweep(cfg);
+  return memcmp(&live, &saved, sizeof live) != 0;
+}
 
 bool vtp_shift_save() {
+  const ConfigBlob to_store = without_sweep(cfg);
   g_prefs.begin("vtpshift", false);
-  const size_t n = g_prefs.putBytes("cfg", &cfg, sizeof cfg);
+  const size_t n = g_prefs.putBytes("cfg", &to_store, sizeof to_store);
   g_prefs.end();
-  if (n == sizeof cfg) { saved = cfg; return true; }
+  if (n == sizeof to_store) { saved = to_store; return true; }
   return false;
 }
+
+uint32_t vtp_shift_config_gen() { return g_cfg_gen; }
 
 // Accepts a v1 blob as well as a v2 one. See the header of sl_proto.h: a v1
 // write is 32 bytes and leaves this device's decode fields exactly as they
@@ -410,7 +446,7 @@ bool vtp_shift_apply(const uint8_t* data, size_t len) {
   retag_car(next);
   if (!valid(next)) return false;
   cfg = next;
-  g_shadow_valid = false;
+  cfg_changed();
   return true;
 }
 
@@ -484,6 +520,10 @@ void vtp_shift_begin() {
   const size_t n = g_prefs.getBytes("cfg", &stored, sizeof stored);
   g_prefs.end();
   if (n == sizeof stored && valid(stored)) {
+    // Firmware before b2 could save the sweep. A board carrying one boots on
+    // the bus instead.
+    if (stored.flags & SL_FLAG_SIMULATE) Serial.println("[shift] stored config had the sweep on; ignored");
+    stored = without_sweep(stored);
     cfg = stored;
     saved = stored;
     Serial.println("[shift] config from NVS");
@@ -652,6 +692,7 @@ bool vtp_shift_console(const char* line) {
     return true;
   }
   if (sscanf(a, "id %x", &v1) == 1) {
+    if (!fits(v1, 0x1FFFFFFFu, "id")) return true;
     next.canRpmId = v1;
     commit(next, "that id");
     return true;
@@ -661,6 +702,7 @@ bool vtp_shift_console(const char* line) {
       Serial.println("[shift] byte order must be le or be");
       return true;
     }
+    if (!fits(v1, 7, "offset") || !fits(v2, 2, "length") || !fits(v3, 0xFFFF, "divisor")) return true;
     next.rpmOffset   = (uint8_t)v1;
     next.rpmLen      = (uint8_t)v2;
     next.rpmEndian   = strcmp(w2, "be") == 0 ? SL_RPM_BE : SL_RPM_LE;
@@ -669,12 +711,15 @@ bool vtp_shift_console(const char* line) {
     return true;
   }
   if (sscanf(a, "rpm %u %u %u %u", &v1, &v2, &v3, &v4) == 4) {
+    if (!fits(v1, 0xFFFF, "start") || !fits(v2, 0xFFFF, "mid") ||
+        !fits(v3, 0xFFFF, "redline") || !fits(v4, 0xFFFF, "blink")) return true;
     next.rpmStart = (uint16_t)v1; next.rpmMid = (uint16_t)v2;
     next.rpmRedline = (uint16_t)v3; next.rpmBlink = (uint16_t)v4;
     commit(next, "those thresholds");
     return true;
   }
   if (sscanf(a, "led %u %u %u", &v1, &v2, &v3) == 3) {
+    if (!fits(v1, SL_MAX_LEDS, "led count") || !fits(v2, 255, "brightness")) return true;
     next.numLeds    = (uint8_t)v1;
     next.brightness = (uint8_t)v2;
     next.flags = v3 ? (next.flags | SL_FLAG_MIRRORED) : (next.flags & ~SL_FLAG_MIRRORED);
@@ -683,13 +728,14 @@ bool vtp_shift_console(const char* line) {
   }
   if (strcmp(a, "on") == 0 || strcmp(a, "off") == 0) {
     if (a[1] == 'n') cfg.flags |= SL_FLAG_ENABLED; else cfg.flags &= ~SL_FLAG_ENABLED;
-    g_shadow_valid = false;
+    cfg_changed();
     Serial.printf("[shift] %s\n", (cfg.flags & SL_FLAG_ENABLED) ? "on" : "off");
     return true;
   }
   if (strcmp(a, "sweep") == 0) {
     cfg.flags ^= SL_FLAG_SIMULATE;
-    Serial.printf("[shift] sweep %s\n",
+    cfg_changed();
+    Serial.printf("[shift] sweep %s (never saved)\n",
                   (cfg.flags & SL_FLAG_SIMULATE) ? "on, 1000-9000 over 10 s" : "off");
     return true;
   }
