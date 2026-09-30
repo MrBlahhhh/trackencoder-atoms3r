@@ -10,7 +10,14 @@
 void vtp_gps_begin();
 
 bool vtp_gps_rate_supported(uint16_t hz);   // what CFG-RATE-MEAS can divide to
-void vtp_gps_request_rate(uint16_t hz);     // 0 stops the stream (§9.6); applied by the read task
+
+// 0 stops the stream (§9.6). Applied by the read task, which answers the
+// Control request under `ticket` once the module has taken it.
+void vtp_gps_request_rate(uint16_t hz, uint32_t ticket);
+
+// True when a current fix says the car is moving. False with no fix, which
+// means "don't know", so it can only ever refuse a gyro zero, never allow one.
+bool vtp_gps_moving();
 
 struct VtpGpsStats {
   uint32_t epochs, sent, dropped;

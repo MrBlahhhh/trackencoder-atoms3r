@@ -1,0 +1,341 @@
+# Bugs & TODO — AtomS3R Ext VTP rig
+
+## Desk read 2026-09-29 — current firmware
+
+Reviewed checkout `19866b8`, including the fixes in `86b0ca0` and `19866b8`.
+Documentation only: no firmware, test, dependency or configuration fixes applied.
+This repository had no bugs file; entries follow the severity, unchecked ID,
+evidence and proposed-direction format used in the R53 logger/shift-light reviews.
+
+**Fixed in `05_vtp b3` (2026-09-30):** all thirteen, C1 partly by design (see its note). Checked with host harnesses compiled from the changed sources; not yet built with pio or run on the rig.
+
+Scope: the implemented `05_vtp` firmware, its shared pins and vendored encoder,
+and the GPS bring-up code from which the runtime driver was lifted. References
+to VTP requirements use the pinned `6a67515254950592585965c80536b3c65378e136`
+contract, also available locally at `C:/Projects/VTP/SPEC.md`.
+
+### MEDIUM
+
+- [x] **R1 — Acknowledged rate requests can overwrite each other before the
+  sensor task applies them.** `src/05_vtp/vtp_ble.cpp:149-166` returns `ok`
+  immediately after parking GPS/IMU work. Each driver has one pending value
+  and one flag (`vtp_gps.cpp:460-488, 556-559`;
+  `vtp_imu.cpp:583-585, 624-627`), rather than an outstanding operation tied to
+  its Control response. Once an indication is handed to the transport,
+  `ctrl_pump` clears `owed`, permitting the next request even though the
+  preceding sensor change has not happened.
+
+  **Reproduce:** hold the GPS task busy, for example in its CFG-VALSET ACK
+  wait, while a client sends rate changes, waiting for each Control response
+  before sending the next. Intermediate requests receive success but are
+  replaced in the pending slot. A failed module configuration also cannot
+  revise the already-sent success response.
+
+  **Checked:** compiled the unchanged BLE and GPS translation units together
+  with transport/UART stubs. Serial requests for **10 Hz**, then **5 Hz**,
+  each went through the Control callback and sender and received `ok`.
+  Info still reported **25 Hz**, and the only pending request was **5 Hz**.
+  The probe deliberately held the GPS worker; this is a scheduling/control
+  reproduction, not a measurement of normal BLE timing.
+
+  **Fix direction, not applied:** retain ownership of an accepted request
+  until the sensor task completes it, then compose its response from the
+  actual result. Prevent later acknowledged requests from replacing unapplied
+  work. Apply the same completion rule to both sensor drivers.
+
+  **Fixed in b3:** Rate requests are answered by the sensor task once the change is in effect (`vtp_ctrl_complete`). Control keeps the response owed until then, so a second request gets `busy` and cannot overwrite a parked one. A refused change answers `bad_params`.
+
+- [x] **R2 — Rate changes and stops can send an entire backlog at the old
+  rate after success.** `vtp_imu.cpp:581-610` closes the current batch and
+  changes the sensor configuration without retiring queued `g_txr` batches;
+  `pump()` can then send all eight. `vtp_gps.cpp:463-499` likewise leaves its
+  eight-fix ring intact across a rate change or stop. The GPS ACK wait also
+  queues old-rate fixes before the subsequent pump. VTP section 9.6 allows
+  at most one old-rate notification after `ok`, and zero must stop the stream.
+
+  **Reproduce:** let the radio stall until several batches/fixes are queued,
+  request zero or a different rate, and restore transport capacity. The old
+  backlog is sent even after Info reports the new rate or zero.
+
+  **Checked:** the unchanged IMU task sent **eight queued old-period batches**
+  after applying zero. The unchanged GPS path, with a successful module ACK
+  for stopping, sent **eight queued fixes** after Info became zero. These are
+  independent of R1's overwritten-request case.
+  **Fix direction:** define the allowed final old-rate batch and retire the
+  remaining backlog with appropriate loss accounting before completing the
+  rate request. Gate production/delivery correctly when stopped.
+
+  **Fixed in b3:** On a rate change or stop, what the radio will take goes out first, ahead of the ok. The IMU then keeps at most the newest old-rate batch and GPS keeps none; the rest count as dropped.
+
+- [x] **R3 — Setting the current rate again restarts acquisition instead of
+  being a no-op.** Neither rate worker checks whether the requested rate is
+  already in effect. `vtp_imu.cpp:586-603` flushes/reconfigures the chip,
+  invalidates its schedule and calibration window, and replaces the measured
+  period with the nominal one. `vtp_gps.cpp:470-481` sends another VALSET and
+  invalidates the PPS anchor. VTP sections 9.4 and 9.6 require retrying the
+  existing rate to change nothing.
+
+  **Reproduce:** while streaming at 1600 Hz IMU or 25 Hz GPS, request that
+  same rate. A successful retry unnecessarily interrupts timing state; GPS
+  falls back to arrival stamping until it obtains another anchor.
+
+  **Checked:** a same-rate IMU request made **10 register writes**, changed a
+  measured **622.5 us** period to **625 us**, and invalidated the completed
+  gyro window. A same-rate GPS request with a successful ACK invalidated an
+  existing anchor. **Fix direction:** return success without touching the
+  hardware, pending batches or timing/calibration state when the applied rate
+  already matches.
+
+  **Fixed in b3:** The rate already in effect answers ok without touching the chip, the module, the queue, the schedule, the PPS anchor or the zero window.
+
+- [x] **G1 — GPS configuration failures still publish a configured GPS,
+  and a rejected stop is reported as stopped.**
+  `vtp_gps.cpp:526-545` only logs a failed startup VALSET, then unconditionally
+  advertises the GPS capability and 25 Hz. If the baud-change VALSET fails,
+  the ESP UART is also moved anyway (`:530-535`), potentially losing the
+  module. At runtime, the zero-rate branch ignores `valset`'s return value
+  and writes zero into both rate fields (`:463-469`). Nonzero failures leave
+  the previous rate in effect, despite the prior Control `ok` described in R1.
+
+  **Reproduce:** use a responding u-blox receiver that NAKs configuration,
+  or interrupt its command/ACK path. Startup can claim 25 Hz although that
+  configuration was rejected. A NAK to disabling NAV-PVT still makes Info
+  say zero, while the receiver can continue producing fixes; acquisition and
+  delivery have no runtime zero-rate gate to compensate.
+
+  **Checked:** a stub receiver answering MON-VER but NAKing startup VALSET
+  still yielded **GPS capability on, Info 25 Hz**. A NAK to the runtime stop
+  yielded **Info 0 Hz**. A timed-out 10 Hz change retained 25 Hz. No actual
+  module fault or baud transition was exercised on hardware.
+  **Fix direction:** commit capabilities and applied rates only after verified
+  configuration; handle rejected stops and baud changes explicitly and
+  communicate their failure through the outstanding Control operation.
+
+  **Fixed in b3:** Boot: the capability goes on only after the VALSET is accepted (one retry). MON-VER at the new baud proves the change, falling back to the old baud; below 38400 the GPS stays inert. Runtime: a stop is enforced in firmware (nothing is queued at rate 0) whatever the module answers. A refused nonzero rate answers `bad_params` and the old rate stands.
+
+- [x] **G2 — A time-only GPS fix is marked as a valid position/velocity
+  solution.** `vtp_gps.cpp:336-356` uses `ok && fixType >= 2` to set position,
+  velocity and accuracy validity bits. This includes `fixType == 5`, which
+  means time only, with no position solution. Both VTP section 5.2 and the
+  [u-blox M10 SPG 5.10 interface description, NAV-PVT section](https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf)
+  define that value as time only.
+
+  **Reproduce:** process a NAV-PVT with fix type 5 and `gnssFixOK` set. A
+  client receives `time_only` together with validity bits claiming position
+  and motion measurements, potentially presenting unavailable coordinates
+  as a usable fix.
+
+  **Checked:** the unchanged builder encoded a synthetic type-5 NAV-PVT with
+  the position validity bit **set**. This proves the mapping defect; it does
+  not establish that the current MAX-M10S configuration normally emits it.
+  **Fix direction:** qualify each measurement by the actual supported fix
+  types, preserving time-only UTC information without claiming position or
+  velocity validity.
+
+  **Fixed in b3:** Position, velocity and accuracy need fix type 2, 3 or 4; altitude 3 or 4. A time-only fix keeps its UTC.
+
+- [x] **I1 — FIFO recovery discards buffered IMU samples without counting
+  them.** On the full-FIFO branch, `vtp_imu.cpp:493-506` estimates samples lost
+  *before* the retained 170 frames, but then flushes those retained frames
+  too, counting only the estimate. On a failed data read (`:514-535`), it
+  flushes the unread remainder without adding any of those samples to
+  `dropped`. VTP sections 7 and 8.3 require loss across a discontinuity to be
+  reported; otherwise a clean sequence/drop display hides missing samples.
+
+  **Reproduce:** delay the drain until its full-FIFO branch runs, or inject
+  an I2C FIFO-data read failure after a successful length read. Resume normal
+  streaming and compare the discarded FIFO contents with the next loss field.
+
+  **Checked:** a **2040-byte / 170-sample** FIFO with no estimated earlier
+  overflow was flushed while reporting **0 drops**. A failed read with **24
+  bytes / 2 samples** waiting also flushed while reporting **0**. The host
+  probe exercised the actual recovery branches, with simulated register
+  reads; it did not measure real I2C error behavior.
+  **Fix direction:** retain recoverable samples or account for every known
+  discarded frame in addition to the estimated earlier overflow. Keep
+  unknown losses distinct from known FIFO contents.
+
+  **Fixed in b3:** The overflow flush counts the frames it discards on top of the estimate, and a failed read counts the frames it left. Only while streaming.
+
+- [x] **I2 — The gyro-zero movement guard accepts steady rotation as a
+  permanent sensor bias.** `vtp_imu.cpp:90-91, 725-732` rejects peak-to-peak
+  variation over about 20 deg/s or a mean over about 50 deg/s. A constant
+  turn below that mean limit has little variation and passes both checks.
+  Its actual angular velocity is installed as bias and later persisted by
+  `vtp_imu_poll`, subtracting it from all subsequent gyro measurements.
+
+  **Reproduce:** request IMU_ZERO during a smooth turn, or rotate the mounted
+  rig steadily at roughly 10 deg/s. The documented BUSY-on-movement guard
+  returns success and can preserve that wrong zero across a key cycle.
+
+  **Checked:** feeding the actual window accumulator **800 samples at 327
+  raw LSB** on one axis (about **9.98 deg/s**) produced zero peak-to-peak
+  variation. `vtp_imu_zero(0)` returned **ok** and installed **327 LSB** as
+  bias. No rotating-board or NVS durability test was performed.
+  **Fix direction:** use an appropriately constrained stationary check and
+  realistic bias bounds, or require independently established stationarity.
+  Low variation alone does not distinguish bias from constant rotation.
+
+  **Fixed in b3:** The mean bound is 5 deg/s (README T1 wants under 1), and a current GPS fix at 1.8 km/h or more refuses the zero. A long, smooth bend with no GPS fix can still pass: the IMU alone cannot tell it from a bias.
+
+- [x] **S1 — Changing the RPM decoder keeps the old decoder's cached RPM
+  marked fresh.** `vtp_shift.cpp:351-359, 404-406, 430-450` replaces the
+  live config without invalidating `g_rpm`/`g_rpm_ms`. The freshness checks
+  (`:230-238, 463-465`) consider only age. Switching the ID, profile, byte
+  offset/order, width or divisor can therefore drive the strip and telemetry
+  from the preceding decoder for up to the remaining 500 ms stale window.
+
+  **Reproduce:** receive an R53 RPM frame, then change to another car/ID or
+  scaling before that reading expires, without receiving a frame under the
+  new decoder. The new configuration is displayed alongside old RPM.
+
+  **Checked:** an R53 frame decoded as **6400 RPM**; after accepting a config
+  with ID **0x140**, and receiving no new frame, the API still returned
+  **6400, fresh=true**. **Fix direction:** invalidate cached RPM on changes to
+  its decode provenance, and accept freshness only from a frame decoded under
+  the active configuration. Strip-only changes need not discard valid RPM.
+
+  **Fixed in b3:** A decode generation, bumped when the id or field changes. A reading from an older generation is stale at once; strip-only edits keep it.
+
+- [x] **S2 — Deferred shift-light writes are applied in flag order rather
+  than receipt order.** `vtp_shiftble.cpp:38-47, 255-267` stores independent
+  booleans and processes Defaults before a parked config write, regardless
+  of which arrived last. Multiple config writes also share one pending blob.
+  The current deferral avoids the earlier cross-core config/render problem,
+  but does not preserve the order of accepted app actions.
+
+  **Reproduce:** send a config write, then Defaults before the next poll,
+  waiting for the ATT write acknowledgments. Defaults should be the last
+  action; the poll instead resets first, then reapplies the older config.
+  Identify's blocking animation increases the window in which work collects.
+
+  **Checked:** a verified config write selecting **12 LEDs**, followed by
+  Defaults before polling, ended at **12 LEDs**, rather than the default
+  **8**. The source callbacks and poll were executed unchanged.
+  **Fix direction:** preserve operation order and session identity in bounded
+  deferred work, with explicit handling of exhaustion rather than unordered
+  flags for actions whose order changes the result.
+
+  **Fixed in b3:** Config, Defaults, Save, Identify and Reboot go through one ordered queue of eight. A ninth is refused whole and logged, never reordered.
+
+- [x] **S3 — The legacy CAN sniffer removes records before knowing whether
+  they can be delivered, and does not report transport discards.**
+  `vtp_shiftble.cpp:332-339` drains the capture ring, then calls the
+  no-argument `notify()`. In pinned NimBLE-Arduino 2.5.1,
+  `NimBLECharacteristic::sendValue` uses `ble_gatts_chr_updated()` for this
+  overload and returns true without transport feedback. No CAN-frame CCCD
+  state gates the drain either. The telemetry `rxMissed` counts only driver
+  losses, while the capture ring's own `g_ring_dropped` is not exposed.
+
+  **Reproduce:** stream the sniffer while notifications are disabled or the
+  BLE transmit path is saturated. Records leave the ring regardless of
+  delivery, and the app can see gaps while its missed-frame counter stays zero.
+
+  **Checked:** after inserting a record and simulating failed transport
+  delivery with the no-argument overload's unconditional-success semantics,
+  a poll left **0 held, 0 delivered, 0 capture drops**. This is a transport
+  stub reproduction and library-source check, not an over-the-air stress run.
+  The VTP ring retains refused batches correctly and is separate from this
+  legacy path. **Fix direction:** track subscription state, retain/commit
+  records around observable send acceptance, and expose capture/transport
+  losses separately from TWAI driver overruns.
+
+  **Fixed in b3:** Records are peeked, sent to the handle, and committed only once the stack takes them. Nothing is sent without the CAN CCCD. Ring drops show on the console as `sniffdrop=`; telemetry `rxMissed` stays the driver count, which is what the protocol defines it as.
+
+- [x] **B1 — A live client subscribed only to the legacy CAN characteristic
+  is disconnected when the stream is quiet.** `vtp_shiftble.cpp:180-184`
+  notes the CAN CCCD write but stores no subscription flag;
+  `vtp_shiftble_subscribed()` (`:247`) returns only telemetry's flag. The
+  watchdog in `vtp_ble.cpp:550-567` therefore treats a CAN-only client as
+  unsubscribed and skips its live-controller/RSSI check after 20 seconds.
+  The legacy CAN notify path also never notes peer activity.
+
+  **Reproduce:** enable only `SL_CANFRAME_UUID` notifications, with no VTP
+  stream, Control indications or legacy telemetry subscription. Let the
+  filtered CAN stream be quiet and make no further reads/writes for 20 seconds.
+  The firmware disconnects the healthy link.
+
+  **Checked:** the real CAN subscription callback left the watchdog's shift
+  subscription API **false**. In a separate unchanged BLE-tick probe, a quiet
+  connection with a controller/RSSI stub that would report it alive was
+  nevertheless **disconnected once** after 21 seconds, because the check was
+  skipped. **Fix direction:** represent both legacy CCCDs in the watchdog's
+  subscription state and evaluate quiet subscribed links consistently.
+
+  **Fixed in b3:** The CAN CCCD has its own flag, which the watchdog's subscription test includes, and an accepted sniffer notification notes the peer.
+
+- [x] **V1 — Disabling GPS/IMU notifications silently clears already accepted
+  queued data without recording its loss.** `vtp_gps.cpp:408-414` clears the
+  fix ring when its CCCD is off. `vtp_imu.cpp:330, 340-344` likewise purges
+  queued IMU batches. Neither adds their contents to `dropped`. These items
+  were queued while subscribed; this is distinct from not accepting new
+  samples while unsubscribed, and from resetting a new connection's counters.
+
+  **Reproduce:** stall the radio until data is queued, disable notifications
+  while keeping the connection open, let the owner task purge the queue, then
+  re-enable notifications. The next loss field omits the discarded backlog.
+  VTP section 8.3 requires accepted-then-discarded items to be counted.
+
+  **Checked:** purging **3 accepted GPS fixes** and **3 IMU batches containing
+  54 samples** after CCCD-off reported **0 drops** in each stream.
+  **Fix direction:** account for accepted queued contents on a same-connection
+  purge, while keeping new-connection resets and data never accepted for a
+  subscriber out of its loss report.
+
+  **Fixed in b3:** A purge on CCCD-off counts what was queued while the link is up. After a disconnect the new connection's reset clears it, as before.
+
+- [x] **C1 — TWAI losses are reported as VTP losses even when VTP accepted
+  no frames.** `vtp_can.cpp:464-475` adds every driver missed/overrun delta
+  directly to `g_dev.can.dropped`, regardless of the subscription table or
+  selected mode. The comment explicitly says this is intentional, but VTP
+  sections 6.3 and 8.3 exclude traffic no subscription accepted. A separate
+  whole-bus loss diagnostic is useful; presenting it as subscribed-stream
+  loss is a different claim.
+
+  **Reproduce:** overflow the driver's RX queue with unrelated bus traffic
+  while connected with no VTP CAN subscriptions, then install a subscription
+  and enable its stream. The next batch can report losses belonging to traffic
+  the client never requested. Narrow subscriptions have the same ambiguity.
+
+  **Checked:** one unchanged CAN-task iteration with no subscriptions and a
+  simulated driver missed delta of **5** yielded **0 forwarded frames,
+  5 VTP drops**. **Fix direction:** retain whole-bus RX-loss counts as separate
+  diagnostics and avoid attributing unclassified driver losses to exact
+  accepted-stream loss. Preserve the existing VTP ring's per-accepted-frame
+  accounting.
+
+  **Fixed in b3:** Partly, by design. Driver losses go into VTP `dropped` only while the client is subscribed and at least one subscription is installed, so the reproduction above reports 0. With narrow subscriptions they can still include frames nothing wanted; that is kept so a streaming client still sees a queue overflow. Always on the console's `miss=`.
+
+### Earlier fixes reconciled
+
+- `86b0ca0` already defers config/Defaults to the main loop, separates the
+  telemetry subscription flag, clears stale bus-rate telemetry, and matches
+  legacy IDs without the extended-format marker. Those original findings are
+  not reopened here; S2 and B1 describe remaining ordering/CCCD coverage gaps.
+- `19866b8` already adds app verification, makes the sweep nonpersistent,
+  republishes console config edits, checks console narrowing, excludes RTR
+  payloads from RPM decoding, moves GPS parsing/configuration to one owner,
+  qualifies PPS edges, locks gyro state, saturates bias subtraction, corrects
+  the FIFO-length timestamp placement, avoids retry drop-total inflation,
+  and initializes bus status after TWAI starts. The findings above concern
+  behavior still present after those changes.
+- The inert monitor-values ATT-error workaround and hardware timing/LED
+  limitations are already described in NOTES/pins and are not counted as new
+  findings. PLAN and the opening NOTES text still describe GPS as unimplemented
+  or inert; the reviewed source now contains an active GPS driver. Historical
+  bench measurements do not verify this current checkout on hardware.
+
+### Validation
+
+- `pio run -e vtp -e vtp-stress`: **both passed** with the repository's pinned
+  platform/libraries. Production RAM 65,660 bytes, flash 982,095 bytes; stress
+  RAM 65,676 bytes, flash 982,603 bytes.
+- Five temporary host harnesses compiled the unchanged GPS, IMU, shift-light,
+  BLE and CAN source with simulated external APIs and the real vendored
+  encoder. All assertions passed, reproducing the faulty outcomes recorded
+  above. Harnesses/results are under
+  `C:/Users/matt/AppData/Local/Temp/atoms3r-audit-nuo8yty0/`; no tests or source
+  files were added to the repository.
+- No firmware upload, device connection, live CAN traffic, sensor acquisition
+  or over-the-air conformance run was performed. Host probes establish the
+  code paths and boundary cases, not their frequency or physical timing.

@@ -79,13 +79,23 @@ struct Ctrl {
   uint64_t inflight_since;
   CtrlSlot main_slot;           // the response to the accepted request
   CtrlSlot busy_slot;           // the one `busy` refusal we can hold (§9)
+  // A rate request is answered by the sensor task once the change has
+  // happened, not here when it is parked: an ok sent at parking time let the
+  // next request overwrite the first before it ran. Under g_ctrl_mux.
+  uint8_t  op, tag;             // of the request being answered
+  uint32_t ticket;              // bumped per deferred request
+  bool     deferred;            // the sensor task has it; vtp_ctrl_complete() answers
   uint32_t requests, busy, discarded, sent, failed;
 } g_ctrl;
+
+// Never on the wire: handle_request() returns it when the answer comes later.
+constexpr uint8_t STATUS_DEFERRED = 0xFF;
 
 void ctrl_reset() {
   portENTER_CRITICAL(&g_ctrl_mux);
   g_ctrl.main_slot.pending = false;
   g_ctrl.busy_slot.pending = false;
+  g_ctrl.deferred = false;       // a late completion finds nothing to answer
   portEXIT_CRITICAL(&g_ctrl_mux);
   g_ctrl.owed = false;
   g_ctrl.ind_enabled = false;
@@ -110,6 +120,16 @@ void slot_fill(CtrlSlot& s, uint8_t op, uint8_t tag, uint8_t status,
   s.len = (uint8_t)n;
   s.since = vtp_now_us();
   s.pending = true;
+}
+
+// Hands the owed response to a sensor task. Set before the task can see the
+// request, since it runs on the other core and may finish first.
+uint32_t ctrl_defer() {
+  portENTER_CRITICAL(&g_ctrl_mux);
+  const uint32_t t = ++g_ctrl.ticket;
+  g_ctrl.deferred = true;
+  portEXIT_CRITICAL(&g_ctrl_mux);
+  return t;
 }
 
 inline uint16_t rd16(const uint8_t* p) { return (uint16_t)(p[0] | (p[1] << 8)); }
@@ -152,8 +172,8 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
     const uint16_t hz = rd16(prm);
     if (hz > g_dev.gps_max_rate_hz) return VTP_STATUS_RATE_EXCEEDED;
     if (hz != 0 && !vtp_gps_rate_supported(hz)) return VTP_STATUS_BAD_PARAMS;
-    vtp_gps_request_rate(hz);
-    return VTP_STATUS_OK;
+    vtp_gps_request_rate(hz, ctrl_defer());
+    return STATUS_DEFERRED;
   }
 
   case 0x20: {  // IMU_SET_RATE  hz:u16  (§9.6)
@@ -162,8 +182,8 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
     const uint16_t hz = rd16(prm);
     if (hz > g_dev.imu_max_rate_hz) return VTP_STATUS_RATE_EXCEEDED;
     if (hz != 0 && !vtp_imu_rate_supported(hz)) return VTP_STATUS_BAD_PARAMS;
-    vtp_imu_request_rate(hz);
-    return VTP_STATUS_OK;
+    vtp_imu_request_rate(hz, ctrl_defer());
+    return STATUS_DEFERRED;
   }
 
   case 0x21: {  // IMU_ZERO  mode:u8   0 = zero the gyro now, 1 = clear the zero
@@ -396,9 +416,14 @@ class CtrlCb : public NimBLECharacteristicCallbacks {
     }
 
     g_ctrl.owed = true;
+    portENTER_CRITICAL(&g_ctrl_mux);
+    g_ctrl.op = op;
+    g_ctrl.tag = tag;
+    portEXIT_CRITICAL(&g_ctrl_mux);
     uint8_t detail[VTP_TIME_SYNC_SIZE];
     size_t dlen = 0;
     const uint8_t status = handle_request(op, p + 2, n - 2, t_rx, detail, &dlen);
+    if (status == STATUS_DEFERRED) return;   // still owed; the sensor task answers
     portENTER_CRITICAL(&g_ctrl_mux);
     slot_fill(g_ctrl.main_slot, op, tag, status, dlen ? detail : nullptr, dlen);
     portEXIT_CRITICAL(&g_ctrl_mux);
@@ -580,6 +605,17 @@ void vtp_ble_tick() {
 }
 
 void vtp_ble_note_peer() { g_last_peer_us = vtp_now_us(); }
+
+void vtp_ctrl_complete(uint32_t ticket, uint8_t status) {
+  portENTER_CRITICAL(&g_ctrl_mux);
+  const bool owed = g_ctrl.deferred && ticket == g_ctrl.ticket;
+  if (owed) {
+    g_ctrl.deferred = false;
+    slot_fill(g_ctrl.main_slot, g_ctrl.op, g_ctrl.tag, status, nullptr, 0);
+  }
+  portEXIT_CRITICAL(&g_ctrl_mux);
+  if (owed && g_ctrl_task) xTaskNotifyGive(g_ctrl_task);
+}
 
 void vtp_ble_get_stats(VtpBleStats* o) {
   o->connected = g_dev.connected;

@@ -23,6 +23,11 @@ bool s_connected = false;
 // listening to telemetry, and the watchdog then hung up on it.
 volatile bool s_tlm_subscribed = false;
 
+// The same for the CAN sniffer. A phone on the CAN screen may subscribe to
+// nothing else, and the watchdog hung up on it whenever the filtered stream
+// went quiet for 20 s.
+volatile bool s_can_subscribed = false;
+
 // Negotiated ATT MTU for the current connection. 23 is the spec minimum and
 // what is in force until the exchange completes, so the first batch or two go
 // out small and the rest run full size.
@@ -30,22 +35,64 @@ volatile uint16_t s_mtu = 23;
 
 // Deferred work from BLE callbacks. NimBLE runs those on its own host task, and
 // doing anything slow there (an NVS commit, a blocking LED flash) stalls the
-// stack and gets the connection dropped. The callback records the intent; the
-// main loop carries it out.
-volatile bool s_want_save     = false;
-volatile bool s_want_identify = false;
-volatile bool s_want_reboot   = false;
-volatile bool s_want_defaults = false;
+// stack and gets the connection dropped. The callback queues the action; the
+// main loop carries them out in the order they arrived, because the order is
+// the result: a config then Defaults ends on the defaults, and a Save saves
+// what was running when it was sent. Separate flags ran Defaults before any
+// config write whichever came last.
+//
+// Config writes go through here too. cfg is read by render() on the other
+// core, so it is only ever written from loop(): adopting it on the host task
+// let render() see a half-written blob, and SL_CMD_DEFAULTS' memset left
+// blinkPeriodMs at 0 under an enabled strip, a divide by zero.
+enum ActionKind : uint8_t { ACT_APPLY, ACT_DEFAULTS, ACT_SAVE, ACT_IDENTIFY, ACT_REBOOT };
+struct Action {
+  ActionKind kind;
+  uint16_t   len;                        // ACT_APPLY: the real write length
+  uint8_t    blob[SL_CONFIG_SIZE_V2];
+};
+// Eight is more than a phone sends between two loop() passes, even across an
+// identify flash. Past that an action is refused whole, never reordered.
+constexpr uint8_t ACTIONS_N = 8;
+Action       s_actions[ACTIONS_N];
+uint8_t      s_act_head = 0, s_act_tail = 0, s_act_held = 0;
+portMUX_TYPE s_act_mux = portMUX_INITIALIZER_UNLOCKED;
+
 volatile bool s_want_publish  = false;   // a refused write left the phone's bytes in the attribute
 
-// A config write, parked for loop(). cfg is read by render() on the other core,
-// so it is only ever written from loop(): adopting it here on the host task let
-// render() see a half-written blob, and SL_CMD_DEFAULTS' memset left
-// blinkPeriodMs at 0 under an enabled strip, a divide by zero.
-uint8_t      s_pending[SL_CONFIG_SIZE_V2];
-size_t       s_pending_len = 0;
-volatile bool s_want_apply = false;
-portMUX_TYPE s_pending_mux = portMUX_INITIALIZER_UNLOCKED;
+// Host task.
+void action_push(ActionKind kind, const uint8_t* blob = nullptr, size_t len = 0) {
+  bool queued = false;
+  portENTER_CRITICAL(&s_act_mux);
+  if (s_act_held < ACTIONS_N) {
+    Action& a = s_actions[s_act_head];
+    a.kind = kind;
+    a.len = (uint16_t)(len > 0xFFFF ? 0xFFFF : len);   // apply() rejects anything but 32 or 36
+    if (blob) memcpy(a.blob, blob, len < sizeof a.blob ? len : sizeof a.blob);
+    s_act_head = (s_act_head + 1) % ACTIONS_N;
+    s_act_held++;
+    queued = true;
+  }
+  portEXIT_CRITICAL(&s_act_mux);
+  if (!queued) {
+    Serial.printf("[sl] %u actions already waiting; action %u refused\n", ACTIONS_N, (unsigned)kind);
+    if (kind == ACT_APPLY) s_want_publish = true;   // the attribute holds bytes that never ran
+  }
+}
+
+// loop().
+bool action_pop(Action* out) {
+  bool got = false;
+  portENTER_CRITICAL(&s_act_mux);
+  if (s_act_held) {
+    *out = s_actions[s_act_tail];
+    s_act_tail = (s_act_tail + 1) % ACTIONS_N;
+    s_act_held--;
+    got = true;
+  }
+  portEXIT_CRITICAL(&s_act_mux);
+  return got;
+}
 
 uint32_t s_last_tlm = 0;
 uint32_t s_published_gen = 0;
@@ -89,23 +136,13 @@ class ConfigCb : public NimBLECharacteristicCallbacks {
       return;
     }
     NimBLEAttValue v = c->getValue();
-    const size_t len = v.size();
-    portENTER_CRITICAL(&s_pending_mux);
-    memcpy(s_pending, v.data(), len < sizeof s_pending ? len : sizeof s_pending);
-    s_pending_len = len;   // the real length: apply() rejects anything but 32 or 36
-    portEXIT_CRITICAL(&s_pending_mux);
-    s_want_apply = true;
+    action_push(ACT_APPLY, v.data(), v.size());
   }
 };
 
-void apply_pending() {
-  uint8_t buf[sizeof s_pending];
-  portENTER_CRITICAL(&s_pending_mux);
-  const size_t len = s_pending_len;
-  memcpy(buf, s_pending, sizeof buf);
-  portEXIT_CRITICAL(&s_pending_mux);
-
-  if (!vtp_shift_apply(buf, len)) {
+void apply_config(const Action& a) {
+  const size_t len = a.len;
+  if (!vtp_shift_apply(a.blob, len)) {
     Serial.printf("[sl] config rejected (%u bytes)\n", (unsigned)len);
     // Overwrite the attribute with what is actually running. A rejected write
     // otherwise leaves the phone's value sitting in the characteristic, and
@@ -134,11 +171,11 @@ class CommandCb : public NimBLECharacteristicCallbacks {
 
     switch (p[0]) {
       case SL_CMD_SAVE:
-        s_want_save = true;
+        action_push(ACT_SAVE);
         break;
 
       case SL_CMD_DEFAULTS:
-        s_want_defaults = true;   // writes cfg, so loop() does it
+        action_push(ACT_DEFAULTS);   // writes cfg, so loop() does it
         break;
 
       case SL_CMD_STREAM:
@@ -155,11 +192,11 @@ class CommandCb : public NimBLECharacteristicCallbacks {
       }
 
       case SL_CMD_REBOOT:
-        s_want_reboot = true;
+        action_push(ACT_REBOOT);
         break;
 
       case SL_CMD_IDENTIFY:
-        s_want_identify = true;
+        action_push(ACT_IDENTIFY);
         break;
 
       default:
@@ -178,8 +215,9 @@ class TelemetrySubCb : public NimBLECharacteristicCallbacks {
 };
 
 class CanFrameSubCb : public NimBLECharacteristicCallbacks {
-  void onSubscribe(NimBLECharacteristic*, NimBLEConnInfo&, uint16_t) override {
+  void onSubscribe(NimBLECharacteristic*, NimBLEConnInfo&, uint16_t sub) override {
     vtp_ble_note_peer();
+    s_can_subscribed = (sub & 0x0001) != 0;
   }
 };
 
@@ -227,6 +265,7 @@ void vtp_shiftble_begin(NimBLEServer* srv) {
 void vtp_shiftble_on_connect(uint16_t conn_handle) {
   s_connected = true;
   s_tlm_subscribed = false;   // subscriptions do not survive a connection
+  s_can_subscribed = false;
   s_mtu = 23;             // the previous connection's MTU says nothing about this one
   appVerifyOnConnect(conn_handle);
 }
@@ -234,6 +273,7 @@ void vtp_shiftble_on_connect(uint16_t conn_handle) {
 void vtp_shiftble_on_disconnect(uint16_t conn_handle) {
   s_connected = false;
   s_tlm_subscribed = false;
+  s_can_subscribed = false;
   appVerifyOnDisconnect(conn_handle);
   // Streaming is per-connection state. Leaving it on would keep filling the
   // ring for a phone that has gone, so the next client inherits a backlog of
@@ -244,7 +284,7 @@ void vtp_shiftble_on_disconnect(uint16_t conn_handle) {
 void vtp_shiftble_set_mtu(uint16_t mtu) { s_mtu = mtu; }
 
 bool vtp_shiftble_connected() { return s_connected; }
-bool vtp_shiftble_subscribed() { return s_tlm_subscribed; }
+bool vtp_shiftble_subscribed() { return s_tlm_subscribed || s_can_subscribed; }
 
 void vtp_shiftble_poll() {
   // Deferred callback work, on the main task where blocking is safe.
@@ -252,29 +292,31 @@ void vtp_shiftble_poll() {
     s_want_publish = false;
     publish_config();
   }
-  if (s_want_defaults) {
-    s_want_defaults = false;
-    vtp_shift_defaults();
-    publish_config();
-  }
-  if (s_want_apply) {
-    s_want_apply = false;
-    apply_pending();
-  }
-  if (s_want_save) {
-    s_want_save = false;
-    Serial.println(vtp_shift_save() ? "[sl] saved" : "[sl] SAVE FAILED");
-    publish_config();
-  }
-  if (s_want_identify) {
-    s_want_identify = false;
-    vtp_shift_identify();
-  }
-  if (s_want_reboot) {
-    s_want_reboot = false;
-    Serial.println("[sl] rebooting on request");
-    delay(100);
-    ESP.restart();
+  // In arrival order, and at most a queue's worth a pass, so a phone that
+  // keeps writing cannot hold loop() here.
+  Action a;
+  for (uint8_t i = 0; i < ACTIONS_N && action_pop(&a); i++) {
+    switch (a.kind) {
+      case ACT_APPLY:
+        apply_config(a);
+        break;
+      case ACT_DEFAULTS:
+        vtp_shift_defaults();
+        publish_config();
+        break;
+      case ACT_SAVE:
+        Serial.println(vtp_shift_save() ? "[sl] saved" : "[sl] SAVE FAILED");
+        publish_config();
+        break;
+      case ACT_IDENTIFY:
+        vtp_shift_identify();
+        break;
+      case ACT_REBOOT:
+        Serial.println("[sl] rebooting on request");
+        delay(100);
+        ESP.restart();
+        break;
+    }
   }
   // Console edits, and anything else that moved cfg without going through the
   // calls above.
@@ -329,13 +371,21 @@ void vtp_shiftble_poll() {
   if (max_recs < 1) max_recs = 1;
   if (max_recs > SL_FRAMES_PER_PKT) max_recs = SL_FRAMES_PER_PKT;
 
+  // Records stay in the ring until the stack has taken them. The no-argument
+  // notify() says true whatever happens (see telemetry above), so they left
+  // the ring on a refusal and the phone saw a gap nothing had counted. The
+  // handle path skips the CCCD check, hence the subscription test.
+  if (!s_can_subscribed) return;
   CanFrameRec recs[SL_FRAMES_PER_PKT];
-  const size_t n = vtp_shift_drain_frames(recs, max_recs);
+  uint32_t first = 0;
+  const size_t n = vtp_shift_peek_frames(recs, max_recs, &first);
   if (n > 0) {
     uint8_t pkt[1 + SL_FRAMES_PER_PKT * sizeof(CanFrameRec)];
     pkt[0] = (uint8_t)n;
     memcpy(pkt + 1, recs, n * sizeof(CanFrameRec));
-    s_canframe->setValue(pkt, 1 + n * sizeof(CanFrameRec));
-    s_canframe->notify();
+    if (s_canframe->notify(pkt, 1 + n * sizeof(CanFrameRec), g_dev.conn_handle)) {
+      vtp_shift_commit_frames(first, n);
+      vtp_ble_note_peer();
+    }
   }
 }

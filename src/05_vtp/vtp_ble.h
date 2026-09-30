@@ -22,6 +22,12 @@ void vtp_ble_note_peer();
 // increments seq only then (§8.2). Caller owns the dropped accounting.
 bool vtp_stream_send(VtpStream& s, const uint8_t* buf, size_t len);
 
+// Answers a rate request the sensor task has now carried out, with the ticket
+// it was handed. The response is owed until then (§9), so Control answers
+// busy in between and no second request can overwrite the first. A ticket from
+// before a disconnect is ignored: that response has nowhere to go.
+void vtp_ctrl_complete(uint32_t ticket, uint8_t status);
+
 struct VtpBleStats {
   bool     connected;
   uint16_t mtu;

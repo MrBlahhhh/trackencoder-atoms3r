@@ -28,13 +28,14 @@ uint32_t g_prev_shift_shows = 0;
 // what could plausibly interfere with NimBLE or the 1600 Hz I2C drain. Below
 // rpm_start it should read 0, because an unchanged frame is not re-sent.
 const char* shift_field() {
-  static char s[96];
+  static char s[128];
   VtpShiftStats sh; vtp_shift_get_stats(&sh);
   const uint32_t shows = sh.shows - g_prev_shift_shows;
   g_prev_shift_shows = sh.shows;
-  snprintf(s, sizeof s, " | shift %s rpm=%u%s lvl=%u/%u hits=%lu show=%lu",
+  snprintf(s, sizeof s, " | shift %s rpm=%u%s lvl=%u/%u hits=%lu show=%lu sniffdrop=%lu",
            sh.car, sh.rpm, sh.sweeping ? "*" : (sh.fresh ? "" : "?"),
-           sh.level, sh.slots, (unsigned long)sh.hits, (unsigned long)shows);
+           sh.level, sh.slots, (unsigned long)sh.hits, (unsigned long)shows,
+           (unsigned long)sh.sniff_dropped);
   return s;
 }
 

@@ -80,10 +80,12 @@ void     vtp_shift_identify();     // blocking flash, main task only
 uint8_t  vtp_shift_car_count();
 const ShiftCar* vtp_shift_car(uint8_t idx);
 
-// Sniffer plumbing for the phone's CAN screen.
+// Sniffer plumbing for the phone's CAN screen. Records leave the ring only
+// once the transport has taken them: peek, send, then commit what was sent.
 void   vtp_shift_set_stream(uint8_t mode);                 // SL_STREAM_*
 void   vtp_shift_set_filter(const uint32_t* ids, size_t n);
-size_t vtp_shift_drain_frames(CanFrameRec* out, size_t max);
+size_t vtp_shift_peek_frames(CanFrameRec* out, size_t max, uint32_t* first);
+void   vtp_shift_commit_frames(uint32_t first, size_t n);
 
 struct VtpShiftStats {
   uint16_t    rpm;
@@ -94,5 +96,8 @@ struct VtpShiftStats {
   uint32_t    shows;     // FastLED.show() calls: what the RMT channel actually cost
   bool        sweeping;
   const char* car;
+  // Sniffer records the ring pushed out as oldest since boot. Telemetry's
+  // rxMissed is the driver's overruns by protocol, so this is console only.
+  uint32_t    sniff_dropped;
 };
 void vtp_shift_get_stats(VtpShiftStats* out);

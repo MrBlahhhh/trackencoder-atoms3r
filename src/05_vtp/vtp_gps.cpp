@@ -277,6 +277,11 @@ const int32_t HEAD_MOT_MIN_MM_S = 500;   // 1.8 km/h
 uint16_t g_rate_hz = 25;
 uint8_t  g_fix_type, g_num_sv;
 
+// Ground speed off the last fix with a position, for vtp_gps_moving(). Written
+// here, read by IMU_ZERO on the host task; single aligned words, so no lock.
+volatile int32_t  g_speed_mm_s = 0;
+volatile uint32_t g_speed_at_ms = 0;     // 0 until the first such fix
+
 // One fix, encoded and ready for the radio.
 struct Pending {
   uint8_t bytes[VTP_GPS_FIX_SIZE];
@@ -333,7 +338,15 @@ void build_and_queue(const uint8_t* p, uint64_t t_rx) {
   f.validity = VTP_GPS_VALIDITY_NUM_SV | VTP_GPS_VALIDITY_P_DOP;
   f.p_dop    = u16(p, 76);
 
-  if (ok && fixType >= 2) {
+  // 2D, 3D and GNSS+DR carry a position. 5 is time only (§5.2), and passing
+  // `fixType >= 2` put the position and velocity bits on it.
+  const bool has_pos = ok && (fixType == 2 || fixType == 3 || fixType == 4);
+  const bool has_alt = ok && (fixType == 3 || fixType == 4);
+
+  if (has_pos) {
+    g_speed_mm_s  = gSpeed;
+    g_speed_at_ms = millis();
+
     f.lat = i32(p, 28);
     f.lon = i32(p, 24);
     f.validity |= VTP_GPS_VALIDITY_POSITION;
@@ -355,7 +368,7 @@ void build_and_queue(const uint8_t* p, uint64_t t_rx) {
     }
   }
 
-  if (ok && fixType == 3) {
+  if (has_alt) {
     f.alt_msl       = i32(p, 36);
     f.alt_ellipsoid = i32(p, 32);
     f.v_acc         = u32(p, 44);
@@ -372,8 +385,10 @@ void build_and_queue(const uint8_t* p, uint64_t t_rx) {
     if (valid & 0x04) f.validity |= VTP_GPS_VALIDITY_T_UTC_RESOLVED;
   }
 
+  // Rate 0 is stopped here, not only in the module: a module that refused
+  // to turn NAV-PVT off still sends it, and none of it may go out (§9.6).
   VtpStream& s = g_dev.gps;
-  if (!g_dev.connected || !s.subscribed) return;
+  if (g_rate_hz == 0 || !g_dev.connected || !s.subscribed) return;
 
   f.seq     = s.seq;
   f.dropped = 0;      // filled at send: a fix that waits may yet be dropped
@@ -410,7 +425,13 @@ void pump() {
   if (s.apply_reset()) { g_head = g_tail = g_held = 0; }
 
   while (g_held) {
-    if (!g_dev.connected || !s.subscribed) { g_head = g_tail = g_held = 0; return; }
+    if (!g_dev.connected || !s.subscribed) {
+      // Notifications off on a live link: these fixes were accepted, so they
+      // count (§8.3). After a disconnect the new connection's reset clears it.
+      if (g_dev.connected) s.add_dropped((uint32_t)g_held);
+      g_head = g_tail = g_held = 0;
+      return;
+    }
 
     Pending& p = g_ring[g_tail];
     const uint16_t dropped = s.take_dropped();
@@ -456,37 +477,69 @@ TaskHandle_t g_task;
 // GPS_SET_RATE, parked for gps_task. The request arrives on the NimBLE host
 // task, and running valset() there meant two tasks reading Serial1 through one
 // parser: gps_task ate the ACK, the host task timed out after 1.5 s and left
-// g_rate_hz wrong, and the parser state was shared by both.
-volatile bool     g_rate_req_pending = false;
-volatile uint16_t g_rate_req_hz = 0;
+// g_rate_hz wrong, and the parser state was shared by both. Control owes the
+// response until gps_task answers it, so there is never a second one waiting.
+portMUX_TYPE g_req_mux = portMUX_INITIALIZER_UNLOCKED;
+bool         g_req_pending = false;
+uint16_t     g_req_hz = 0;
+uint32_t     g_req_ticket = 0;
 
-void apply_rate(uint16_t hz) {
+// Fixes queued at the old rate. Whatever the radio takes now goes out ahead of
+// the ok, which §9.6 allows; the rest may not follow it, and they were
+// accepted, so they count (§8.3).
+void retire_backlog() {
+  pump();
+  if (g_held) g_dev.gps.add_dropped((uint32_t)g_held);
+  g_head = g_tail = g_held = 0;
+}
+
+// The Control status for a rate request, returned once it is in effect.
+uint8_t apply_rate(uint16_t hz) {
+  if (hz == g_rate_hz) return VTP_STATUS_OK;   // §9.6: changes nothing, the PPS anchor included
+
   if (hz == 0) {
-    const CfgKv off = { kKeyMsgout, 0, "CFG-MSGOUT-UBX_NAV_PVT_UART1" };
-    valset(&off, 1);
+    // Stopped by build_and_queue() at rate 0 whatever the module does, so a
+    // refusal here costs UART bandwidth and nothing a client can see.
     g_rate_hz = 0;
     g_dev.gps_rate_hz = 0;
-    return;
+    retire_backlog();
+    const CfgKv off = { kKeyMsgout, 0, "CFG-MSGOUT-UBX_NAV_PVT_UART1" };
+    if (!valset(&off, 1)) Serial.println("[gps] the module refused to stop NAV-PVT; stopped here instead");
+    return VTP_STATUS_OK;
   }
   const CfgKv on[2] = {
     { kKeyMsgout, 1,          "CFG-MSGOUT-UBX_NAV_PVT_UART1" },
     { kKeyMeas,   1000u / hz, "CFG-RATE-MEAS"                },
   };
   if (!valset(on, 2)) {
-    Serial.printf("[gps] the module refused %u Hz\n", hz);
-    return;
+    // Not adopted, and ok would say it was (§9.6). The old rate stands. The
+    // status set has no "device failed", and bad_params is the one that tells
+    // the client this rate did not happen.
+    Serial.printf("[gps] the module refused %u Hz; still %u Hz\n", hz, g_rate_hz);
+    return VTP_STATUS_BAD_PARAMS;
   }
   g_rate_hz = hz;
   g_dev.gps_rate_hz = hz;
   g_anchor_valid = false;   // the cadence changed; re-anchor on the next pulse
+  retire_backlog();         // including what arrived during the ACK wait
+  return VTP_STATUS_OK;
 }
 
 void gps_task(void*) {
   for (;;) {
-    if (g_rate_req_pending) {
-      g_rate_req_pending = false;
-      apply_rate(g_rate_req_hz);
+    bool     req = false;
+    uint16_t hz = 0;
+    uint32_t ticket = 0;
+    portENTER_CRITICAL(&g_req_mux);
+    if (g_req_pending) {
+      req = true;
+      hz = g_req_hz;
+      ticket = g_req_ticket;
+      g_req_pending = false;
     }
+    portEXIT_CRITICAL(&g_req_mux);
+    if (req) vtp_ctrl_complete(ticket, apply_rate(hz));
+
     bool any = false;
     while (Serial1.available()) {
       if (!ubx_feed((uint8_t)Serial1.read())) continue;
@@ -523,17 +576,45 @@ void vtp_gps_begin() {
     Serial.println("[gps] WARNING: not an SPG build. A real M10 reports SPG 5.x.");
   }
 
-  if (!valset(kCfg, sizeof(kCfg) / sizeof(kCfg[0]))) {
-    Serial.println("[gps] CFG-VALSET was not accepted; the module is in an unknown state");
+  // The capability goes on only once the module has taken the configuration.
+  // One that refuses it twice is in a state Info cannot describe, so it stays
+  // inert like a missing one rather than advertise a 25 Hz it may not send.
+  const size_t n_cfg = sizeof(kCfg) / sizeof(kCfg[0]);
+  if (!valset(kCfg, n_cfg) && !valset(kCfg, n_cfg)) {
+    Serial.println("[gps] CFG-VALSET refused twice; the module is in an unknown state. The characteristic stays inert.");
+    detachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS));
+    return;
   }
+
+  uint32_t live_baud = baud;
   if (baud != GPS_BAUD) {
+    // The ACK comes back at the old rate. Whatever it says, MON-VER at the new
+    // rate is what proves the move, and a module left at the old rate is
+    // found there again instead of being lost behind a port that moved alone.
     const CfgKv b = { kKeyBaud, GPS_BAUD, "CFG-UART1-BAUDRATE" };
-    valset(&b, 1);
+    if (!valset(&b, 1)) Serial.println("[gps] baud change not acknowledged; checking both rates");
     vTaskDelay(pdMS_TO_TICKS(150));
     Serial1.updateBaudRate(GPS_BAUD);
     vTaskDelay(pdMS_TO_TICKS(150));
     g_state = 0;
+    live_baud = GPS_BAUD;
+    if (!mon_ver(sw, sizeof sw)) {
+      Serial1.updateBaudRate(baud);
+      vTaskDelay(pdMS_TO_TICKS(150));
+      g_state = 0;
+      live_baud = mon_ver(sw, sizeof sw) ? baud : 0;
+    }
   }
+  // NAV-PVT is 100 bytes on the wire, so 25 Hz is 25 kbit/s: 38400 carries
+  // it, 9600 would drop most epochs while Info claimed all of them.
+  if (live_baud < 38400) {
+    if (live_baud) Serial.printf("[gps] module stuck at %lu, too slow for 25 Hz. The characteristic stays inert.\n",
+                                 (unsigned long)live_baud);
+    else Serial.println("[gps] module lost after the baud change. The characteristic stays inert.");
+    detachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS));
+    return;
+  }
+  if (live_baud != GPS_BAUD) Serial.printf("[gps] staying at %lu\n", (unsigned long)live_baud);
 
   g_rate_hz = 25;
   g_dev.caps |= VTP_CAPABILITIES_GPS;
@@ -551,11 +632,22 @@ bool vtp_gps_rate_supported(uint16_t hz) {
   return hz && hz <= 25 && (1000 % hz) == 0;
 }
 
-// Applied by gps_task within a few ms. Info reports the rate in effect, so it
-// shows the new rate once the module has acknowledged it (§9.6).
-void vtp_gps_request_rate(uint16_t hz) {
-  g_rate_req_hz = hz;
-  g_rate_req_pending = true;
+// Applied by gps_task within a few ms, or 1.5 s at worst waiting on the ACK.
+// Info reports the rate in effect, and the ok is only sent once it is (§9.6).
+void vtp_gps_request_rate(uint16_t hz, uint32_t ticket) {
+  portENTER_CRITICAL(&g_req_mux);
+  g_req_hz = hz;
+  g_req_ticket = ticket;
+  g_req_pending = true;
+  portEXIT_CRITICAL(&g_req_mux);
+}
+
+// 1.8 km/h, the same floor heading uses: below it, speed at rest is noise.
+// A fix older than 1.5 s is not current, which is "don't know".
+bool vtp_gps_moving() {
+  const uint32_t at = g_speed_at_ms;
+  if (at == 0 || millis() - at > 1500) return false;
+  return g_speed_mm_s >= HEAD_MOT_MIN_MM_S;
 }
 
 void vtp_gps_get_stats(VtpGpsStats* o) {

@@ -22,6 +22,7 @@
 
 #include "vtp_imu.h"
 #include "vtp_ble.h"
+#include "vtp_gps.h"
 
 #include <M5Unified.h>
 #include <Preferences.h>
@@ -60,8 +61,12 @@ constexpr int     MAX_BATCH  = 64;
 m5::IMU_Base* g_bmi  = nullptr;
 TaskHandle_t  g_task = nullptr;
 
-volatile uint16_t g_req_rate    = VTP_IMU_DEFAULT_HZ;
-volatile bool     g_rate_change = false;
+// IMU_SET_RATE, parked for the drain task with the Control ticket its
+// response is owed under. Control answers busy until it is done, so one slot.
+portMUX_TYPE g_req_mux = portMUX_INITIALIZER_UNLOCKED;
+bool     g_req_pending = false;
+uint16_t g_req_rate    = 0;
+uint32_t g_req_ticket  = 0;
 uint16_t g_rate   = 0;
 double   g_period = 1e6 / VTP_IMU_DEFAULT_HZ;   // us, measured after the first window
 bool     g_order_swapped = false;
@@ -80,15 +85,16 @@ int32_t  g_rest_mg = -1;
 // reads it and sets the bias under g_zero_mux, and loop() does the NVS write
 // and the report (vtp_imu_poll). A real answer, and no waiting.
 //
-// The same window says whether the car is moving. A bias is a *constant*
-// offset and rotation is a varying one, so the test is peak-to-peak inside
-// the window rather than the size of the mean. Testing the mean would refuse
-// a perfectly good zeroing on a sensor with a large honest bias, and accept
-// one on a trailer turning at a steady rate, baking that rate in forever.
+// Whether the car is moving takes three tests, because the gyro alone cannot
+// tell a steady turn from a bias: both are a constant with no peak-to-peak.
+// Peak-to-peak catches a car being driven or rocked. The mean bound catches a
+// turn tighter than any bias: README T1 wants the bias under 1 deg/s, and a
+// 100 m bend at 50 km/h is 8. What passes both is a long, smooth bend, and
+// only GPS speed catches that; with no fix the first two are all there is.
 constexpr uint32_t ZERO_WIN_MIN_N      = 12;        // half a second at 25 Hz
 constexpr uint64_t ZERO_WIN_MAX_AGE_US = 2000000;   // older and the stream has stalled
 constexpr int32_t  ZERO_MAX_P2P  = 655;    // ~20 deg/s peak-to-peak: it is moving
-constexpr int32_t  ZERO_MAX_BIAS = 1638;   // ~50 deg/s mean: that is not a bias
+constexpr int32_t  ZERO_MAX_BIAS = 164;    // 5 deg/s mean: five times T1's limit, and not a bias
 
 struct GyroWin {
   int64_t  sum[3];
@@ -110,7 +116,7 @@ int32_t  g_gyr_bias[3] = {0, 0, 0};     // raw LSB
 int32_t  g_bias_now[3] = {0, 0, 0};     // the drain task's copy, taken once per drain
 
 // What the last IMU_ZERO did, for loop() to print and save.
-enum ZeroOutcome : uint8_t { ZERO_NONE, ZERO_SET, ZERO_CLEARED, ZERO_NO_WINDOW, ZERO_MOVING, ZERO_NOT_A_BIAS };
+enum ZeroOutcome : uint8_t { ZERO_NONE, ZERO_SET, ZERO_CLEARED, ZERO_NO_WINDOW, ZERO_MOVING, ZERO_NOT_A_BIAS, ZERO_GPS_MOVING };
 struct ZeroReport {
   ZeroOutcome outcome;
   int         axis;
@@ -335,7 +341,17 @@ inline void tx_ring_pop() { g_txr_tail = (g_txr_tail + 1) % TX_RING; g_txr_held-
 bool try_send() {
   if (!g_txr_held) return false;
   VtpStream& s = g_dev.imu;
-  if (!g_dev.connected || !s.subscribed) { tx_ring_purge(); return false; }   // nothing accepted for a link
+  if (!g_dev.connected || !s.subscribed) {
+    // Notifications off on a live link: these batches were accepted, so their
+    // samples count (§8.3). After a disconnect the new connection's reset
+    // clears it.
+    while (g_txr_held) {
+      if (g_dev.connected) s.add_dropped((uint32_t)g_txr[g_txr_tail].n);
+      tx_ring_pop();
+    }
+    tx_ring_purge();
+    return false;
+  }
 
   TxBatch& b = g_txr[g_txr_tail];
   const int n = b.n;
@@ -490,17 +506,21 @@ void drain() {
   const size_t avail = (size_t)l[0] | ((size_t)(l[1] & 0x3F) << 8);
   if (avail > g_st.fifo_max) g_st.fifo_max = avail;
 
+  // Loss is only a stream's to report while it is streaming (§8.3).
+  const bool streaming = g_dev.connected && g_dev.imu.subscribed;
+
   if (avail >= FIFO_BYTES - FRAME) {
-    // The FIFO wrapped. What is in it is the newest 170 frames; how many were
-    // lost before them is a guess from the schedule, reported as a guess.
-    uint32_t lost = 0;
+    // The FIFO wrapped. What is in it is the newest 170 frames, flushed below
+    // and counted; how many were lost before them is a guess from the
+    // schedule, reported as a guess.
+    uint32_t lost = (uint32_t)(avail / FRAME);
     if (g_last_drain_us && g_period > 0) {
       const double expect = (double)(t_read - g_last_drain_us) / g_period;
-      if (expect > (double)MAX_FRAMES) lost = (uint32_t)(expect - (double)MAX_FRAMES + 0.5);
+      if (expect > (double)MAX_FRAMES) lost += (uint32_t)(expect - (double)MAX_FRAMES + 0.5);
     }
     g_st.overflows++;
     discontinuity();
-    g_dev.imu.add_dropped(lost);
+    if (streaming) g_dev.imu.add_dropped(lost);
     wr(REG_CMD, CMD_FIFO_FLUSH);
     g_last_drain_us = t_read;
     return;
@@ -530,7 +550,11 @@ void drain() {
     g_st.frames += frames;
   }
   if (short_read) {
+    // The frames FIFO_LENGTH reported and the read never got are flushed with
+    // the rest, so they count.
+    const uint32_t unread = (uint32_t)(avail / FRAME - frames);
     discontinuity();
+    if (streaming) g_dev.imu.add_dropped(unread);
     wr(REG_CMD, CMD_FIFO_FLUSH);
   }
   g_last_drain_us = t_read;
@@ -578,29 +602,69 @@ void self_check() {
   wr(REG_CMD, CMD_FIFO_FLUSH);
 }
 
+// §9.6: after the ok, one notification at most at the old rate. The newest
+// batch stays, the one that was filling when the request came; the older ones
+// may not follow the ok, and they were accepted, so their samples count.
+void retire_backlog() {
+  while (g_txr_held > 1) {
+    g_dev.imu.add_dropped((uint32_t)g_txr[g_txr_tail].n);
+    tx_ring_pop();
+  }
+}
+
+// The Control status for a rate request, returned once it is in effect.
+uint8_t apply_rate(uint16_t r) {
+  // §9.6: the rate already in effect changes nothing. Reconfiguring here threw
+  // away the measured period, the schedule and the gyro-zero window.
+  if (r == g_rate) return VTP_STATUS_OK;
+
+  end_batch();            // §9.6: never reuse a batch across the change
+  pump();                 // what the radio takes now goes out ahead of the ok
+  retire_backlog();
+  sched_invalidate();
+
+  const uint16_t prev = g_rate;
+  uint8_t status = VTP_STATUS_OK;
+  if (r == 0) {
+    stop_stream();
+    g_rate = 0;
+  } else if (configure(r)) {
+    g_rate = r;
+    g_period = 1e6 / r;
+  } else {
+    // Not adopted, so not ok (§9.6). Back to the rate it had if the chip
+    // takes it; bad_params is the status that says this rate did not happen.
+    status = VTP_STATUS_BAD_PARAMS;
+    if (prev && configure(prev)) {
+      g_period = 1e6 / prev;
+      Serial.printf("[imu] configure(%u) failed, back at %u Hz\n", r, prev);
+    } else {
+      stop_stream();
+      g_rate = 0;
+      Serial.printf("[imu] configure(%u) failed, stream stopped\n", r);
+    }
+  }
+  win_restart(g_rate);
+  g_dev.imu_rate_hz = g_rate;
+  g_last_drain_us = 0;
+  g_k_total = 0;
+  return status;
+}
+
 void imu_task(void*) {
   for (;;) {
-    if (g_rate_change) {
-      g_rate_change = false;
-      const uint16_t r = g_req_rate;
-      end_batch();            // §9.6: never reuse a batch across the change
-      sched_invalidate();
-      win_restart(r);
-      if (r == 0) {
-        stop_stream();
-        g_rate = 0;
-      } else if (configure(r)) {
-        g_rate = r;
-        g_period = 1e6 / r;
-      } else {
-        stop_stream();
-        g_rate = 0;
-        Serial.printf("[imu] configure(%u) failed, stream stopped\n", r);
-      }
-      g_dev.imu_rate_hz = g_rate;
-      g_last_drain_us = 0;
-      g_k_total = 0;
+    bool     req = false;
+    uint16_t r = 0;
+    uint32_t ticket = 0;
+    portENTER_CRITICAL(&g_req_mux);
+    if (g_req_pending) {
+      req = true;
+      r = g_req_rate;
+      ticket = g_req_ticket;
+      g_req_pending = false;
     }
+    portEXIT_CRITICAL(&g_req_mux);
+    if (req) vtp_ctrl_complete(ticket, apply_rate(r));
     // A new connection restarts seq (§8.2); whatever is queued belongs to the
     // old one and is not the new one's to report as dropped.
     if (g_dev.imu.apply_reset()) tx_ring_purge();
@@ -621,9 +685,12 @@ void imu_task(void*) {
 
 bool vtp_imu_rate_supported(uint16_t hz) { return odr_code(hz) >= 0; }
 
-void vtp_imu_request_rate(uint16_t hz) {
+void vtp_imu_request_rate(uint16_t hz, uint32_t ticket) {
+  portENTER_CRITICAL(&g_req_mux);
   g_req_rate = hz;
-  g_rate_change = true;
+  g_req_ticket = ticket;
+  g_req_pending = true;
+  portEXIT_CRITICAL(&g_req_mux);
 }
 
 // Defined below, next to the zeroing they serve.
@@ -706,6 +773,7 @@ void bias_save(const int32_t bias[3]) {
 uint8_t vtp_imu_zero(uint8_t mode) {
   if (mode > 1) return VTP_STATUS_BAD_PARAMS;
   const uint64_t now = vtp_now_us();
+  const bool gps_moving = vtp_gps_moving();   // outside the lock: it reads another task's words
   uint8_t status = VTP_STATUS_OK;
 
   portENTER_CRITICAL(&g_zero_mux);
@@ -720,6 +788,9 @@ uint8_t vtp_imu_zero(uint8_t mode) {
     g_zero_save = true;
   } else if (!g_win_valid || now - g_win_done_us > ZERO_WIN_MAX_AGE_US) {
     r.outcome = ZERO_NO_WINDOW;
+    status = VTP_STATUS_BUSY;
+  } else if (gps_moving) {
+    r.outcome = ZERO_GPS_MOVING;
     status = VTP_STATUS_BUSY;
   } else {
     r.outcome = ZERO_SET;
@@ -765,9 +836,12 @@ void vtp_imu_poll() {
                   r.axis, r.p2p[r.axis] * k, (unsigned)r.n);
     break;
   case ZERO_NOT_A_BIAS:
-    Serial.printf("[imu] gyro zero refused: axis %d reads %.1f deg/s, too large to be "
-                  "a bias. Check the mount, not the sensor.\n",
+    Serial.printf("[imu] gyro zero refused: axis %d reads a steady %.1f deg/s, too large "
+                  "to be a bias. Is the car turning?\n",
                   r.axis, r.mean[r.axis] * k);
+    break;
+  case ZERO_GPS_MOVING:
+    Serial.println("[imu] gyro zero refused: GPS says the car is moving. Stop and repeat.");
     break;
   case ZERO_SET:
     Serial.printf("[imu] gyro zeroed: %.3f %.3f %.3f deg/s removed "

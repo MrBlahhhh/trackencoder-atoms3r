@@ -27,4 +27,4 @@ void vtp_shiftble_set_mtu(uint16_t mtu);
 void vtp_shiftble_poll();
 
 bool vtp_shiftble_connected();
-bool vtp_shiftble_subscribed();   // telemetry notifications on, for the link watchdog
+bool vtp_shiftble_subscribed();   // telemetry or CAN notifications on, for the link watchdog

@@ -80,6 +80,15 @@ volatile uint16_t g_rpm = 0;
 volatile uint32_t g_rpm_ms = 0;
 volatile uint32_t g_hits = 0;
 
+// Which decode the cached rpm was read under. Bumped when the id or field
+// changes, so a reading from the old decode is stale at once instead of
+// driving the strip for the rest of its 500 ms. The receive task reads the
+// generation before the fields, so a frame decoded across an edit carries the
+// old one and is never taken as current.
+volatile uint32_t g_decode_gen = 0;
+volatile uint32_t g_rpm_gen = 0;
+ConfigBlob        g_decode_of;   // loop() only: the fields g_decode_gen stands for
+
 uint8_t  g_level = 0;
 uint32_t g_shows = 0;
 uint32_t g_last_render = 0;
@@ -98,6 +107,7 @@ uint32_t g_fps_window_ms = 0;
 CanFrameRec  g_ring[VTP_SHIFT_FRAME_RING];
 uint16_t     g_ring_head = 0, g_ring_tail = 0, g_ring_held = 0;
 uint32_t     g_ring_dropped = 0;
+uint32_t     g_ring_popped = 0;   // records gone from the tail since boot, sent or dropped
 portMUX_TYPE g_ring_mux = portMUX_INITIALIZER_UNLOCKED;
 
 volatile uint8_t g_stream = SL_STREAM_OFF;
@@ -128,9 +138,25 @@ Preferences g_prefs;
 // undid whatever the console had set.
 volatile uint32_t g_cfg_gen = 0;
 
+bool same_decode(const ConfigBlob& a, const ConfigBlob& b) {
+  return a.canRpmId == b.canRpmId && a.rpmOffset == b.rpmOffset && a.rpmLen == b.rpmLen &&
+         a.rpmEndian == b.rpmEndian && a.rpmScaleX10 == b.rpmScaleX10;
+}
+
 void cfg_changed() {
   g_shadow_valid = false;   // thresholds or flags moved, so the last frame proves nothing
   g_cfg_gen = g_cfg_gen + 1;
+  // Strip-only edits keep a good reading; a new id or field does not.
+  if (!same_decode(cfg, g_decode_of)) {
+    g_decode_of = cfg;
+    __sync_synchronize();   // cfg is not volatile; the write to it lands before the bump
+    g_decode_gen = g_decode_gen + 1;
+  }
+}
+
+// Fresh means recent and read under the decode in force.
+bool rpm_current() {
+  return g_rpm_ms != 0 && g_rpm_gen == g_decode_gen && (millis() - g_rpm_ms) < SL_RPM_STALE_MS;
 }
 
 // The sweep is live only. Saving it meant the next key cycle booted into a
@@ -234,8 +260,7 @@ uint16_t rpm_now() {
     const uint32_t t = millis() % 10000u;
     return (uint16_t)(1000 + (t * 8000UL) / 10000u);
   }
-  if (g_rpm_ms == 0 || (millis() - g_rpm_ms) >= SL_RPM_STALE_MS) return 0;
-  return g_rpm;
+  return rpm_current() ? g_rpm : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -331,8 +356,7 @@ void print_cfg() {
                 (cfg.flags & SL_FLAG_SIMULATE) ? ", SWEEPING" : "",
                 vtp_shift_unsaved() ? ", unsaved" : "");
   Serial.printf("[shift] hits %lu, rpm %u%s\n",
-                (unsigned long)g_hits, g_rpm,
-                (g_rpm_ms && (millis() - g_rpm_ms) < SL_RPM_STALE_MS) ? "" : " (stale)");
+                (unsigned long)g_hits, g_rpm, rpm_current() ? "" : " (stale)");
 }
 
 void print_help() {
@@ -462,7 +486,7 @@ const ShiftCar* vtp_shift_car(uint8_t idx) { return idx < CAR_COUNT ? &CARS[idx]
 
 bool vtp_shift_rpm_fresh() {
   if (cfg.flags & SL_FLAG_SIMULATE) return true;
-  return g_rpm_ms != 0 && (millis() - g_rpm_ms) < SL_RPM_STALE_MS;
+  return rpm_current();
 }
 
 void vtp_shift_identify() {
@@ -486,6 +510,7 @@ void vtp_shift_set_stream(uint8_t mode) {
     // Drop what is held rather than hand the next client a backlog from
     // someone else's session.
     portENTER_CRITICAL(&g_ring_mux);
+    g_ring_popped += g_ring_held;
     g_ring_head = g_ring_tail = g_ring_held = 0;
     portEXIT_CRITICAL(&g_ring_mux);
   }
@@ -499,16 +524,32 @@ void vtp_shift_set_filter(const uint32_t* ids, size_t n) {
   portEXIT_CRITICAL(&g_ring_mux);
 }
 
-size_t vtp_shift_drain_frames(CanFrameRec* out, size_t max) {
+size_t vtp_shift_peek_frames(CanFrameRec* out, size_t max, uint32_t* first) {
   size_t n = 0;
   portENTER_CRITICAL(&g_ring_mux);
-  while (n < max && g_ring_held) {
-    out[n++] = g_ring[g_ring_tail];
-    g_ring_tail = (g_ring_tail + 1) % VTP_SHIFT_FRAME_RING;
-    g_ring_held--;
+  *first = g_ring_popped;
+  uint16_t i = g_ring_tail;
+  while (n < max && n < g_ring_held) {
+    out[n++] = g_ring[i];
+    i = (i + 1) % VTP_SHIFT_FRAME_RING;
   }
   portEXIT_CRITICAL(&g_ring_mux);
   return n;
+}
+
+// The receive task may have pushed some of the peeked records out as oldest
+// in the meantime; they are already gone and counted, so only the rest move.
+// (One that was sent and then pushed out counts as a drop it was not. That
+// window is one notify call long.)
+void vtp_shift_commit_frames(uint32_t first, size_t n) {
+  portENTER_CRITICAL(&g_ring_mux);
+  const int32_t ahead = (int32_t)(first + (uint32_t)n - g_ring_popped);
+  uint32_t k = ahead > 0 ? (uint32_t)ahead : 0;
+  if (k > g_ring_held) k = g_ring_held;
+  g_ring_tail = (uint16_t)((g_ring_tail + k) % VTP_SHIFT_FRAME_RING);
+  g_ring_held = (uint16_t)(g_ring_held - k);
+  g_ring_popped += k;
+  portEXIT_CRITICAL(&g_ring_mux);
 }
 
 void vtp_shift_begin() {
@@ -533,6 +574,7 @@ void vtp_shift_begin() {
     // next power cycle.
     Serial.printf("[shift] defaults (stored %u bytes)\n", (unsigned)n);
   }
+  g_decode_of = cfg;   // generation 0 is this decode
 
   FastLED.addLeds<WS2812B, PIN_SHIFT_LED, GRB>(g_leds, SL_MAX_LEDS);
   fill_solid(g_leds, SL_MAX_LEDS, CRGB::Black);
@@ -611,6 +653,7 @@ void vtp_shift_can_frame(uint32_t id29, uint8_t dlc, const uint8_t* data) {
         g_ring_tail = (g_ring_tail + 1) % VTP_SHIFT_FRAME_RING;
         g_ring_held--;
         g_ring_dropped++;
+        g_ring_popped++;
       }
       g_ring[g_ring_head] = r;
       g_ring_head = (g_ring_head + 1) % VTP_SHIFT_FRAME_RING;
@@ -619,6 +662,10 @@ void vtp_shift_can_frame(uint32_t id29, uint8_t dlc, const uint8_t* data) {
     }
   }
 
+  // Before the fields: cfg_changed() bumps it after cfg is written, so a frame
+  // decoded under a half-written or replaced decode carries the old number.
+  const uint32_t gen = g_decode_gen;
+  __sync_synchronize();   // cfg is not volatile; keep its reads after this one
   if (id != cfg.canRpmId) return;
 
   const uint8_t  off = cfg.rpmOffset, len = cfg.rpmLen, end = cfg.rpmEndian;
@@ -630,6 +677,7 @@ void vtp_shift_can_frame(uint32_t id29, uint8_t dlc, const uint8_t* data) {
 
   const uint32_t rpm = (uint32_t)decode_raw(data, off, len, end) * 10u / div;
   g_rpm = rpm > 0xFFFFu ? 0xFFFFu : (uint16_t)rpm;
+  g_rpm_gen = gen;
   g_rpm_ms = now_ms;
   g_hits = g_hits + 1;   // one writer, so read-modify-write is safe; ++ on a volatile is not
 }
@@ -758,4 +806,7 @@ void vtp_shift_get_stats(VtpShiftStats* out) {
   out->shows    = g_shows;
   out->sweeping = (cfg.flags & SL_FLAG_SIMULATE) != 0;
   out->car      = car_key(cfg.car);
+  portENTER_CRITICAL(&g_ring_mux);
+  out->sniff_dropped = g_ring_dropped;
+  portEXIT_CRITICAL(&g_ring_mux);
 }

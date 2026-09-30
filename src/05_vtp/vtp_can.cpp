@@ -82,6 +82,14 @@ struct {
 
 // ---- table ----------------------------------------------------------------
 
+bool any_subscription() {
+  bool any = false;
+  portENTER_CRITICAL(&g_mux);
+  for (int i = 0; i < VTP_CAN_SLOTS && !any; i++) any = g_subs[i].used;
+  portEXIT_CRITICAL(&g_mux);
+  return any;
+}
+
 int find_sub(uint32_t id, uint32_t mask) {
   for (int i = 0; i < VTP_CAN_SLOTS; i++)
     if (g_subs[i].used && g_subs[i].id == id && g_subs[i].mask == mask) return i;
@@ -464,15 +472,19 @@ void can_task(void*) {
       twai_status_info_t st;
       if (twai_get_status_info(&st) == ESP_OK) {
         // Frames the driver lost before this task could look at them. They
-        // were never matched, so strictly never accepted; counted anyway,
-        // because a client watching `dropped` should see a queue overflow.
+        // were never matched, so strictly never accepted; counted anyway while
+        // a client is streaming against a table, because a client watching
+        // `dropped` should see a queue overflow. With no subscription none of
+        // them could have been accepted, and §6.3 forbids counting those, so
+        // then they go only to the console's miss= figure.
         const uint32_t dm = st.rx_missed_count - prev_missed;
         const uint32_t dov = st.rx_overrun_count - prev_overrun;
         prev_missed = st.rx_missed_count;
         prev_overrun = st.rx_overrun_count;
         g_st.rx_missed += dm;
         g_st.rx_overrun += dov;
-        if (dm + dov) g_dev.can.add_dropped(dm + dov);
+        if ((dm + dov) && g_dev.connected && g_dev.can.subscribed && any_subscription())
+          g_dev.can.add_dropped(dm + dov);
       }
     }
   }

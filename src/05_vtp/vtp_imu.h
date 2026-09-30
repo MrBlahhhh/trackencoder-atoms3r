@@ -9,7 +9,10 @@
 void vtp_imu_begin();
 
 bool vtp_imu_rate_supported(uint16_t hz);     // the chip's discrete ODR set
-void vtp_imu_request_rate(uint16_t hz);       // 0 stops the stream (§9.6)
+
+// 0 stops the stream (§9.6). Applied by the drain task, which answers the
+// Control request under `ticket` once the chip has taken it.
+void vtp_imu_request_rate(uint16_t hz, uint32_t ticket);
 
 // Gyro zero (opcode 0x21). mode 0 takes the bias from the most recent
 // half-second window, mode 1 clears it. Returns a VTP_STATUS_*: BUSY when
