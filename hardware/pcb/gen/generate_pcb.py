@@ -24,7 +24,8 @@ Layout, top view:
   - top right:     the MAX-M10S socket, its board standing over the corner
                    with the u.FL near the top edge
   - centre:        the CAN transceiver and its clamp, SMD only
-  - right:         the probe pads
+  - right edge:    the spare terminal (3V3, G39, GND), centred, wires
+                   entering from the right; the probe pads above it
   - back:          the RYAN shield, centred over the Atom, behind the
                    SMD-only middle of the board
   - two layers:    a GND pour on each side, every rail as tracks
@@ -196,9 +197,6 @@ PLACE = [
     ("Carrier", "SN65HVD230",  None,              (30.5, 31.0, 180)),
     ("Carrier", "100nF 16V", {"+3V3", "GND"},     (37.0, 31.0,  90)),
     ("Carrier", "0R",          None,              (28.5, 36.5,   0)),
-    ("Carrier", "62R", {"CANH", "CAN_SPLIT"},     (26.0, 25.0,   0)),
-    ("Carrier", "62R", {"CAN_SPLIT", "CANL"},     (30.5, 25.0,   0)),
-    ("Carrier", "4.7nF 50V",   None,              (35.0, 25.0,   0)),
     # -- probe points, a row on the right under the GPS
     ("Carrier", "CANH",        None,              (50.0, 23.5,   0)),
     ("Carrier", "CANL",        None,              (53.5, 23.5,   0)),
@@ -211,6 +209,10 @@ PLACE = [
     ("Carrier", "10uF 16V",    None,              (62.5,  9.8,  90)),
     ("Carrier", "100nF 16V", {"+3V3", "GND"},     (59.0,  9.8,  90)),
     ("Carrier", "RYAN logo",   None,              (LOGO_POS[0], LOGO_POS[1], 0)),
+    # -- the spare terminal on the right edge, mirroring the harness one:
+    # at 90 the wires enter from the right and the pins run up from pin 1,
+    # centred on the board's height.
+    ("Carrier", "Spare",       None,              (BOARD_W - 6.0, BOARD_H / 2.0 + 2.54, 90)),
 ]
 
 # Mounting holes, one in each corner, 3.5 mm in: a 59 x 57 mm rectangle. The
@@ -225,12 +227,17 @@ HOLES = [(3.5, 3.5), (3.5, BOARD_H - 3.5), (BOARD_W - 3.5, 3.5),
 # schematic, and "J1" tells them nothing. The net name does. The terminal
 # stands on the left edge, so each name reads left to right beside its pad.
 PAD_LABELS = {
-    "VBAT_IN":  "+12V",
-    "GND":      "GND",
-    "CANH":     "CANH",
-    "CANL":     "CANL",
+    "VBAT_IN":   "+12V",
+    "GND":       "GND",
+    "CANH":      "CANH",
+    "CANL":      "CANL",
+    "+3V3":      "3V3",
+    "SPARE_G39": "G39",
 }
-LABEL_X = 10.2           # 0.6 mm right of the terminal courtyard
+# The harness terminal's names to its right, the spare terminal's to its
+# left: each set reads away from the edge its wires come in from.
+LABEL_X = 10.2           # 0.6 mm right of the harness terminal's courtyard
+LABEL_X_RIGHT = BOARD_W - 10.2
 LABEL_H = 1.0
 
 # The test points, named above each -- the designator is hidden, the net is
@@ -547,12 +554,17 @@ def main():
     for fp in board.GetFootprints():
         fpid = str(fp.GetFPIDAsString())
         if "TerminalBlock" in fpid:
+            on_right = pcbnew.ToMM(fp.GetPosition().x) > W / 2.0
             for pad in fp.Pads():
                 name = PAD_LABELS.get(pad.GetNetname())
                 if not name:
                     continue
-                silk(name, LABEL_X, pcbnew.ToMM(pad.GetPosition().y),
-                     justify=pcbnew.GR_TEXT_H_ALIGN_LEFT)
+                if on_right:
+                    silk(name, LABEL_X_RIGHT, pcbnew.ToMM(pad.GetPosition().y),
+                         justify=pcbnew.GR_TEXT_H_ALIGN_RIGHT)
+                else:
+                    silk(name, LABEL_X, pcbnew.ToMM(pad.GetPosition().y),
+                         justify=pcbnew.GR_TEXT_H_ALIGN_LEFT)
                 labelled += 1
         elif fp.GetReference().startswith("TP"):
             for pad in fp.Pads():

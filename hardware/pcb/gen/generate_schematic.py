@@ -459,6 +459,8 @@ SMC = "Diode_SMD:D_SMC"
 # Xinya XY308 at 2.54 mm, the same terminal the R53 carrier uses for its harness.
 TERM4 = ("TerminalBlock:TerminalBlock_Xinya_XY308-2.54-4P_1x04_P2.54mm"
          "_Horizontal")
+TERM3 = ("TerminalBlock:TerminalBlock_Xinya_XY308-2.54-3P_1x03_P2.54mm"
+         "_Horizontal")
 # The plug-in modules. Each footprint is generated from the part itself, not
 # from a seller drawing -- see the gen/make_*_fp.py docstrings, and print
 # gen/make_fit_test.py's sheet at 1:1 before ordering.
@@ -769,16 +771,10 @@ C(cn, "100nF 16V", "+3V3", "GND", note="Sit it at pin 3")
 R(cn, "0R", "CAN_RS", "GND",
   note="Rs = 0 ohm is high-speed mode. Fit 10k here instead to slew-limit")
 
-# ---- termination, deliberately absent -------------------------------------
-# The car terminates both ends of its own bus. A third terminator here would
-# put 40 ohm across a bus that should read 60. The footprints exist so a
-# bench setup with no car is a soldering job and not a respin.
-R(cn, "62R", "CANH", "CAN_SPLIT",
-  note="NOT FITTED. Split termination upper half, bench use only")
-R(cn, "62R", "CAN_SPLIT", "CANL",
-  note="NOT FITTED. Split termination lower half, bench use only")
-C(cn, "4.7nF 50V", "CAN_SPLIT", "GND",
-  note="NOT FITTED. Split-termination common-mode cap")
+# No termination on the board: the car terminates both ends of its own bus,
+# and a third terminator would put 40 ohm across a bus that should read 60.
+# The not-fitted split-termination footprints went in rev A's review (Matt,
+# 2026-10-01); a bench setup terminates at the adapter instead.
 
 # The pair runs the length of the car. One SOT-23 holds both lines to ground.
 # Pin 3 is the common node, pins 1 and 2 the lines: Nexperia's datasheet
@@ -800,7 +796,8 @@ part(cn, "TP", "Connector:TestPoint", "CANL", TP, {"1": "CANL"})
 # The AtomS3R plugs in screen up onto a 1x5 and a 1x4 male header. Pins as
 # include/pins.h assigns them, the same as the bench rig is wired:
 #   G5 CAN RX, G6 CAN TX, G7 PPS, G8 from the GPS's TX, G38 to its RX,
-#   G39 spare. The shift light is NOT here: it plugs into the Atom's own
+#   G39 spare, out to its own terminal. The shift light is NOT here: it
+#   plugs into the Atom's own
 #   Grove port (G2, 5 V, GND), so it powers and unplugs on one connector.
 at = pw
 
@@ -838,6 +835,18 @@ C(gp, "100nF 16V", "+3V3", "GND", note="Sit it at the socket's V pin")
 
 part(gp, "TP", "Connector:TestPoint", "GPS_PPS", TP, {"1": "GPS_PPS"},
      note="The 1 Hz edge the firmware anchors iTOW to")
+
+
+# ---------------------------------------------------------- spare terminal ----
+# G39 is the one Atom header pin the carrier does not use. It goes out to a
+# screw terminal with 3V3 and GND beside it, so a switch or a sensor can be
+# wired on later without touching the board (Matt, 2026-10-01). Last in the
+# tables so it takes J4 and the other connectors keep their designators.
+part(gp, "J", "Connector_Generic:Conn_01x03", "Spare", TERM3,
+     {"1": "+3V3", "2": "SPARE_G39", "3": "GND"},
+     mpn="XY308-2.54-3P",
+     note="1 3V3 / 2 G39 / 3 GND. Same screw clamp as the harness terminal. "
+          "G39 is a 3.3 V GPIO: no 5 V or 12 V on it")
 
 
 # --------------------------------------------------------------------------
@@ -2018,8 +2027,7 @@ PRO_TEMPLATE = """{
        "comment3": "rail into three names that all carry the same current.",
        "netclass": "Power", "pattern": "VBAT_*"},
       {"netclass": "CAN", "pattern": "CANH"},
-      {"netclass": "CAN", "pattern": "CANL"},
-      {"netclass": "CAN", "pattern": "CAN_SPLIT"}
+      {"netclass": "CAN", "pattern": "CANL"}
     ]
   },
   "pcbnew": {"last_paths": {}, "page_layout_descr_file": ""},

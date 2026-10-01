@@ -37,17 +37,15 @@ GROUPS = {
     "Power in / 5 V":   ("#d1495b", ["F1", "D1", "D2", "C1", "C2", "U1",
                                      "C3", "C4", "D3", "C5", "C6"]),
     "CAN":              ("#3d5a80", ["U2", "C7", "D4", "R1"]),
-    "Atom / GPS":       ("#e09f3e", ["J2", "J3", "C9", "C10"]),
-    "Harness":          ("#495057", ["J1"]),
-    "Leave empty":      ("#9aa0a6", ["DNP_SPLIT"]),
+    "Atom / GPS":       ("#e09f3e", ["J2", "J3", "C8", "C9"]),
+    "Terminals":        ("#495057", ["J1", "J4"]),
 }
 
-# The three empty positions share one label.
-TARGETS = {"DNP_SPLIT": ["R2", "R3", "C8"]}
+# A callout that points at more than one footprint: none on this board.
+TARGETS = {}
 
-# Not on the BOM. The render still draws them because their footprints carry
-# models, so the sheet crosses them out.
-DNP = ["R2", "R3", "C8"]
+# Not on the BOM but on the board, crossed out on the sheet: none.
+DNP = []
 
 # Parts with nothing to fit: bare test pads, M3 holes, the silkscreen logo.
 NO_CALLOUT_PREFIXES = ("TP", "H", "LOGO")
@@ -60,6 +58,7 @@ LABEL = {
     "J1":  ("J1", "Harness terminal, 4-way", "WIRES FROM LEFT, +12V AT TOP"),
     "J2":  ("J2", "AtomS3R: 1x5 + 1x4 male headers", "SCREEN UP, GROVE TO BOTTOM"),
     "J3":  ("J3", "MAX-M10S: 1x5 female socket", "MODULE DOWN, V ON SQUARE"),
+    "J4":  ("J4", "Spare terminal, 3-way", "WIRES FROM RIGHT, GND AT TOP"),
     "U1":  ("U1", "MP1584 buck module", "COMPONENTS UP, IN LEFT"),
     "U2":  ("U2", "SN65HVD230 CAN xcvr", "PIN 1 BOTTOM RIGHT"),
     "D1":  ("D1", "SS34 reverse block", "BAND LEFT"),
@@ -74,10 +73,9 @@ LABEL = {
     "C5":  ("C5", "22 \u00b5F 1206", None),
     "C6":  ("C6", "100 nF 0805", None),
     "C7":  ("C7", "100 nF 0805", None),
-    "C9":  ("C9", "10 \u00b5F 1206", None),
-    "C10": ("C10", "100 nF 0805", None),
+    "C8":  ("C8", "10 \u00b5F 1206", None),
+    "C9":  ("C9", "100 nF 0805", None),
     "R1":  ("R1", "0 \u03a9 0805", None),
-    "DNP_SPLIT": ("R2 R3 C8", "split termination", "LEAVE EMPTY"),
 }
 
 NOTES = [
@@ -87,8 +85,8 @@ NOTES = [
     "marks on the carrier. Set it to 5.0 V BEFORE an Atom goes on.",
     "J2: the Atom plugs on screen up, Grove port and USB-C toward the bottom edge. "
     "J3: the GPS breakout plugs in module side DOWN, u.FL up.",
-    "Crossed-out parts (R2, R3, C8) are not on the BOM. "
-    "The car's CAN bus is already terminated at both ends.",
+    "J4: spare terminal, 3V3 / G39 / GND. G39 is a 3.3 V GPIO: nothing over 3.3 V on it. "
+    "No CAN termination on the board: the car terminates its own bus.",
     "RYAN logo on the back. Render: KiCad raytracer, orthographic, top. "
     "Drawing scaled to page; use the source CAD for dimensions.",
 ]

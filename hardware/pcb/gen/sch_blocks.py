@@ -155,15 +155,18 @@ POWER = {
 # ----------------------------------------------------------------- Atom ----
 # Supplies on the left (5 V in from the carrier, 3V3 out to the GPS and the
 # transceiver, ground), every signal a flag to its section on the right, and
-# the spare G39 down to its probe pad.
+# the spare G39 past its probe pad to the spare terminal, with 3V3 and GND
+# beside it.
 ATOM = {
     "sheet": SHEET,
-    "at": (243.84, 43.18),
+    "at": (238.76, 43.18),
     "anchor": ("AtomS3R", None),
     "anchor_rot": 0,
     "fields": {"ref": (0.0, -10.16), "value": (0.0, 12.7)},
     "parts": [
         ("G39", {"SPARE_G39"}, 25.4, 12.7, 180, _TP_BELOW),   # TP8
+        ("Spare", {"+3V3", "SPARE_G39", "GND"}, 43.18, 7.62, 0,
+         {"ref": (0.0, -6.35), "value": (0.0, 6.35)}),        # J4, pins face left
     ],
     "wires": [
         [(-12.7, -5.08), (-15.24, -5.08)], [(-15.24, -5.08), (-15.24, -10.16)],   # 5V
@@ -174,9 +177,11 @@ ATOM = {
         [(12.7, 0.0), (17.78, 0.0)],                     # G7
         [(12.7, 2.54), (17.78, 2.54)],                   # G8
         [(12.7, 5.08), (17.78, 5.08)],                   # G38
-        [(12.7, 7.62), (25.4, 7.62)], [(25.4, 7.62), (25.4, 12.7)],               # G39 -> TP8
+        [(12.7, 7.62), (38.1, 7.62)], [(25.4, 7.62), (25.4, 12.7)],               # G39 -> TP8, J4.2
+        [(38.1, 5.08), (35.56, 5.08)], [(35.56, 5.08), (35.56, 0.0)],             # J4.1 3V3
+        [(38.1, 10.16), (35.56, 10.16)], [(35.56, 10.16), (35.56, 12.7)],         # J4.3 GND
     ],
-    "junctions": [],
+    "junctions": [(25.4, 7.62)],
     "labels": {
         "+5V_ATOM":  (-15.24, -10.16, 90),
         "CAN_RXD":   (17.78, -5.08, 0),
@@ -189,6 +194,8 @@ ATOM = {
     "rails": [
         ("+3V3", -22.86, -10.16, UP),
         ("GND", -15.24, 10.16, DOWN),
+        ("+3V3", 35.56, 0.0, UP),
+        ("GND", 35.56, 12.7, DOWN),
     ],
 }
 
@@ -235,25 +242,24 @@ GPS = {
 
 
 # ------------------------------------------------------------------ CAN ----
-# The R53 carrier's drawing. Logic pins in from the Atom on the left, the bus
-# out on the right with the clamp between the two lines, the split
-# termination beside the probe pads. The clamp is D_TVS_Dual_AAC now (common
-# on pin 3, the part's real pinout); its pins land where the R53's did.
+# The R53 carrier's drawing, less its split termination. Logic pins in from
+# the Atom on the left, the bus out on the right with the clamp between the
+# two lines and the probe pads on them. The clamp is D_TVS_Dual_AAC now
+# (common on pin 3, the part's real pinout); its pins land where the R53's
+# did.
 CAN = {
     "sheet": SHEET,
     "at": (55.88, 102.87),
     "anchor": ("SN65HVD230", {"CAN_TXD", "GND", "+3V3", "CAN_RXD", "CANL",
                               "CANH", "CAN_RS"}),
     "anchor_rot": 0,
-    "fields": {"ref": (5.08, -6.35)},
+    "fields": {"ref": (5.08, -6.35), "value": (-2.54, -10.16)},
     "parts": [
         # value       nets                          dx      dy   rot
         ("100nF",    {"+3V3", "GND"},              17.78,  -8.89,   0),  # C7, at pin 3
         ("0R",       {"CAN_RS", "GND"},           -15.24,   8.89,   0),
-        ("PESD1CAN", {"CANH", "CANL", "GND"},      27.94,  10.16,   0),
-        ("62R",      {"CANH", "CAN_SPLIT"},        58.42,   3.81,   0),
-        ("62R",      {"CAN_SPLIT", "CANL"},        58.42,  21.59,   0),
-        ("4.7nF",    {"CAN_SPLIT", "GND"},         54.61,  12.7,  270),  # pin 1 right
+        ("PESD1CAN", {"CANH", "CANL", "GND"},      27.94,  10.16,   0,
+         {"ref": (0.0, -3.81), "value": (0.0, -6.35)}),
         ("CANH",     {"CANH"},                     63.5,   -5.08,   0, _TP_ABOVE),  # TP6
         ("CANL",     {"CANL"},                     63.5,   30.48, 180, _TP_BELOW),  # TP7
     ],
@@ -272,21 +278,17 @@ CAN = {
         [(12.7, 25.4), (68.58, 25.4)],                   # CANL
         [(36.83, 25.4), (36.83, 10.16)],                 # ...to the clamp
         [(27.94, 13.97), (27.94, 16.51)],                # clamp ground
-        [(58.42, 7.62), (58.42, 17.78)],                 # split node
-        [(50.8, 12.7), (48.26, 12.7)],                   # C8 ground
         [(63.5, -5.08), (63.5, 0.0)],                    # TP6
         [(63.5, 30.48), (63.5, 25.4)],                   # TP7
     ],
     "junctions": [(0.0, -12.7), (-15.24, 5.08), (19.05, 0.0), (36.83, 25.4),
-                  (58.42, 0.0), (58.42, 25.4), (58.42, 12.7), (63.5, 0.0),
-                  (63.5, 25.4)],
+                  (63.5, 0.0), (63.5, 25.4)],
     "labels": {
         "CAN_TXD":   (-17.78, -2.54, 180),
         "CAN_RXD":   (-17.78, 0.0, 180),
         "CAN_RS":    (-17.78, 5.08, 180),
         "CANH":      (68.58, 0.0, 0),
         "CANL":      (68.58, 25.4, 0),
-        "CAN_SPLIT": (58.42, 10.16, 0),
     },
     "rails": [
         ("+3V3", 0.0, -15.24, UP),
@@ -294,7 +296,6 @@ CAN = {
         ("GND", 0.0, 12.7, DOWN),
         ("GND", -15.24, 15.24, DOWN),
         ("GND", 27.94, 16.51, DOWN),
-        ("GND", 48.26, 12.7, LEFT),
     ],
 }
 

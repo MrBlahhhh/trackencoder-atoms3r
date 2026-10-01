@@ -34,7 +34,8 @@ harness terminal centred on the left side.
 | between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps |
 | top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` / `GND` taps |
 | top right | MAX-M10S socket; the GPS board stands over the corner, u.FL 3 mm from the top edge, its two bypass caps under it |
-| centre | SN65HVD230, PESD1CAN, the not-fitted split termination |
+| centre | SN65HVD230, PESD1CAN |
+| right edge | the spare terminal J4, centred top to bottom, wires entering from the right: `3V3`, `G39`, `GND` |
 | right | `CANH`, `CANL`, `G39`, `PPS` probe pads under the GPS; the title beside the Atom |
 | back | the RYAN shield, 27 × 29 mm of ink, centred over the Atom |
 
@@ -80,8 +81,9 @@ away from the u.FL, the board running 14.1 mm away from the row. The carrier's s
 way, and the area under the board takes nothing taller than the socket clears.
 
 CAN is **not** a module: an SN65HVD230 on the board, the R53 carrier's block (Rs to ground through a 0R,
-PESD1CAN clamp, split termination footprints not fitted), the circuit already working on two of Matt's
-boards. About $0.75 of parts at LCSC prices on 2026-10-01: SN65HVD230DR C12084 $0.69, PESD1CAN C2687121
+PESD1CAN clamp), the circuit already working on two of Matt's boards. No termination: the car terminates
+both ends of its own bus, and the R53 block's not-fitted split-termination footprints were taken out
+(Matt, 2026-10-01). A bench setup with no car terminates at the CAN adapter. About $0.75 of parts at LCSC prices on 2026-10-01: SN65HVD230DR C12084 $0.69, PESD1CAN C2687121
 $0.04, 100 nF and 0R under $0.02. Two extended parts, so $6 of JLC loading fees per order if they
 assemble it.
 
@@ -112,7 +114,7 @@ sockets, which spans the far walls of two openings; the fit test prints 16.0 bes
 | G7 | `GPS_PPS` | PPS (`PIN_GPS_PPS`) |
 | G8 | `GPS_TXD` | from the module's TX (`PIN_GPS_RX`) |
 | G38 | `GPS_RXD` | to the module's RX (`PIN_GPS_TX`) |
-| G39 | `SPARE_G39` | spare, on a labelled pad |
+| G39 | `SPARE_G39` | spare: out to terminal J4 with 3V3 and GND, and to a probe pad. A 3.3 V GPIO, nothing higher on it |
 | 5V | `+5V_ATOM` | carrier 5 V in, through a Schottky |
 | 3V3 | `+3V3` | powers the GPS and the CAN transceiver |
 | GND | `GND` | |

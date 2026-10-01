@@ -2,9 +2,8 @@ Qty (1 board),Qty (10 boards),References,Value,Voltage,Tolerance,Footprint,Manuf
 1,10,C1,10uF,50V,,Capacitor_SMD:C_1206_3216Metric,,C13585,
 1,10,C2,100nF,50V,,Capacitor_SMD:C_0805_2012Metric,,C49678,
 2,20,C3 C5,22uF,16V,,Capacitor_SMD:C_1206_3216Metric,,C12891,
-4,40,C10 C4 C6 C7,100nF,16V,,Capacitor_SMD:C_0805_2012Metric,,C49678,
-1,10,C8,4.7nF,50V,,Capacitor_SMD:C_0805_2012Metric,,C1744,NOT FITTED. Split-termination common-mode cap
-1,10,C9,10uF,16V,,Capacitor_SMD:C_1206_3216Metric,,C13585,
+4,40,C4 C6 C7 C9,100nF,16V,,Capacitor_SMD:C_0805_2012Metric,,C49678,
+1,10,C8,10uF,16V,,Capacitor_SMD:C_1206_3216Metric,,C13585,
 2,20,D1 D3,SS34,,,Diode_SMD:D_SMA,SS34,C8678,"40 V 3 A. Anode to the fuse, cathode to the board -- a reversed harness is simply an open circuit"
 1,10,D2,SMCJ26A,,,Diode_SMD:D_SMC,SMCJ26A,C310042,"1500 W unidirectional TVS, cathode (band) to +12 V, as on the R53 carrier. It clamps near 42 V at full surge current, above the MP1584's 28 V rating: a load dump can still cost the module, which is why it plugs in"
 1,10,D4,PESD1CAN,,,Package_TO_SOT_SMD:SOT-23,PESD1CAN,C2687121,"Two TVS with a common ground, sized for CAN's common-mode range so it clamps transients without loading the bus"
@@ -13,8 +12,8 @@ Qty (1 board),Qty (10 boards),References,Value,Voltage,Tolerance,Footprint,Manuf
 1,10,J1,Car,,,TerminalBlock:TerminalBlock_Xinya_XY308-2.54-4P_1x04_P2.54mm_Horizontal,XY308-2.54-4P,,"1 +12 V / 2 GND / 3 CAN H / 4 CAN L. Screw clamp, 2.54 mm Xinya XY308: the wire goes under a screw and stays there. 22-24 AWG harness wire"
 1,10,J2,AtomS3R,,,AtomCarrier:AtomS3R_Header,M5Stack AtomS3R (C126) on 1x5 + 1x4 male headers,,"Screen up, Grove end toward the board edge. 3V3 is the Atom's regulator OUTPUT and feeds the CAN transceiver and the GPS; 5V is an input, behind the diode. Rows 15.24 mm apart from M5Stack's AtomS3R.stl -- check on the 1:1 fit test"
 1,10,J3,MAX-M10S,,,AtomCarrier:MAX-M10S_Socket,"1x5 female socket, 2.54 mm",,"V G T R P, as printed on the GOOUUU MAX-M10S board; V is its square pad. TX/RX are the MODULE's names: GPS_TXD is what it sends"
+1,10,J4,Spare,,,TerminalBlock:TerminalBlock_Xinya_XY308-2.54-3P_1x03_P2.54mm_Horizontal,XY308-2.54-3P,,1 3V3 / 2 G39 / 3 GND. Same screw clamp as the harness terminal. G39 is a 3.3 V GPIO: no 5 V or 12 V on it
 1,10,LOGO1,RYAN logo,,,AtomCarrier:Logo_Ryan,,,"RYAN 3D Printing & Design shield, traced from trackencoder/design/logo-v6.png by gen/make_logo_fp.py"
 1,10,R1,0R,,,Resistor_SMD:R_0805_2012Metric,,C17477,Rs = 0 ohm is high-speed mode. Fit 10k here instead to slew-limit
-2,20,R2 R3,62R,,,Resistor_SMD:R_0805_2012Metric,,C7468576,"NOT FITTED. Split termination upper half, bench use only"
 1,10,U1,MP1584 buck,,,AtomCarrier:MP1584_DSUN_TH,D-SUN MP1584EN,,"Component side up on header pins through its eight corner holes. Set 5.0 V on the trim pot before fitting the Atom. Rows 19.0 mm, 14.04 / 8.96 across: print gen/make_fit_test.py at 1:1 and lay the module on it, solder side up, before ordering"
 1,10,U2,SN65HVD230,,,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SN65HVD230DR,C12084,"3.3 V part, supplied from the Atom's own regulator. TXD is an input the ESP drives and RXD an output back to it -- straight across, not crossed: G6 to D, R to G5"

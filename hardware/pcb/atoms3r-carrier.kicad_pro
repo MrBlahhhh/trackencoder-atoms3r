@@ -379,10 +379,6 @@
       {
         "netclass": "CAN",
         "pattern": "CANL"
-      },
-      {
-        "netclass": "CAN",
-        "pattern": "CAN_SPLIT"
       }
     ]
   },
