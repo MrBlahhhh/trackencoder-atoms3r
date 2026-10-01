@@ -254,9 +254,16 @@ TP_LABELS = {
 }
 SMALL_H = 0.8
 
-TITLE = ("ATOMS3R", "CARRIER", "rev A  2026")
-TITLE_POS = (58.5, 30.0)            # right edge, between the GPS and the probe pads
 TITLE_PITCH = 2.2
+# Front silk text blocks: (lines, centre of the first line). The revision
+# sits under D2 and the maker's name under that, centred on one line in the
+# clear patch left of the CAN chip (Matt, 2026-10-01); the board's name
+# takes the right edge between the GPS and the probe pads.
+SILK_BLOCKS = [
+    (("ATOMS3R", "CARRIER"),                    (58.5, 31.0)),
+    (("rev A  2026",),                          (15.0, 27.8)),
+    (("Ryan 3D Printing", "and Design"),        (15.0, 34.6)),
+]
 
 
 # ------------------------------------------------------------------ build ----
@@ -578,9 +585,9 @@ def main():
                      pcbnew.ToMM(pad.GetPosition().y) - 2.1, height=SMALL_H)
                 labelled += 1
 
-    tx, ty = TITLE_POS
-    for i, line in enumerate(TITLE):
-        silk(line, tx, ty + i * TITLE_PITCH)
+    for lines, (tx, ty) in SILK_BLOCKS:
+        for i, line in enumerate(lines):
+            silk(line, tx, ty + i * TITLE_PITCH)
 
     # --- orientation marks -------------------------------------------------
     # A pin-1 dot beside every IC and connector, a "+" beside every polarised
@@ -686,8 +693,8 @@ def main():
     pcbnew.SaveBoard(OUT, board)
     restored = restore_net_settings(keep)
 
-    print("silk labels : %d pins, %d title lines, logo on the back"
-          % (labelled, len(TITLE)))
+    print("silk labels : %d pins, %d text lines, logo on the back"
+          % (labelled, sum(len(lines) for lines, _ in SILK_BLOCKS)))
     print("board       : %s" % OUT)
     print("netclasses  : %s" % restored)
     print("size        : %.0f x %.0f mm, 2 layer" % (W, H))
