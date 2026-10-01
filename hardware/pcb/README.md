@@ -33,14 +33,15 @@ harness terminal centred on the left side.
 | top left | MP1584 on its pins, IN on the left, OUT on the right, `+`/`−` printed beside every pair |
 | between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps |
 | top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` / `GND` taps |
-| top right | MAX-M10S socket; the GPS board stands over the corner, u.FL 3 mm from the top edge, its two bypass caps under it |
+| right | MAX-M10S socket, the GPS board standing below the top-right hole with its u.FL facing up and its two bypass caps under it |
 | centre | SN65HVD230, PESD1CAN |
 | right edge | the spare terminal J4, centred top to bottom, wires entering from the right: `3V3`, `G39`, `GND` |
-| right | `CANH`, `CANL`, `G39`, `PPS` probe pads under the GPS; the title beside the Atom |
+| right of the Atom | `CANH`, `CANL`, `G39`, `PPS` probe pads under the spare terminal, and the title |
 | back | the RYAN shield, 27 × 29 mm of ink, centred over the Atom |
 
-The top-right hole sits under the GPS board's free corner, with 11 mm of air over the screw head, and
-backs the u.FL when the antenna is pressed on. Unplug the GPS to reach that screw.
+All four holes are clear of the modules, so the board screws in and out of its box fully built. The GPS
+board's top edge is 5.9 mm from the top-right hole's centre (it used to sit over that hole; moved down,
+Matt, 2026-10-01).
 
 No through-hole pad sits behind the logo, which is why the probe pads are on the right and the `VBAT` pad
 is under the terminal, and a no-via rule area over it keeps the router from drilling through the print.

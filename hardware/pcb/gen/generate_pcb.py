@@ -21,11 +21,11 @@ Layout, top view:
                    entering from the left; the 12 V front end beside it
   - top left:      the MP1584 on its pins, IN on the left, OUT on the right
   - top middle:    the 5 V output caps, the back-feed Schottky, four taps
-  - top right:     the MAX-M10S socket, its board standing over the corner
-                   with the u.FL near the top edge
+  - right:         the MAX-M10S socket, its board standing below the
+                   top-right hole so a driver reaches every screw
   - centre:        the CAN transceiver and its clamp, SMD only
   - right edge:    the spare terminal (3V3, G39, GND), centred, wires
-                   entering from the right; the probe pads above it
+                   entering from the right; the probe pads under it
   - back:          the RYAN shield, centred over the Atom, behind the
                    SMD-only middle of the board
   - two layers:    a GND pour on each side, every rail as tracks
@@ -166,7 +166,7 @@ def lib_path(lib):
 #
 # The Atom stands 2.5 mm up on its header's spacer, so its courtyard is its
 # whole body. The GPS stands about 11 mm up on its socket and its courtyard
-# is the socket alone; C9 / C10 and the top-right hole sit under its board.
+# is the socket alone; its two bypass caps sit under its board.
 LOGO_POS = (ATOM_X, 33.5)
 PLACE = [
     # sheet, value, pad nets (None = any), (x, y, rot)
@@ -197,17 +197,20 @@ PLACE = [
     ("Carrier", "SN65HVD230",  None,              (30.5, 31.0, 180)),
     ("Carrier", "100nF 16V", {"+3V3", "GND"},     (37.0, 31.0,  90)),
     ("Carrier", "0R",          None,              (28.5, 36.5,   0)),
-    # -- probe points, a row on the right under the GPS
-    ("Carrier", "CANH",        None,              (50.0, 23.5,   0)),
-    ("Carrier", "CANL",        None,              (53.5, 23.5,   0)),
-    ("Carrier", "G39",         None,              (57.0, 23.5,   0)),
-    ("Carrier", "GPS_PPS",     None,              (60.5, 23.5,   0)),
+    # -- probe points, a row right of the Atom, under the spare terminal
+    ("Carrier", "CANH",        None,              (48.5, 41.0,   0)),
+    ("Carrier", "CANL",        None,              (52.0, 41.0,   0)),
+    ("Carrier", "G39",         None,              (55.5, 41.0,   0)),
+    ("Carrier", "GPS_PPS",     None,              (59.0, 41.0,   0)),
     # -- the Atom, and the GPS turned 180 so its board runs up from the
-    # socket and the u.FL lands 3 mm from the top edge
+    # socket, u.FL up. Its board's top edge is 9.4 mm down, 5.9 mm from the
+    # top-right hole's centre: it used to sit over that hole, and a nut
+    # driver could not reach the screw with the GPS fitted (Matt,
+    # 2026-10-01). Its caps sit under its board, 5.9 mm above the socket row.
     ("Carrier", "AtomS3R",     None,              (ATOM_X, ATOM_Y, 0)),
-    ("Carrier", "MAX-M10S",    None,              (63.6, 15.7, 180)),
-    ("Carrier", "10uF 16V",    None,              (62.5,  9.8,  90)),
-    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (59.0,  9.8,  90)),
+    ("Carrier", "MAX-M10S",    None,              (63.6, 23.5, 180)),
+    ("Carrier", "10uF 16V",    None,              (62.5, 17.6,  90)),
+    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (59.0, 17.6,  90)),
     ("Carrier", "RYAN logo",   None,              (LOGO_POS[0], LOGO_POS[1], 0)),
     # -- the spare terminal on the right edge, mirroring the harness one:
     # at 90 the wires enter from the right and the pins run up from pin 1,
@@ -215,10 +218,9 @@ PLACE = [
     ("Carrier", "Spare",       None,              (BOARD_W - 6.0, BOARD_H / 2.0 + 2.54, 90)),
 ]
 
-# Mounting holes, one in each corner, 3.5 mm in: a 59 x 57 mm rectangle. The
-# top-right one sits under the GPS board's free corner (11 mm of air over a
-# 3 mm screw head) and backs the u.FL when the antenna is pressed on; unplug
-# the GPS to reach it. An M3 washer is 6.98 mm across.
+# Mounting holes, one in each corner, 3.5 mm in: a 59 x 57 mm rectangle,
+# every one clear of the modules so the board goes in and out of its box
+# fully built. An M3 washer is 6.98 mm across.
 HOLES = [(3.5, 3.5), (3.5, BOARD_H - 3.5), (BOARD_W - 3.5, 3.5),
          (BOARD_W - 3.5, BOARD_H - 3.5)]
 
@@ -249,7 +251,7 @@ TP_LABELS = {
 SMALL_H = 0.8
 
 TITLE = ("ATOMS3R", "CARRIER", "rev A  2026")
-TITLE_POS = (52.1, 46.0)            # right of the Atom, above the corner hole
+TITLE_POS = (52.1, 48.0)            # right of the Atom, above the corner hole
 TITLE_PITCH = 2.2
 
 
