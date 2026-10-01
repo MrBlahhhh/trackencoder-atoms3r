@@ -43,6 +43,7 @@ PITCH = 2.54
 PAD_D = 1.7
 DRILL = 1.0
 BODY = 24.0          # AtomS3R is 24 x 24 mm
+CORNER_R = 2.5       # body corner radius, off the STL's bottom face
 GROVE_EDGE_TO_PIN = 4.28  # Grove-end edge of the body to the G8 / GND pin centres (STL)
 LIB = "footprints/AtomCarrier.pretty"
 
@@ -69,6 +70,25 @@ def rect(layer, x0, y0, x1, y1, width):
             for a, b in zip(corners, corners[1:] + corners[:1])]
 
 
+def rounded_rect(layer, x0, y0, x1, y1, r, width):
+    """The body as it is: square corners would print past the board's own
+    rounded corner where the Atom sits in it."""
+    stroke = '(stroke (width %.2f) (type solid)) (layer "%s")' % (width, layer)
+    out = []
+    for ax, ay, bx, by in ((x0 + r, y0, x1 - r, y0), (x1, y0 + r, x1, y1 - r),
+                           (x1 - r, y1, x0 + r, y1), (x0, y1 - r, x0, y0 + r)):
+        out.append('  (fp_line (start %.3f %.3f) (end %.3f %.3f) %s)' % (ax, ay, bx, by, stroke))
+    k = r * (1 - 0.5 ** 0.5)       # 45-degree point of a corner arc, in from the corner
+    for (sx, sy), (mx, my), (ex, ey) in (
+            ((x0, y0 + r), (x0 + k, y0 + k), (x0 + r, y0)),
+            ((x1 - r, y0), (x1 - k, y0 + k), (x1, y0 + r)),
+            ((x1, y1 - r), (x1 - k, y1 - k), (x1 - r, y1)),
+            ((x0 + r, y1), (x0 + k, y1 - k), (x0, y1 - r))):
+        out.append('  (fp_arc (start %.3f %.3f) (mid %.3f %.3f) (end %.3f %.3f) %s)'
+                   % (sx, sy, mx, my, ex, ey, stroke))
+    return out
+
+
 def emit():
     out = [
         '(footprint "AtomS3R_Header"',
@@ -84,7 +104,7 @@ def emit():
                    '(layers "*.Cu" "*.Mask"))' % (num, shape, x, y, PAD_D, PAD_D, DRILL))
         # Names outside the rows, on silk: with the Atom unplugged they are
         # the probe points for every signal on the board.
-        tx = x + (2.0 if x > 0 else -2.0)
+        tx = x + (1.4 if x > 0 else -1.4)
         out.append('  (fp_text user "%s" (at %.3f %.3f) (layer "F.SilkS") '
                    '(effects (font (size 0.8 0.8) (thickness 0.12)) (justify %s)))'
                    % (name, tx, y, "left" if x > 0 else "right"))
@@ -94,7 +114,7 @@ def emit():
     h = BODY / 2.0
     grove_y = 2 * PITCH + GROVE_EDGE_TO_PIN
     top_y = grove_y - BODY
-    out += rect("F.SilkS", -h, top_y, h, grove_y, 0.12)
+    out += rounded_rect("F.SilkS", -h, top_y, h, grove_y, CORNER_R, 0.12)
     out += rect("F.CrtYd", -h - 0.25, top_y - 0.25, h + 0.25, grove_y + 0.25, 0.05)
     out.append('  (fp_text user "GROVE END" (at 0 %.2f) (layer "F.SilkS") '
                '(effects (font (size 0.8 0.8) (thickness 0.12))))' % (grove_y + 1.2))

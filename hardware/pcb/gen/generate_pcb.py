@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate the KiCad board for the R53 K-line + CAN carrier, rev B.
+Generate the KiCad board for the AtomS3R carrier, rev A.
 
 Run with KiCad's bundled Python so the pcbnew API is available:
 
@@ -9,25 +9,24 @@ Run with KiCad's bundled Python so the pcbnew API is available:
 The part and net tables in gen/generate_schematic.py are the single source
 of truth: this script imports them, loads each part's real footprint from the
 installed KiCad libraries (or the project library), assigns every pad its
-net, and places every part by hand from the PLACE table below. Rev A used a
-shelf packer and looked like it; forty-odd parts is few enough that the
-table IS the layout, and a part the table does not name stops the build.
+net, and places every part by hand from the PLACE table below. A part the
+table does not name stops the build.
 
-The board reads as three columns, each a signal chain top to bottom, with
-the XIAO soldered flat at the top edge so its USB-C faces out:
+Layout, top view:
 
-  - left, 12 V and the strip:  MP1584 module, then clamp / caps, then fuse
-                               and reverse block over the harness terminal's
-                               +12V pin; the strip's series resistor and
-                               bulk cap over the strip terminal
-  - centre, under the XIAO:    the K-line front end, then the CAN
-                               transceiver and its clamps, over the K / CANH
-                               / CANL pins of the harness terminal
-  - right:                     the AMS1117 for the card, the microSD module
-                               lying flat with its slot over the right edge,
-                               the spare header, and the rail taps in a row
-                               along the bottom
-  - two layers (rev C):        a GND pour on each side, every rail as tracks
+  - top left:      the MP1584 on its pins, IN on the left, OUT on the right
+  - left edge:     the harness terminal, wires entering from the left, and
+                   the 12 V front end (fuse, reverse block, clamp, caps)
+                   between it and the module's IN pins
+  - top middle:    the 5 V output caps, the back-feed Schottky, three taps
+  - top right:     the MAX-M10S socket, its board standing over the corner
+                   with the u.FL near the top edge
+  - bottom right:  the AtomS3R, Grove end at the bottom edge, its right side
+                   at the right edge
+  - centre:        the CAN transceiver and its clamp, SMD only
+  - back:          the RYAN shield, 30 x 34.7 mm, behind the SMD-only area,
+                   which is why no through-hole pad sits there
+  - two layers:    a GND pour on each side, every rail as tracks
 
 Output is placed but unrouted; gen/build_board.py runs this as stage 1 and
 carries on through routing. The netclasses live in the .kicad_pro and are
@@ -50,41 +49,18 @@ import generate_schematic as sch  # noqa: E402
 
 # ------------------------------------------------------------------ setup ----
 
-BOARD_W = 80.0
-BOARD_H = 62.0
-# Down from rev A's 90 x 64. Both are inside JLCPCB's 100 x 100 mm tier,
-# where the price is per board and not per area, so this is not a saving;
-# it is what the parts need once nothing stands 8.5 mm up in a socket.
-#
-# The layout is organised around the XIAO, soldered flat at the top edge.
-#
-# ROW SPACING IS CONFIRMED, out of Seeed's own KiCad PCB file for the part
-# -- not a spec table, not a rendering. XIAO_ESP32S3_Plus_V1.1_KiCad, opened
-# with pcbnew and asked for its through-hole pad positions:
-#
-#   column x =  1.260   7 pads, 2.54 mm pitch   (pins 1-7)
-#   column x = 16.500   7 pads, 2.54 mm pitch   (pins 8-14)
-#
-#   ROW SPACING = 16.500 - 1.260 = 15.240 mm, which is exactly 0.600".
-#
-# The two further columns in that file, at x = -0.010 and x = 17.770, are the
-# castellated half-holes on the board edges at 1.27 mm pitch. They are not
-# these pins and a footprint built from them would be 2.5 mm too wide.
-ROW_PITCH = 15.24
-SOCK_PINS = 7
-XIAO_CX = 40.0                 # module centreline
-SOCK_X1 = XIAO_CX - ROW_PITCH / 2.0   # J2, the D0..D6 row
-SOCK_X2 = XIAO_CX + ROW_PITCH / 2.0   # J3, the 5V/GND/3V3/D10..D7 row
-# Pin 1 (the USB end) sits so the module's PCB end is flush with the top
-# edge: the body reaches (21.145 - 15.24) / 2 = 2.95 mm past the end pads.
-# The USB-C shell then stands proud of the carrier and a plug's overmould
-# never meets the deck. audit_usb.py proves this from the placed pads.
-SOCK_Y = 3.0
-# Body, from the same file: 17.790 x 21.145 mm outline. Left a touch generous
-# -- an outline 0.1 mm too big costs nothing, one 0.1 mm too small fouls the
-# module.
-DEVKIT_W = 17.9
-DEVKIT_L = 21.3
+BOARD_W = 62.0
+BOARD_H = 55.0
+# Height is set by the logo: 34.7 mm of shield on the back, below the MP1584's
+# pins (y 17.9) and clear of the bottom edge.
+
+# The Atom's body sits 0.6 mm inside the right and bottom edges, so its
+# Grove plug and a side USB-C plug both come straight off the board.
+# make_atom_fp.py puts the footprint origin mid-body across, with the Grove
+# edge 9.36 mm below it.
+ATOM_INSET = 0.6
+ATOM_X = BOARD_W - ATOM_INSET - 12.0
+ATOM_Y = BOARD_H - ATOM_INSET - 9.36
 FILLET = 3.0
 OUT = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 PRO = os.path.join(PROJ, "atoms3r-carrier.kicad_pro")
@@ -176,173 +152,104 @@ def lib_path(lib):
 
 # Every part, by hand. Keyed on (sheet, value, pad-net signature) so the
 # table survives reference renumbering; (x, y, rotation_degrees) in mm.
-# Duplicate keys (the two 1k pull-ups, the taps) are taken in table order.
+# Duplicate keys (the two {+3V3, GND} 100nF) are taken in table order, which
+# is the schematic's order: CAN first, then GPS.
 #
-# Rev C is two-layer, so +5V is a track and every bypass has to sit at the
-# pin it serves: U2 is turned 180 so VCC faces C5, and C4 (the buck's
-# 100 nF in rev B) moved to the AMS1117's input.
+# The back carries the logo over x 10.4..40.4, y 19.05..53.75 (LOGO_POS),
+# so every through-hole part sits outside that box: the harness terminal on
+# the left edge, the test points in the gap between the GPS and the Atom.
+# Only SMD parts go on the front over it.
 #
-# Designators print to the RIGHT of each part (tidy_silk.py), so every row
-# below leaves about 2.5 mm of air on that side of each part. The corner
-# washers are 3.48 mm radius circles at the four holes; nothing's courtyard
-# may cross one, and it is the box's SIDE that has to clear the circle.
-#
-#   x 3..29     the 12 V column. C3 over the module's OUT end at the top
-#               edge, the MP1584 turned 90 so IN is at the bottom, then D2
-#               / C1 / C2 on VBAT_F, then D1 and F1 with the fuse over the
-#               harness terminal's +12V pin. R9 / C8 and the strip's test
-#               points sit over the strip terminal at bottom-left.
-#   x 29.5..52  the XIAO, then under it the K-line front end in three rows
-#               and the CAN transceiver in two, over the K / CANH / CANL
-#               pins. Signal test points sit in the row of the part they
-#               probe, with the net name over each.
-#   x 53..80    the AMS1117 with C4 on its input and C9/C10 on its output
-#               at the top, the microSD module
-#               lying flat with its card slot over the right edge, the
-#               spare header up the right edge, the nine rail taps in a
-#               row along the bottom.
-#
-# Terminals are at y = 55.5: their silkscreen reaches 4.13 mm below the pin
-# row, 0.37 mm inside the bottom edge. Their courtyards run 3.65 above the
-# pin and 3.95 below (measured with GetCourtyard, not off the fab outline):
-# the 2P/3P/6P XY308 boxes are 2.07 mm left of pin 1 and 4.62 / 7.16 /
-# 14.78 mm right of it.
+# The Atom stands 2.5 mm up on its header's spacer, so its courtyard is its
+# whole body. The GPS stands about 11 mm up on its socket and its courtyard
+# is the socket alone; C9 / C10 and the corner hole sit under its board.
+LOGO_POS = (25.4, 36.4)
 PLACE = [
     # sheet, value, pad nets (None = any), (x, y, rot)
-    # -- 12 V column
-    ("Carrier", "22uF 16V",   None,               (13.0,  4.5,   0)),
-    ("Carrier", "100nF 16V",  {"+5V", "GND"},     (56.0, 12.5,   0)),
-    ("Carrier", "MP1584 buck", None,              (13.0, 18.5,  90)),
-    ("Carrier", "SMCJ26A",    None,               ( 8.0, 33.5,   0)),
-    ("Carrier", "10uF 50V",   None,               (18.0, 33.5,   0)),
-    ("Carrier", "100nF 50V",  None,               (25.5, 33.5,   0)),
-    ("Carrier", "SS34",       None,               (10.0, 39.0,   0)),
-    ("Carrier", "0.5A",       None,               (20.0, 39.0,   0)),
-    # The y=44.5 row, spread for the electrolytic. C8's land is 9.65 x 7.15 mm
-    # against the 1210's 4.65 x 3.25, so the two test points either side of it
-    # moved out: LED_DOUT 12.5 -> 11.0 and VBAT_F 24.0 -> 25.5. The clash
-    # check in place_parts() is what caught it, by name and by overlap --
-    # "CLASH TP1(VBAT_F) x C8(100uF): dx=0.10" and 0.60 on the other side.
-    # There is nothing between VBAT_F and U3's column at x 29.8, so the row
-    # had the room; it just had to be asked for.
-    ("Carrier", "330R", None,          ( 7.0, 44.5,   0)),
-    ("Carrier", "LED_DOUT", None,      (11.0, 44.5,   0)),
-    ("Carrier", "100uF 35V", None,     (18.0, 44.5,   0)),
-    ("Carrier", "VBAT_F",     None,               (25.5, 44.5,   0)),
-    ("Carrier", "Shift light", None,   ( 9.5, 55.5,   0)),
-    ("Carrier", "OBD2 harness", None,             (21.0, 55.5,   0)),
-    # -- the XIAO, and the K-line and CAN blocks under it
-    ("Carrier", "XIAO left",  None,    (SOCK_X1, SOCK_Y, 0)),
-    ("Carrier", "XIAO right", None,    (SOCK_X2, SOCK_Y, 0)),
-    ("Carrier", "L9637D",    None,               (33.5, 25.0, 180)),
-    ("Carrier", "100nF 16V", {"+5V", "GND"},     (41.0, 25.0,   0)),
-    ("Carrier", "K_LINE",    None,               (46.0, 25.0,   0)),
-    ("Carrier", "KL_RX",     None,               (49.5, 25.0,   0)),
-    ("Carrier", "1k",        None,               (33.5, 31.0,   0)),
-    ("Carrier", "1k",        None,               (43.5, 31.0,   0)),
-    ("Carrier", "4.7k",      None,               (32.5, 36.0,   0)),
-    ("Carrier", "10k",       None,               (38.5, 36.0,   0)),
-    ("Carrier", "20k",       None,               (44.5, 36.0,   0)),
-    ("Carrier", "SN65HVD230", None,                           (33.5, 41.5,   0)),
-    ("Carrier", "PESD1CAN",   None,                           (41.5, 41.5,   0)),
-    ("Carrier", "CANH",       None,                           (47.0, 41.5,   0)),
-    ("Carrier", "CANL",       None,                           (51.0, 41.5,   0)),
-    ("Carrier", "100nF 16V",  {"+3V3", "GND"},                (32.5, 46.5,   0)),
-    ("Carrier", "0R",         None,                           (38.5, 46.5,   0)),
-    ("Carrier", "62R", {"CANH", "CAN_SPLIT"},                 (44.5, 46.5,   0)),
-    ("Carrier", "62R", {"CAN_SPLIT", "CANL"},                 (50.5, 46.5,   0)),
-    ("Carrier", "4.7nF 50V",  None,                           (56.5, 46.5,   0)),
-    # -- right column
-    ("Carrier", "AMS1117-3.3", None,   (58.0,  6.5,   0)),
-    ("Carrier", "10uF 16V", None,      (68.0,  5.0,   0)),
-    ("Carrier", "100nF 16V", {"EXT_3V3", "GND"}, (68.0, 9.0, 0)),
-    ("Carrier", "microSD", None,       (62.5, 14.0,   0)),
-    ("Carrier", "Spare", None,         (76.5, 33.5,   0)),
-    ("Carrier", "5V tap",     None,               (43.0, 56.0,   0)),
-    ("Carrier", "5V tap",     None,               (46.4, 56.0,   0)),
-    ("Carrier", "GND tap",    None,               (49.8, 56.0,   0)),
-    ("Carrier", "GND tap",    None,               (53.2, 56.0,   0)),
-    ("Carrier", "3V3 tap",    None,               (56.6, 56.0,   0)),
-    ("Carrier", "3V3 tap",    None,               (60.0, 56.0,   0)),
-    ("Carrier", "GND tap",    None,               (63.4, 56.0,   0)),
-    ("Carrier", "GND tap",    None,               (66.8, 56.0,   0)),
-    ("Carrier", "EXT 3V3 tap", None,              (70.2, 56.0,   0)),
+    # -- 12 V in: terminal on the left edge, wires entering from the left.
+    # XY308 at 270: pins run down from pin 1, courtyard 3.92 mm toward the
+    # wire entry and 3.62 toward the body's back.
+    ("Carrier", "Car",         None,              ( 6.0, 34.0, 270)),
+    ("Carrier", "0.5A",        None,              (17.0, 34.0,   0)),
+    ("Carrier", "SS34", {"VBAT_FUSED", "VBAT_F"}, (17.0, 28.5,   0)),
+    ("Carrier", "SMCJ26A",     None,              (15.0, 22.5,   0)),
+    ("Carrier", "10uF 50V",    None,              ( 4.5, 21.5,  90)),
+    ("Carrier", "100nF 50V",   None,              ( 4.5, 26.0,  90)),
+    ("Carrier", "VBAT_F",      None,              ( 8.0, 29.0,   0)),
+    # -- the buck, IN on the left (VBAT_F side), OUT on the right
+    ("Carrier", "MP1584 buck", None,              (19.0, 10.0,   0)),
+    ("Carrier", "22uF 16V",  {"+5V", "GND"},      (33.0, 14.5,  90)),
+    ("Carrier", "100nF 16V", {"+5V", "GND"},      (33.0,  9.5,  90)),
+    ("Carrier", "SS34",      {"+5V", "+5V_ATOM"}, (37.0, 12.5,  90)),
+    ("Carrier", "22uF 16V",  {"+5V_ATOM", "GND"}, (40.2, 14.5,  90)),
+    ("Carrier", "100nF 16V", {"+5V_ATOM", "GND"}, (40.2,  9.5,  90)),
+    ("Carrier", "5V tap",      None,              (33.3,  3.5,   0)),
+    ("Carrier", "GND tap",     None,              (36.6,  3.5,   0)),
+    ("Carrier", "3V3 tap",     None,              (39.9,  3.5,   0)),
+    ("Carrier", "GND tap",     None,              (57.0, 20.8,   0)),
+    # -- CAN, SMD only, over the logo. U2 turned 180 so CANH / CANL face the
+    # terminal and D / R face the Atom.
+    ("Carrier", "PESD1CAN",    None,              (17.0, 40.5,   0)),
+    ("Carrier", "SN65HVD230",  None,              (25.0, 40.0, 180)),
+    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (31.0, 39.4,  90)),
+    ("Carrier", "0R",          None,              (22.0, 45.5,   0)),
+    ("Carrier", "62R", {"CANH", "CAN_SPLIT"},     (22.0, 34.5,   0)),
+    ("Carrier", "62R", {"CAN_SPLIT", "CANL"},     (26.5, 34.5,   0)),
+    ("Carrier", "4.7nF 50V",   None,              (31.0, 34.5,   0)),
+    # -- probe points, in the gap between the GPS socket and the Atom
+    ("Carrier", "CANH",        None,              (42.0, 25.5,   0)),
+    ("Carrier", "CANL",        None,              (45.5, 25.5,   0)),
+    ("Carrier", "G39",         None,              (49.0, 25.5,   0)),
+    ("Carrier", "GPS_PPS",     None,              (52.5, 25.5,   0)),
+    # -- the Atom, and the GPS turned 180 so its board runs up from the
+    # socket and the u.FL lands 3 mm from the top edge
+    ("Carrier", "AtomS3R",     None,              (ATOM_X, ATOM_Y, 0)),
+    ("Carrier", "MAX-M10S",    None,              (53.5, 15.7, 180)),
+    ("Carrier", "10uF 16V",    None,              (58.5, 11.5,  90)),
+    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (58.5, 16.5,  90)),
+    ("Carrier", "RYAN logo",   None,              (LOGO_POS[0], LOGO_POS[1], 0)),
 ]
 
-# Mounting holes, one per corner, 3.5 mm in from each edge so the four form
-# a 73 x 55 mm rectangle. An M3 washer is 6.98 mm across, so each eats a
-# 3.49 mm circle out of the corner.
-HOLES = [(3.5, 3.5), (3.5, 58.5), (76.5, 3.5), (76.5, 58.5)]
+# Mounting holes. The bottom-right corner is the Atom's, so the fourth hole
+# is on the right edge between the GPS and the Atom; the top-right one sits
+# under the GPS board's free corner (11 mm of air over a 3 mm screw head)
+# and backs the u.FL when the antenna is pressed on. An M3 washer is 6.98 mm
+# across.
+HOLES = [(3.5, 3.5), (3.5, 51.5), (58.5, 3.5), (58.5, 26.0)]
 
-# Silkscreen for the screw terminals, keyed by the net on the pad. Whoever
+# Silkscreen for the screw terminal, keyed by the net on the pad. Whoever
 # is under the dash with a crimp tool has the board in one hand and no
-# schematic, and "J1" tells them nothing. The net name does. Four
-# characters at 1.0 mm is wider than the 2.54 mm pitch, so they stand on
-# end, one per pad, reading upward from just above the terminal body.
+# schematic, and "J1" tells them nothing. The net name does. The terminal
+# stands on the left edge, so each name reads left to right beside its pad.
 PAD_LABELS = {
-    "OBD_VBAT": "+12V",
+    "VBAT_IN":  "+12V",
     "GND":      "GND",
-    "K_LINE":   "K",
     "CANH":     "CANH",
     "CANL":     "CANL",
-    "+5V":      "+5V",
-    "LED_DOUT": "DATA",
 }
-LABEL_FOOT_Y = 51.5      # 0.35 mm above the terminal courtyards' top edge
+LABEL_X = 10.2           # 0.6 mm right of the terminal courtyard
 LABEL_H = 1.0
 
-# The spare header's pins, named to the left of each. And the test points,
-# named above each -- the designator is hidden, the net is what matters.
-HEADER_LABELS = {
-    "+5V": "5V", "EXT_3V3": "3V3", "GND": "GND",
-    "SP_GPIO5": "D4", "SP_GPIO6": "D5",
-}
+# The test points, named above each -- the designator is hidden, the net is
+# what matters.
 TP_LABELS = {
-    "+5V": "5V", "GND": "GND", "+3V3": "3V3", "EXT_3V3": "E3V3",
-    "VBAT_F": "VBAT", "K_LINE": "K", "KL_RX": "KRX",
-    "CANH": "CANH", "CANL": "CANL", "LED_DOUT": "LED",
+    "+5V": "5V", "GND": "GND", "+3V3": "3V3", "VBAT_F": "VBAT",
+    "CANH": "CANH", "CANL": "CANL", "SPARE_G39": "G39", "GPS_PPS": "PPS",
 }
 SMALL_H = 0.8
 
-TITLE = ("R53 K-LINE + CAN", "rev C  2026")
-TITLE_POS = (64.0, 36.5)            # the gap between the card and the taps
+TITLE = ("ATOMS3R CARRIER", "rev A  2026")
+TITLE_POS = (24.0, 49.5)            # under the CAN block, over the logo
 TITLE_PITCH = 2.2
-BRAND = "Ryan 3d Printing and Design"
-BRAND_POS = (1.8, 19.5, 90)         # up the left edge, past the buck
 
 
 # ------------------------------------------------------------------ build ----
-
-# Footprints whose own 3D model KiCad does not ship, and a part of the same
-# class to stand in.  This is cosmetic only -- no 3D model reaches fab -- but
-# without one the part is simply absent from a render.
-MODEL_SUBS = {
-    "USB_C_Receptacle_HRO_TYPE-C-31-M-12":
-        ("Connector_USB.3dshapes/"
-         "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step"),
-}
-
-
-def substitute_model(fp, name):
-    """Point a modelless footprint at a stand-in of the same class."""
-    path = MODEL_SUBS.get(name)
-    if path is None:
-        return
-    models = fp.Models()
-    while len(models):
-        models.pop()
-    m = pcbnew.FP_3DMODEL()
-    m.m_Filename = "${KICAD9_3DMODEL_DIR}/" + path
-    m.m_Show = True
-    models.push_back(m)
-
 
 def load_footprint(fpid):
     lib, name = fpid.split(":", 1)
     fp = pcbnew.FootprintLoad(lib_path(lib), name)
     if fp is None:
         raise SystemExit("footprint not found: " + fpid)
-    substitute_model(fp, name)
     return fp
 
 
@@ -364,7 +271,7 @@ def courtyard_box(fp):
             xs += [bb.GetLeft(), bb.GetRight()]
             ys += [bb.GetTop(), bb.GetBottom()]
     if not xs:
-        return fp.GetBoundingBox(False, False)
+        return None
     return pcbnew.BOX2I(pcbnew.VECTOR2I(min(xs), min(ys)),
                         pcbnew.VECTOR2I(max(xs) - min(xs), max(ys) - min(ys)))
 
@@ -433,33 +340,6 @@ def main():
         board.Add(t)
         return t
 
-    def silk_line(x1, y1, x2, y2, width=0.15):
-        sh = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
-        sh.SetStart(pt(x1, y1))
-        sh.SetEnd(pt(x2, y2))
-        sh.SetLayer(pcbnew.F_SilkS)
-        sh.SetWidth(mm(width))
-        board.Add(sh)
-
-    # The XIAO's outline, on silkscreen. The two pad rows are separate
-    # footprints, so the body that spans them is drawn here, where both
-    # rows are known. On the finished board it is the difference between
-    # "why is there empty laminate here" and "that is where the module
-    # goes, this way round"; it is under the module anyway, so it is only
-    # ever read at assembly time.
-    def devkit_outline():
-        w, l = DEVKIT_W, DEVKIT_L
-        cx = XIAO_CX
-        y0 = SOCK_Y + (SOCK_PINS - 1) * 2.54 / 2.0 - l / 2.0
-        for x1, y1, x2, y2 in ((cx - w / 2, y0, cx + w / 2, y0),
-                               (cx + w / 2, y0, cx + w / 2, y0 + l),
-                               (cx + w / 2, y0 + l, cx - w / 2, y0 + l),
-                               (cx - w / 2, y0 + l, cx - w / 2, y0)):
-            silk_line(x1, y1, x2, y2)
-        silk("XIAO ESP32-S3", cx, y0 + l / 2.0 - 1.4)
-        silk("USB  ^", cx, y0 + l / 2.0 + 1.4)
-    devkit_outline()
-
     # --- load, net, and place every part ----------------------------------
     placed, hole_parts, unplaced = [], [], []
     place_index = {}
@@ -509,6 +389,10 @@ def main():
             x, y, rot = hit
             fp.SetOrientationDegrees(rot)
             fp.SetPosition(pt(x, y))
+            if p["footprint"].endswith(":Logo_Ryan"):
+                # Drawn on F.SilkS; flipping puts it on B.SilkS, mirrored so
+                # it reads the right way round from below.
+                fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
             placed.append(fp)
 
     for fp, (x, y) in zip(hole_parts, HOLES):
@@ -529,6 +413,9 @@ def main():
     boxes = []
     for fp in placed + hole_parts:
         bb = courtyard_box(fp)
+        if bb is None:
+            # Only the logo has no courtyard: it is silkscreen on the back.
+            continue
         boxes.append((fp.GetReference(), fp.GetValue()[:14],
                       pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()),
                       pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom())))
@@ -566,6 +453,38 @@ def main():
         for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
             olk.Append(mm(x), mm(y))
         board.Add(ka)
+
+    # --- no vias through the logo ------------------------------------------
+    # A via is a hole, and a hole through the shield is a hole in the print.
+    # Tracks may still cross under it: silk prints over solder mask either way.
+    # The box is the logo's silk extent plus 0.3 mm.
+    xs, ys = [], []
+    for fp in placed:
+        if not fp.GetReference().startswith("LOGO"):
+            continue
+        for g in fp.GraphicalItems():
+            if g.GetLayer() == pcbnew.B_SilkS:
+                bb = g.GetBoundingBox()
+                xs += [pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetRight())]
+                ys += [pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetBottom())]
+    if not xs:
+        raise SystemExit("logo not found on B.SilkS")
+    lx1, ly1, lx2, ly2 = min(xs) - 0.3, min(ys) - 0.3, max(xs) + 0.3, max(ys) + 0.3
+    ka = pcbnew.ZONE(board)
+    ka.SetIsRuleArea(True)
+    ka.SetZoneName("logo: no vias")
+    (getattr(ka, "SetDoNotAllowZoneFills", None) or ka.SetDoNotAllowCopperPour)(False)
+    ka.SetDoNotAllowTracks(False)
+    ka.SetDoNotAllowVias(True)
+    ka.SetDoNotAllowPads(False)
+    ka.SetDoNotAllowFootprints(False)
+    ka.SetLayerSet(pcbnew.LSET.AllCuMask(2))
+    olk = ka.Outline()
+    olk.NewOutline()
+    for x, y in ((lx1, ly1), (lx2, ly1), (lx2, ly2), (lx1, ly2)):
+        olk.Append(mm(x), mm(y))
+    board.Add(ka)
+    print("logo        : x %.2f..%.2f  y %.2f..%.2f, no vias" % (lx1, lx2, ly1, ly2))
 
     # --- footprint keepouts, promoted to board level ------------------------
     # Rule areas inside a footprint are invisible to the Specctra export;
@@ -618,30 +537,19 @@ def main():
     plane(pcbnew.B_Cu, "GND")
     plane(pcbnew.F_Cu, "GND")
 
-    # --- silkscreen: labels, title, brand ---------------------------------
-    # Rotated 90 with left justification, the anchor is the foot of the
-    # text and it reads upward from there: every label shares a baseline
-    # whatever its length.
+    # --- silkscreen: labels, title ------------------------------------------
+    # Left-justified at one x, so the terminal's names line up whatever
+    # their length.
     labelled = 0
     for fp in board.GetFootprints():
         fpid = str(fp.GetFPIDAsString())
-        value = fp.GetValue()
         if "TerminalBlock" in fpid:
             for pad in fp.Pads():
                 name = PAD_LABELS.get(pad.GetNetname())
                 if not name:
                     continue
-                silk(name, pcbnew.ToMM(pad.GetPosition().x), LABEL_FOOT_Y,
-                     angle=90, justify=pcbnew.GR_TEXT_H_ALIGN_LEFT)
-                labelled += 1
-        elif value == "Spare":
-            for pad in fp.Pads():
-                name = HEADER_LABELS.get(pad.GetNetname())
-                if not name:
-                    continue
-                silk(name, pcbnew.ToMM(pad.GetPosition().x) - 2.0,
-                     pcbnew.ToMM(pad.GetPosition().y), height=SMALL_H,
-                     justify=pcbnew.GR_TEXT_H_ALIGN_RIGHT)
+                silk(name, LABEL_X, pcbnew.ToMM(pad.GetPosition().y),
+                     justify=pcbnew.GR_TEXT_H_ALIGN_LEFT)
                 labelled += 1
         elif fp.GetReference().startswith("TP"):
             for pad in fp.Pads():
@@ -655,8 +563,6 @@ def main():
     tx, ty = TITLE_POS
     for i, line in enumerate(TITLE):
         silk(line, tx, ty + i * TITLE_PITCH)
-    bx, by, ba = BRAND_POS
-    silk(BRAND, bx, by, ba)
 
     # --- orientation marks -------------------------------------------------
     # A pin-1 dot beside every IC and connector, a "+" beside every polarised
@@ -689,13 +595,18 @@ def main():
 
     def clear_spot(x, y):
         """Silk on a pad is scraped off at the fab, so a mark has to sit
-        beside the copper, not on it, and inside the board edge."""
+        beside the copper, not on it, and inside the board edge. It also
+        stays off the parts' own outlines and text, or it reads as part of
+        them."""
         if not (0.6 <= x <= W - 0.6 and 0.6 <= y <= H - 0.6):
             return False
         here = pt(x, y)
         for f in board.GetFootprints():
             for pad in f.Pads():
                 if pad.HitTest(here, mm(0.3)):
+                    return False
+            for g in f.GraphicalItems():
+                if g.GetLayer() == pcbnew.F_SilkS and g.HitTest(here, mm(0.45)):
                     return False
         return True
 
@@ -736,7 +647,7 @@ def main():
         reach = pcbnew.ToMM(max(bb.GetWidth(), bb.GetHeight())) / 2.0 + 0.8
         ux, uy = dx / norm, dy / norm
         # Straight out past pad 1 first; if that spot is over copper -- the
-        # XIAO's two rows sit close enough that it is -- try either side.
+        # Atom's two rows sit close enough that it can be -- try either side.
         for cx, cy in ((ux, uy), (-uy, ux), (uy, -ux)):
             mx, my = px + cx * reach, py + cy * reach
             if clear_spot(mx, my):
@@ -757,8 +668,8 @@ def main():
     pcbnew.SaveBoard(OUT, board)
     restored = restore_net_settings(keep)
 
-    print("silk labels : %d pins, %d title lines, plus %r"
-          % (labelled, len(TITLE), BRAND))
+    print("silk labels : %d pins, %d title lines, logo on the back"
+          % (labelled, len(TITLE)))
     print("board       : %s" % OUT)
     print("netclasses  : %s" % restored)
     print("size        : %.0f x %.0f mm, 2 layer" % (W, H))

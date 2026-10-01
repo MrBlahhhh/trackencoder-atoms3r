@@ -62,18 +62,20 @@ DIODE_EXPECT = {
     # This is why the schematic draws it as a Zener rather than as
     # Device:D_TVS -- the bidirectional symbol reads the same either way
     # round, and so would this check.
-    "SMCJ26A":  ("VBAT_F", "GND"),
-    # Reverse-polarity blocker. Cathode to the BOARD, anode to the fuse, so
-    # current is allowed from the car inwards and not the other way. Backwards
-    # it does not protect anything and the board simply never powers up --
-    # which is the failure you want from a part whose job is to block.
-    "SS34":     ("VBAT_F", "VBAT_FUSED"),
+    "SMCJ26A":  [("VBAT_F", "GND")],
+    # Two SS34s, so a list of the pin pairs this value may have.
+    # D1, reverse-polarity blocker: cathode to the BOARD, anode to the fuse.
+    # Backwards the board never powers up, the failure you want from a part
+    # whose job is to block.
+    # D3, back-feed block: cathode to the Atom's 5V pin, anode to the buck, so
+    # a laptop on the Atom's USB-C cannot drive the carrier's +5V.
+    "SS34":     [("VBAT_F", "VBAT_FUSED"), ("+5V_ATOM", "+5V")],
     # Not a two-pin diode: PESD1CAN is two TVS sharing a middle GND pin, so
     # the pair below is (pin 1, pin 2) and not (cathode, anode). Pin 1 on
     # CANH, pin 2 the common ground; pin 3 takes CANL. It is symmetric between
     # 1 and 3, so the only way to fit it wrong is to rotate it and put ground
     # on a bus line -- which this catches.
-    "PESD1CAN": ("CANH", "GND"),
+    "PESD1CAN": [("CANH", "GND")],
 }
 
 # BAT54S is a *series* pair in SOT-23: pin 1 = anode of D1, pin 3 = the common
@@ -161,9 +163,9 @@ def main():
             failures.append("%s: polarised (%s) but no expectation encoded "
                             "in DIODE_EXPECT" % (ref, value))
             continue
-        ok = (k, a) == want
+        ok = (k, a) in want
         if not ok:
-            failures.append("%s: pin1=%s pin2=%s, expected pin1=%s pin2=%s" % (ref, k, a, want[0], want[1]))
+            failures.append("%s: pin1=%s pin2=%s, expected one of %s" % (ref, k, a, want))
         print("  %-5s %-12s %-11s %-11s %s" % (ref, value, k, a, "ok" if ok else "FAIL"))
 
     print("\nElectrolytics  (pin 1 = +, pin 2 = -)")

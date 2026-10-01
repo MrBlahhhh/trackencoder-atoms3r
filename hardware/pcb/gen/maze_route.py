@@ -193,14 +193,16 @@ def collect(board):
     for z in board.Zones():
         if not z.GetIsRuleArea():
             continue
-        # The only rule areas are the four axis-aligned perimeter bands, so
-        # a bounding box is the shape itself rather than an over-estimate.
+        # The rule areas are axis-aligned boxes (the perimeter bands, and the
+        # logo's no-via box), so a bounding box is the shape itself. The logo
+        # box blocks vias only; tracks may cross under it.
+        tag = "~keepout" if z.GetDoNotAllowTracks() else "~novia"
         bb = z.GetBoundingBox()
         obs.append(("rect",
                     ((ToMM(bb.GetLeft()) + ToMM(bb.GetRight())) / 2.0,
                      (ToMM(bb.GetTop()) + ToMM(bb.GetBottom())) / 2.0,
                      ToMM(bb.GetWidth()), ToMM(bb.GetHeight())),
-                    {F, B}, "~keepout", False, None))
+                    {F, B}, tag, False, None))
     return obs
 
 
@@ -289,7 +291,8 @@ class Grid:
             (i0, i1, j0, j1), d = got
             hit_t, hit_v = d < track_m, d < via_m
             for L in layers:
-                self.blocked[L][i0:i1, j0:j1] |= hit_t
+                if onet != "~novia":
+                    self.blocked[L][i0:i1, j0:j1] |= hit_t
                 self.viabad[L][i0:i1, j0:j1] |= hit_v
 
     def mask_for(self, obs, net, width, via_dia=VIA_DIA):

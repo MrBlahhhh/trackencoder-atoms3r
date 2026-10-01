@@ -67,10 +67,10 @@ CHAR_W = 0.75         # glyph advance as a fraction of text height
 EDGE_KEEP = 0.2       # silk-to-edge-cut clearance, mm
 OFF_BOARD = 10 ** 6   # sentinel cost: this spot is not a spot
 
-# No reference printed: the holes, the terminals and the test points,
-# whose pins are already labelled by net in gen/generate_pcb.py, and the
-# XIAO's two pad rows, which sit inside the module outline drawn there.
-UNLABELLED = ("H", "J", "TP")
+# No reference printed: the holes, the connectors and the test points,
+# whose pins are already labelled by net in gen/generate_pcb.py or by the
+# module outline, and the logo on the back.
+UNLABELLED = ("H", "J", "TP", "LOGO")
 # Refs printed inside the part's own outline rather than beside it: the
 # buck module, whose outline is big enough to read as a box with a name.
 INSIDE = ("MP1584 buck",)

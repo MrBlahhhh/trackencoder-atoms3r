@@ -96,14 +96,15 @@ def emit():
         y = sign * (ACROSS_OUTER + ACROSS_INNER) / 4.0
         out.append('  (fp_text user "%s" (at %.3f %.3f) (layer "F.SilkS") '
                    '(effects (font (size 1.2 1.2) (thickness 0.2))))' % (mark, x, y))
-    # IN and OUT inside the outline, and an arrow along the power flow.
+    # IN and OUT inside the outline, and an arrow along the power flow, below
+    # the centre where tidy_silk.py prints the reference.
     out.append('  (fp_text user "IN" (at %.3f 0) (layer "F.SilkS") '
                '(effects (font (size 0.8 0.8) (thickness 0.12))))' % (-ROW_PITCH / 2.0))
     out.append('  (fp_text user "OUT" (at %.3f 0) (layer "F.SilkS") '
                '(effects (font (size 0.8 0.8) (thickness 0.12))))' % (ROW_PITCH / 2.0))
-    out.append('  (fp_line (start -4 0) (end 4 0) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))')
-    out.append('  (fp_line (start 4 0) (end 2.8 -0.8) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))')
-    out.append('  (fp_line (start 4 0) (end 2.8 0.8) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))')
+    out.append('  (fp_line (start -4 2.5) (end 4 2.5) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))')
+    out.append('  (fp_line (start 4 2.5) (end 2.8 1.7) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))')
+    out.append('  (fp_line (start 4 2.5) (end 2.8 3.3) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))')
 
     # Pad names on the fab layer: the assembly drawing reads them, the
     # silkscreen does not need them under a module that covers them.

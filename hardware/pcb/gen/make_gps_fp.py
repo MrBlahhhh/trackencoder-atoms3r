@@ -72,7 +72,7 @@ def emit():
                '(layer "F.SilkS"))' % (ux, uy, ux + 1.3, uy))
     out.append('  (fp_text user "u.FL" (at %.3f %.3f) (layer "F.SilkS") '
                '(effects (font (size 0.8 0.8) (thickness 0.12))))' % (ux - 3.6, uy))
-    out.append('  (fp_text user "GPS module side down" (at %.3f %.3f) (layer "F.SilkS") '
+    out.append('  (fp_text user "module side down" (at %.3f %.3f) (layer "F.SilkS") '
                '(effects (font (size 0.8 0.8) (thickness 0.12))))' % ((x0 + x1) / 2, y0 + BOARD_H / 2))
 
     # Courtyard: the socket body only. The GPS board stands about 11 mm up.
