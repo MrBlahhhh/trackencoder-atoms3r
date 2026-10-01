@@ -29,7 +29,7 @@ copy it from the R53 tree.
 | between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps, a `VBAT` test pad |
 | top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` taps |
 | top right | MAX-M10S socket; the GPS board stands over the corner, u.FL 3 mm from the top edge |
-| bottom right | the AtomS3R, Grove end 0.6 mm inside the bottom edge, right side 0.6 mm inside the right edge |
+| bottom right | the AtomS3R, Grove end 0.6 mm inside the bottom edge, right side 0.6 mm inside the right edge. Its USB-C is on the same end, stacked over the Grove port, so both plugs leave the bottom edge |
 | centre | SN65HVD230, PESD1CAN, the not-fitted split termination |
 | between GPS and Atom | `CANH`, `CANL`, `G39`, `PPS` probe pads, a second `GND` tap, a mounting hole |
 | back | the RYAN shield, 27 × 29 mm of ink |
@@ -153,9 +153,9 @@ carries both patterns; whichever one the module's holes line up with is the foot
 
 - ~~The fit test~~ **Done (Matt, 2026-10-01):** printed at 100 %, the MP1584's holes line up on
   pattern A (14.04 / 8.96) and the AtomS3R's on 15.24 mm rows. Both are what the board is drawn with.
-- **Which side of the AtomS3R the USB-C is on.** The Atom's right side is at the board edge. If the port
-  is on the left, mirror the column: the Atom's left side then faces SMD parts only, so a plug would fit
-  over them, but an enclosure wall cannot reach it there.
+- ~~Which side of the AtomS3R the USB-C is on~~ **Settled (Matt, 2026-10-01):** neither side. It is on
+  the Grove end, stacked over the Grove port, so both plugs leave the bottom edge. The enclosure needs one
+  opening there for both.
 - **The input clamp against the buck.** The SMCJ26A stands off at 26 V and clamps at about 42 V at its
   rated pulse current. The MP1584 is rated for 28 V in. Same pairing as the R53 carrier, which runs; a
   real load dump on an R53 alternator would still go past the buck's rating.

@@ -21,8 +21,8 @@ Layout, top view:
   - top middle:    the 5 V output caps, the back-feed Schottky, three taps
   - top right:     the MAX-M10S socket, its board standing over the corner
                    with the u.FL near the top edge
-  - bottom right:  the AtomS3R, Grove end at the bottom edge, its right side
-                   at the right edge
+  - bottom right:  the AtomS3R, Grove end at the bottom edge; its USB-C is on
+                   the same end, stacked over the Grove port
   - centre:        the CAN transceiver and its clamp, SMD only
   - back:          the RYAN shield, 30 x 34.7 mm, behind the SMD-only area,
                    which is why no through-hole pad sits there
@@ -54,8 +54,9 @@ BOARD_H = 55.0
 # Height is set by the logo: 34.7 mm of shield on the back, below the MP1584's
 # pins (y 17.9) and clear of the bottom edge.
 
-# The Atom's body sits 0.6 mm inside the right and bottom edges, so its
-# Grove plug and a side USB-C plug both come straight off the board.
+# The Atom's body sits 0.6 mm inside the right and bottom edges. Its Grove
+# port and USB-C are on the same end, the USB-C stacked over the Grove (Matt,
+# on the part, 2026-10-01), so both plugs come straight off the bottom edge.
 # make_atom_fp.py puts the footprint origin mid-body across, with the Grove
 # edge 9.36 mm below it.
 ATOM_INSET = 0.6
