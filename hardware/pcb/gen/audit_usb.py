@@ -36,7 +36,7 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-PCB = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+PCB = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 # The XIAO is two footprints on this board, one per castellated edge, so
 # the port end is pad 1 of each row and the module box is their union.

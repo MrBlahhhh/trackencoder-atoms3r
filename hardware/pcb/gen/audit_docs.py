@@ -174,7 +174,7 @@ def xiao_geometry(pcb):
 def measure():
     """Every number the README quotes, recomputed from the artefacts."""
     m = {}
-    pcb = open(os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb"), encoding="utf-8").read()
+    pcb = open(os.path.join(PROJ, "atoms3r-carrier.kicad_pcb"), encoding="utf-8").read()
     m["tracks"] = len(re.findall(r"\n\t\(segment", pcb))
     m["vias"] = len(re.findall(r"\n\t\(via", pcb))
     m["footprints"] = pcb.count("(footprint ")

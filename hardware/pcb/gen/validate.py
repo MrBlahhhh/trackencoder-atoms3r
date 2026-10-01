@@ -22,7 +22,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-PROJECT = "r53-kline-can-carrier"
+PROJECT = "atoms3r-carrier"
 ROOT = os.path.join(PROJ, PROJECT + ".kicad_sch")
 
 TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\(|\)|[^\s()]+')

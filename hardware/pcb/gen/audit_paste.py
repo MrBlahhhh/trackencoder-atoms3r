@@ -44,7 +44,7 @@ import collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
 GERBERS = os.path.join(PROJ, "fab", "gerbers")
-PCB = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+PCB = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 AREA_RATIO_MIN = 0.66        # IPC-7525
 ASPECT_RATIO_MIN = 1.5       # narrowest opening dimension / stencil thickness
@@ -200,8 +200,8 @@ def main():
     print("1. Area ratio per aperture (IPC-7525: >= %.2f releases cleanly)" % AREA_RATIO_MIN)
     print("   %-24s %6s %8s %9s %8s  %s" % ("aperture", "count", "area", "min width", "AR", ""))
     total = 0
-    for side, fname in (("F", "r53-kline-can-carrier-F_Paste.gbr"),
-                        ("B", "r53-kline-can-carrier-B_Paste.gbr")):
+    for side, fname in (("F", "atoms3r-carrier-F_Paste.gbr"),
+                        ("B", "atoms3r-carrier-B_Paste.gbr")):
         aps, counts = flashes(os.path.join(GERBERS, fname))
         if not counts:
             continue

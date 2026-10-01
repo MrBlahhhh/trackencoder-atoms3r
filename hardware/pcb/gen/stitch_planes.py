@@ -31,7 +31,7 @@ from pcbnew import FromMM, ToMM, VECTOR2I, PCB_VIA, PCB_TRACK, VIATYPE_THROUGH
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-BOARD_PATH = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+BOARD_PATH = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 # Rev C, two-layer: only GND has a pour, on both sides. A top-side GND
 # pad reaches the bottom pour through a via; rails are tracks now.

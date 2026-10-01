@@ -94,7 +94,7 @@ def run(cmd, label):
 class Lock:
     """Refuse to run two builds against the same board at once.
 
-    Every stage reads and rewrites r53-kline-can-carrier.kicad_pcb. Two
+    Every stage reads and rewrites atoms3r-carrier.kicad_pcb. Two
     builds overlapping means one regenerates the board while the other is
     midway through routing it, and the second then imports a Specctra
     session that no longer matches -- which is exactly how one run here

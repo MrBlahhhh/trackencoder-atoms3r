@@ -7,3 +7,4 @@ freerouting.jar
 fab/board.dsn
 fab/board.ses
 fab/gerbers/
+*.kicad_prl

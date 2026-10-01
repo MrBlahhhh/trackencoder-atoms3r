@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 
-PROJECT = "r53-kline-can-carrier"
+PROJECT = "atoms3r-carrier"
 BOARD = os.path.join(PROJ, PROJECT + ".kicad_pcb")
 FAB = os.path.join(PROJ, "fab")
 

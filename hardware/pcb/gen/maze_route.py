@@ -60,7 +60,7 @@ sys.path.insert(0, HERE)
 
 import netclasses                                          # noqa: E402
 
-BOARD_PATH = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+BOARD_PATH = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 RES = 0.1             # grid pitch, mm
 CLEAR = 0.2           # net-to-net copper clearance the board is built to

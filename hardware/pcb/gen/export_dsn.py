@@ -41,7 +41,7 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-BOARD_PATH = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+BOARD_PATH = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 
 def plane_layers(board):

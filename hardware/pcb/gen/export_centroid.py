@@ -36,7 +36,7 @@ PROJ = os.path.abspath(os.path.join(HERE, ".."))
 MM = 1e6
 
 BOARDS = [
-    (PROJ, "r53-kline-can-carrier.kicad_pcb", "logger"),
+    (PROJ, "atoms3r-carrier.kicad_pcb", "logger"),
     (r"C:\Projects\gatecontrol\hw", "gate-controller.kicad_pcb", "gate"),
 ]
 

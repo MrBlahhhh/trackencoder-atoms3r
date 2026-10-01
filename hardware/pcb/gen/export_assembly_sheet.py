@@ -24,7 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-PCB = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+PCB = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 RENDER = os.path.join(PROJ, "plots", "assembly-render.png")
 PARTS_JSON = os.path.join(PROJ, "plots", "assembly-parts.json")
 OUT = os.path.join(PROJ, "fab", "assembly-top.png")

@@ -23,7 +23,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-PRO = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pro")
+PRO = os.path.join(PROJ, "atoms3r-carrier.kicad_pro")
 
 FALLBACK = (0.2, 0.5, 0.25)      # track, via diameter, via drill (mm)
 

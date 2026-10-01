@@ -1,30 +1,19 @@
 #!/usr/bin/env python3
 """
-Author the project-local symbol library, symbols/R53.kicad_sym.
+Author the project-local symbol library, symbols/AtomCarrier.kicad_sym.
 
-The L9637D is in no KiCad library, and the rest of this pipeline refuses
-to let a pin number be hand-typed into the netlist -- pin numbering comes
-from a library and is checked against it. Its numbering is from the ST
-L9637 datasheet (SO-8), counted counter-clockwise from the dot:
+The modules are drawn as boxes with the module's own pin names rather than as
+generic connectors, so the schematic reads as the parts you hold. Pin NUMBERS
+match the footprints in footprints/AtomCarrier.pretty; the NAMES are what the
+module prints.
 
-    1 RX   receiver output to the MCU        5 GND
-    2 LO   L-line output                     6 K    K-line bus
-    3 VCC  5 V logic supply                  7 VS   battery supply
-    4 TX   transmit input from the MCU       8 LI   L-line input
-
-The modules are here for a different reason. Drawn as generic connectors
-(two 7-pin headers, a 4-pin box) the schematic read as numbers nobody could
-follow. Pin NUMBERS still match the footprints; the NAMES are what the
-module prints on its silkscreen.
-
-  XIAO_ESP32S3_L/_R  the XIAO's two solder rows, each half a box so the
-                     two placed on one origin draw as one module: left row
-                     D0..D6 (GPIO1,2,3,4,5,6,43), right row 5V, GND, 3V3,
-                     D10..D7 (GPIO9,8,7,44). Pins 1..7 top to bottom on
-                     each row, as the footprints XIAO_ROW_L/R are numbered.
+  AtomS3R            the M5Stack AtomS3R's bottom headers, pads numbered as
+                     gen/make_atom_fp.py numbers them: 1 3V3, 2 G5, 3 G6, 4 G7,
+                     5 G8 (5-pin row), 6 G39, 7 G38, 8 5V, 9 GND (4-pin row).
+                     3V3 is the Atom's own regulator output; 5V is an input.
   MP1584_Module      IN+ / IN- on the left, OUT+ / OUT- on the right, the
-                     way a DC-DC module is drawn; pads 1..4 in the module's
-                     own order IN+, IN-, OUT+, OUT-.
+                     way a DC-DC module is drawn; pads 1..4 IN+, IN-, OUT+,
+                     OUT-, as gen/make_mp1584_fp.py numbers them.
 
 Coordinates below are KiCad LIBRARY coordinates (Y up). A pin's angle is
 the direction it points INTO the body: 0 from the left edge, 180 from the
@@ -40,7 +29,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 OUT_DIR = os.path.join(PROJECT, "symbols")
-OUT = os.path.join(OUT_DIR, "R53.kicad_sym")
+OUT = os.path.join(OUT_DIR, "AtomCarrier.kicad_sym")
 
 LIB_VERSION = "20251024"
 TAB = "\t"
@@ -110,26 +99,19 @@ def box_symbol(name, ref, footprint, description, keywords, rect, pins,
     return L
 
 
-L9637D_PINS = [
-    ("TX",  "4", "input",       "-10.16 5.08 0"),
-    ("RX",  "1", "output",      "-10.16 2.54 0"),
-    ("LI",  "8", "input",       "-10.16 -2.54 0"),
-    ("LO",  "2", "output",      "-10.16 -5.08 0"),
-    ("K",   "6", "bidirectional", "10.16 0 180"),
-    ("VCC", "3", "power_in",    "-2.54 10.16 270"),
-    ("VS",  "7", "power_in",    "2.54 10.16 270"),
-    ("GND", "5", "power_in",    "0 -10.16 90"),
+# Signals on the right, top to bottom in the order the carrier uses them;
+# supplies on the left. Numbers are the footprint's pads.
+ATOM_PINS = [
+    ("5V",  "8", "power_in",      "-12.7 5.08 0"),
+    ("3V3", "1", "power_out",     "-12.7 2.54 0"),
+    ("GND", "9", "power_in",      "-12.7 -7.62 0"),
+    ("G5",  "2", "bidirectional", "12.7 5.08 180"),
+    ("G6",  "3", "bidirectional", "12.7 2.54 180"),
+    ("G7",  "4", "bidirectional", "12.7 0 180"),
+    ("G8",  "5", "bidirectional", "12.7 -2.54 180"),
+    ("G38", "7", "bidirectional", "12.7 -5.08 180"),
+    ("G39", "6", "bidirectional", "12.7 -7.62 180"),
 ]
-
-_XL = [("D0/GPIO1", "1"), ("D1/GPIO2", "2"), ("D2/GPIO3", "3"), ("D3/GPIO4", "4"),
-       ("D4/GPIO5", "5"), ("D5/GPIO6", "6"), ("D6/GPIO43", "7")]
-_XR = [("5V", "1", "power_in"), ("GND", "2", "power_in"), ("3V3", "3", "power_out"),
-       ("D10/GPIO9", "4", "bidirectional"), ("D9/GPIO8", "5", "bidirectional"),
-       ("D8/GPIO7", "6", "bidirectional"), ("D7/GPIO44", "7", "bidirectional")]
-XIAO_L_PINS = [(n, num, "bidirectional", "-15.24 %s 0" % (7.62 - 2.54 * i))
-               for i, (n, num) in enumerate(_XL)]
-XIAO_R_PINS = [(n, num, et, "15.24 %s 180" % (7.62 - 2.54 * i))
-               for i, (n, num, et) in enumerate(_XR)]
 
 MP1584_PINS = [
     ("IN+",  "1", "power_in",  "-10.16 2.54 0"),
@@ -139,22 +121,12 @@ MP1584_PINS = [
 ]
 
 SYMBOLS = [
-    dict(name="L9637D", ref="U", footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-         description="ISO 9141 K-line bus transceiver, SO-8",
-         keywords="K-line ISO9141 KWP2000 transceiver automotive",
-         rect=(-7.62, -7.62, 7.62, 7.62), pins=L9637D_PINS,
-         ref_at="-7.62 12.7 0", value_at="0 12.7 0"),
-    dict(name="XIAO_ESP32S3_L", ref="J", footprint="",
-         description="Seeed XIAO ESP32-S3, left solder row D0..D6",
-         keywords="XIAO ESP32 S3 module",
-         rect=(-12.7, -10.16, 0, 10.16), pins=XIAO_L_PINS,
-         ref_at="-12.7 12.7 0", value_at="-6.35 -12.7 0"),
-    dict(name="XIAO_ESP32S3_R", ref="J", footprint="",
-         description="Seeed XIAO ESP32-S3, right solder row 5V GND 3V3 D10..D7",
-         keywords="XIAO ESP32 S3 module",
-         rect=(0, -10.16, 12.7, 10.16), pins=XIAO_R_PINS,
-         ref_at="7.62 12.7 0", value_at="6.35 -12.7 0"),
-    dict(name="MP1584_Module", ref="U", footprint="",
+    dict(name="AtomS3R", ref="J", footprint="AtomCarrier:AtomS3R_Header",
+         description="M5Stack AtomS3R, bottom headers: 3V3 G5 G6 G7 G8 / G39 G38 5V GND",
+         keywords="M5Stack Atom AtomS3R ESP32-S3 module",
+         rect=(-10.16, -10.16, 10.16, 7.62), pins=ATOM_PINS,
+         ref_at="-10.16 10.16 0", value_at="0 -12.7 0"),
+    dict(name="MP1584_Module", ref="U", footprint="AtomCarrier:MP1584_DSUN_TH",
          description="MP1584EN step-down module, IN+ IN- OUT+ OUT- pads",
          keywords="MP1584 buck DC-DC module",
          rect=(-7.62, -5.08, 7.62, 5.08), pins=MP1584_PINS,
@@ -164,7 +136,7 @@ SYMBOLS = [
 
 def build():
     L = ["(kicad_symbol_lib", f"{ind(1)}(version {LIB_VERSION})",
-         f'{ind(1)}(generator "r53_make_symbols")', f'{ind(1)}(generator_version "10.0")']
+         f'{ind(1)}(generator "atomcarrier_make_symbols")', f'{ind(1)}(generator_version "10.0")']
     for s in SYMBOLS:
         L += box_symbol(**s)
     L.append(")")

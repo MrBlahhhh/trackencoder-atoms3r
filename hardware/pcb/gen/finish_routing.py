@@ -42,7 +42,7 @@ sys.path.insert(0, HERE)
 from stitch_planes import collect, fits, seg_fits          # noqa: E402
 import netclasses                                          # noqa: E402
 
-BOARD_PATH = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+BOARD_PATH = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 SIZES = netclasses.Sizes()
 
 PAD_RE = re.compile(r"^(?:PTH )?[Pp]ad (\S+) \[([^\]]*)\] of (\S+)")

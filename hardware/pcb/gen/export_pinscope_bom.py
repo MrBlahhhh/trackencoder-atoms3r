@@ -12,7 +12,7 @@ columns, so it needs translating rather than renaming.
 Pair it with the netlist:
 
   kicad-cli sch export netlist --format pads \\
-      --output pinscope/esp32-autosport.asc r53-kline-can-carrier.kicad_sch
+      --output pinscope/esp32-autosport.asc atoms3r-carrier.kicad_sch
 """
 
 from __future__ import annotations

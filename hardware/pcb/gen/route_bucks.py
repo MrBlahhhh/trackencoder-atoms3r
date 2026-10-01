@@ -22,7 +22,7 @@ from pcbnew import (
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-BOARD_PATH = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+BOARD_PATH = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 POWER_NETS = {"SW_5V", "SW_3V3", "+VBAT", "+5V", "+3V3", "BST_5V", "BST_3V3"}
 W_PWR, W_SW = 0.55, 0.60   # IPC-2221 wants 0.516 mm for 2 A at a 20 C

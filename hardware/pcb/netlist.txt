@@ -1,0 +1,20 @@
+Net connectivity for AtomS3R Carrier: 12 V, CAN and GPS for the M5Stack AtomS3R rev A
+(17 nets)
+
++3V3           C10.1 C7.1 C9.1 J2.1 J3.1 TP2.1 U2.3
++5V            C3.1 C4.1 D3.2 TP3.1 U1.3
++5V_ATOM       #FLG2.1 C5.1 C6.1 D3.1 J2.8
+CANH           D4.1 J1.3 R2.1 TP6.1 U2.7
+CANL           D4.3 J1.4 R3.2 TP7.1 U2.6
+CAN_RS         R1.1 U2.8
+CAN_RXD        J2.2 U2.4
+CAN_SPLIT      C8.1 R2.2 R3.1
+CAN_TXD        J2.3 U2.1
+GND            #FLG3.1 C1.2 C10.2 C2.2 C3.2 C4.2 C5.2 C6.2 C7.2 C8.2 C9.2 D2.2 D4.2 J1.2 J2.9 J3.2 R1.2 TP4.1 TP5.1 U1.2 U1.4 U2.2
+GPS_PPS        J2.4 J3.5 TP9.1
+GPS_RXD        J2.7 J3.4
+GPS_TXD        J2.5 J3.3
+SPARE_G39      J2.6 TP8.1
+VBAT_F         #FLG1.1 C1.1 C2.1 D1.1 D2.1 TP1.1 U1.1
+VBAT_FUSED     D1.2 F1.2
+VBAT_IN        F1.1 J1.1

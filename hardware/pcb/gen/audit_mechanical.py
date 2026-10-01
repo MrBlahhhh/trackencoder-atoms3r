@@ -37,7 +37,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-PCB = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+PCB = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 # --- board -----------------------------------------------------------------
 H_MM = 1.6                 # FR4 thickness (the stackup)

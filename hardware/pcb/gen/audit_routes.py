@@ -28,7 +28,7 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-BOARD = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+BOARD = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 RHO = 1.72e-8          # ohm-metre, copper
 T_CU = 35e-6           # 1 oz

@@ -40,7 +40,7 @@ import netclasses  # noqa: E402  -- sibling module in gen/
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-BOARD = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+BOARD = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 OZ = 0.0348          # 1 oz copper, mm
 DT_LIMIT = 20.0      # allowed rise over ambient, degrees C

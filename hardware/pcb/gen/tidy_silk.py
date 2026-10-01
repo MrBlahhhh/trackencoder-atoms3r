@@ -53,7 +53,7 @@ from pcbnew import FromMM, ToMM, VECTOR2I
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-BOARD_PATH = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+BOARD_PATH = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 TEXT_H = 0.8          # reference height, mm -- the board's minimum,
 TEXT_W = 0.8          # and the smallest JLC prints reliably

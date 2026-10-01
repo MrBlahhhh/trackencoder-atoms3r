@@ -42,7 +42,7 @@ import collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
-PCB = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+PCB = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 # What each polarised part must connect where: (cathode_net, anode_net),
 # which is pin 1 then pin 2 on every KiCad diode symbol.

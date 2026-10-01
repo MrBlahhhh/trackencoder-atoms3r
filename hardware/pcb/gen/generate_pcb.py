@@ -86,8 +86,8 @@ SOCK_Y = 3.0
 DEVKIT_W = 17.9
 DEVKIT_L = 21.3
 FILLET = 3.0
-OUT = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
-PRO = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pro")
+OUT = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
+PRO = os.path.join(PROJ, "atoms3r-carrier.kicad_pro")
 
 
 # Netclasses live in the .kicad_pro, and gen/generate_schematic.py is what

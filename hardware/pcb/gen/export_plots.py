@@ -31,8 +31,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
 PLOTS = os.path.join(PROJ, "plots")
-SCH = os.path.join(PROJ, "r53-kline-can-carrier.kicad_sch")
-PCB = os.path.join(PROJ, "r53-kline-can-carrier.kicad_pcb")
+SCH = os.path.join(PROJ, "atoms3r-carrier.kicad_sch")
+PCB = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
 
 def _kicad_version_key(path):
