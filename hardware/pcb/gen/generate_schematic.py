@@ -1423,7 +1423,7 @@ def emit_symbol(libs, sh, p, sheet_uuid):
         "    (in_bom %s) (on_board yes) (dnp no)\n"
         '    (uuid %s)'
         % (p["lib_id"], mm(p["x"]), mm(p["y"]), p["theta"],
-           "no" if p["prefix"].startswith("#") else "yes", su)
+           "no" if p["prefix"].startswith("#") or p["prefix"] == "LOGO" else "yes", su)
     )
     # Reference sits above the body and value below -- but a pin leaving the
     # top or bottom takes a stub and then a label or power symbol with it, and

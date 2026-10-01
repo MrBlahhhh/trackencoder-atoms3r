@@ -4609,7 +4609,7 @@
     )
   )
   (symbol (lib_id "Graphic:Logo_Open_Hardware_Small") (at 193.04 73.66 0) (unit 1)
-    (in_bom yes) (on_board yes) (dnp no)
+    (in_bom no) (on_board yes) (dnp no)
     (uuid 0139f412-4ffb-532f-b528-26c65beb79b5)
     (property "Reference" "LOGO1" (at 193.04 69.26 0)
       (effects (font (size 1.27 1.27)) )

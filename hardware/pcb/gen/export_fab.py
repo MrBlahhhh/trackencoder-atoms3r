@@ -233,10 +233,11 @@ def lcsc_refs():
 # flip its entry (-90 <-> +90) rather than the whole table, since each part's
 # correction is independent of the others'.
 ROTATION_CORRECTION = {
-    "C153038": -90,    # U2 L9637D     -- one click right
-    "C12084":  -90,    # U3 SN65HVD230 -- one click right
-    "C2687121": -90,   # D3 PESD1CAN   -- one click right
-    "C6186":   180,    # U4 AMS1117-3.3 -- 180, direction-independent
+    # Carried over from the R53 carrier, where both were checked in JLC's
+    # preview. The correction belongs to the LCSC part, so it carries; it is
+    # still to be confirmed in this board's preview.
+    "C12084":  -90,    # SN65HVD230 -- one click right
+    "C2687121": -90,   # PESD1CAN   -- one click right
 }
 
 
@@ -295,7 +296,7 @@ def bom():
     the board.
 
     Excluded here are the things that are not parts at all -- mounting
-    holes, test points and solder jumpers -- which is the same set
+    holes, test points, solder jumpers and the logo -- which is the same set
     kicad-cli leaves out of the position file, so the two agree.
     """
     import generate_schematic as sch
@@ -312,6 +313,8 @@ def bom():
                 continue
             if p["footprint"].startswith(("MountingHole", "Jumper:")):
                 continue
+            if p["prefix"] == "LOGO":
+                continue        # silkscreen, printed with the board
             # JLC fuzzy-matches on Comment, so give it the manufacturer
             # part number when there is one. Matching on a bare value is
             # how "40V 1A" became a mechanical limit switch and "WS2812"
