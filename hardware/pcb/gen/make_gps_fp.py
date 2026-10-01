@@ -72,8 +72,10 @@ def emit():
                '(layer "F.SilkS"))' % (ux, uy, ux + 1.3, uy))
     out.append('  (fp_text user "u.FL" (at %.3f %.3f) (layer "F.SilkS") '
                '(effects (font (size 0.8 0.8) (thickness 0.12))))' % (ux - 3.6, uy))
+    # Near the far end, by the u.FL, so the middle of the outline stays free
+    # for the GPS's own bypass caps under the board.
     out.append('  (fp_text user "module side down" (at %.3f %.3f) (layer "F.SilkS") '
-               '(effects (font (size 0.8 0.8) (thickness 0.12))))' % ((x0 + x1) / 2, y0 + BOARD_H / 2))
+               '(effects (font (size 0.8 0.8) (thickness 0.12))))' % ((x0 + x1) / 2, y1 - 5.0))
 
     # Courtyard: the socket body only. The GPS board stands about 11 mm up.
     out += rect("F.CrtYd", -1.27 - 0.5, -1.27 - 0.5, 4 * PITCH + 1.27 + 0.5, 1.27 + 0.5, 0.05)

@@ -14,18 +14,19 @@ table does not name stops the build.
 
 Layout, top view:
 
+  - corners:       an M3 hole in each (Matt, 2026-10-01)
+  - bottom centre: the AtomS3R, Grove end at the bottom edge; its USB-C is on
+                   the same end, stacked over the Grove port
+  - left edge:     the harness terminal, centred top to bottom, wires
+                   entering from the left; the 12 V front end beside it
   - top left:      the MP1584 on its pins, IN on the left, OUT on the right
-  - left edge:     the harness terminal, wires entering from the left, and
-                   the 12 V front end (fuse, reverse block, clamp, caps)
-                   between it and the module's IN pins
-  - top middle:    the 5 V output caps, the back-feed Schottky, three taps
+  - top middle:    the 5 V output caps, the back-feed Schottky, four taps
   - top right:     the MAX-M10S socket, its board standing over the corner
                    with the u.FL near the top edge
-  - bottom right:  the AtomS3R, Grove end at the bottom edge; its USB-C is on
-                   the same end, stacked over the Grove port
   - centre:        the CAN transceiver and its clamp, SMD only
-  - back:          the RYAN shield, 30 x 34.7 mm, behind the SMD-only area,
-                   which is why no through-hole pad sits there
+  - right:         the probe pads
+  - back:          the RYAN shield, centred over the Atom, behind the
+                   SMD-only middle of the board
   - two layers:    a GND pour on each side, every rail as tracks
 
 Output is placed but unrouted; gen/build_board.py runs this as stage 1 and
@@ -49,18 +50,18 @@ import generate_schematic as sch  # noqa: E402
 
 # ------------------------------------------------------------------ setup ----
 
-BOARD_W = 62.0
-BOARD_H = 55.0
-# Height is set by the logo: 34.7 mm of shield on the back, below the MP1584's
-# pins (y 17.9) and clear of the bottom edge.
+BOARD_W = 66.0
+BOARD_H = 64.0
+# Width is the top row: MP1584, the 5 V parts, the GPS. Height is that row,
+# the logo's 29 mm of ink under it, and the Atom's header rows under that.
 
-# The Atom's body sits 0.6 mm inside the right and bottom edges. Its Grove
-# port and USB-C are on the same end, the USB-C stacked over the Grove (Matt,
-# on the part, 2026-10-01), so both plugs come straight off the bottom edge.
-# make_atom_fp.py puts the footprint origin mid-body across, with the Grove
-# edge 9.36 mm below it.
+# The Atom is centred on the bottom edge, its body 0.6 mm inside it. Its
+# Grove port and USB-C are on the same end, the USB-C stacked over the Grove
+# (Matt, on the part, 2026-10-01), so both plugs come straight off the
+# bottom edge, between the two bottom corner holes. make_atom_fp.py puts the
+# footprint origin mid-body across, with the Grove edge 9.36 mm below it.
 ATOM_INSET = 0.6
-ATOM_X = BOARD_W - ATOM_INSET - 12.0
+ATOM_X = BOARD_W / 2.0
 ATOM_Y = BOARD_H - ATOM_INSET - 9.36
 FILLET = 3.0
 OUT = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
@@ -156,67 +157,68 @@ def lib_path(lib):
 # Duplicate keys (the two {+3V3, GND} 100nF) are taken in table order, which
 # is the schematic's order: CAN first, then GPS.
 #
-# The back carries the logo over x 10.4..40.4, y 19.05..53.75 (LOGO_POS),
-# so every through-hole part sits outside that box: the harness terminal on
-# the left edge, the test points in the gap between the GPS and the Atom.
-# Only SMD parts go on the front over it.
+# The logo's ink is centred over the Atom at LOGO_POS, about x 19.6..46.7,
+# y 18.6..47.6 on the back: between the MP1584's pins above and the Atom's
+# header pins below. No through-hole pad sits in that box, so the probe pads
+# are on the right and VBAT's is under the terminal; only SMD parts go on the
+# front over it.
 #
 # The Atom stands 2.5 mm up on its header's spacer, so its courtyard is its
 # whole body. The GPS stands about 11 mm up on its socket and its courtyard
-# is the socket alone; C9 / C10 and the corner hole sit under its board.
-LOGO_POS = (25.4, 36.4)
+# is the socket alone; C9 / C10 and the top-right hole sit under its board.
+LOGO_POS = (ATOM_X, 33.5)
 PLACE = [
     # sheet, value, pad nets (None = any), (x, y, rot)
-    # -- 12 V in: terminal on the left edge, wires entering from the left.
-    # XY308 at 270: pins run down from pin 1, courtyard 3.92 mm toward the
-    # wire entry and 3.62 toward the body's back.
-    ("Carrier", "Car",         None,              ( 6.0, 34.0, 270)),
-    ("Carrier", "0.5A",        None,              (17.0, 34.0,   0)),
-    ("Carrier", "SS34", {"VBAT_FUSED", "VBAT_F"}, (17.0, 28.5,   0)),
-    ("Carrier", "SMCJ26A",     None,              (15.0, 22.5,   0)),
+    # -- 12 V in: terminal on the left edge, its four pins centred on the
+    # board's height. XY308 at 270: pins run down from pin 1, courtyard
+    # 3.92 mm toward the wire entry and 3.62 toward the body's back.
+    ("Carrier", "Car",         None,              ( 6.0, BOARD_H / 2.0 - 3.81, 270)),
+    ("Carrier", "0.5A",        None,              (18.0, 28.3,   0)),
+    ("Carrier", "SS34", {"VBAT_FUSED", "VBAT_F"}, (18.0, 33.5,   0)),
+    ("Carrier", "SMCJ26A",     None,              (15.5, 22.0,   0)),
     ("Carrier", "10uF 50V",    None,              ( 4.5, 21.5,  90)),
-    ("Carrier", "100nF 50V",   None,              ( 4.5, 26.0,  90)),
-    ("Carrier", "VBAT_F",      None,              ( 8.0, 29.0,   0)),
+    ("Carrier", "100nF 50V",   None,              ( 8.0, 21.5,  90)),
+    ("Carrier", "VBAT_F",      None,              ( 6.0, 41.5,   0)),
     # -- the buck, IN on the left (VBAT_F side), OUT on the right
-    ("Carrier", "MP1584 buck", None,              (19.0, 10.0,   0)),
-    ("Carrier", "22uF 16V",  {"+5V", "GND"},      (33.0, 14.5,  90)),
-    ("Carrier", "100nF 16V", {"+5V", "GND"},      (33.0,  9.5,  90)),
-    ("Carrier", "SS34",      {"+5V", "+5V_ATOM"}, (37.0, 12.5,  90)),
-    ("Carrier", "22uF 16V",  {"+5V_ATOM", "GND"}, (40.2, 14.5,  90)),
-    ("Carrier", "100nF 16V", {"+5V_ATOM", "GND"}, (40.2,  9.5,  90)),
-    ("Carrier", "5V tap",      None,              (33.3,  3.5,   0)),
-    ("Carrier", "GND tap",     None,              (36.6,  3.5,   0)),
-    ("Carrier", "3V3 tap",     None,              (39.9,  3.5,   0)),
-    ("Carrier", "GND tap",     None,              (57.0, 20.8,   0)),
+    ("Carrier", "MP1584 buck", None,              (19.5,  9.8,   0)),
+    ("Carrier", "22uF 16V",  {"+5V", "GND"},      (33.5, 14.0,  90)),
+    ("Carrier", "100nF 16V", {"+5V", "GND"},      (33.5,  9.0,  90)),
+    ("Carrier", "SS34",      {"+5V", "+5V_ATOM"}, (37.5, 12.0,  90)),
+    ("Carrier", "22uF 16V",  {"+5V_ATOM", "GND"}, (41.5, 14.0,  90)),
+    ("Carrier", "100nF 16V", {"+5V_ATOM", "GND"}, (41.5,  9.0,  90)),
+    ("Carrier", "5V tap",      None,              (34.0,  3.5,   0)),
+    ("Carrier", "GND tap",     None,              (37.5,  3.5,   0)),
+    ("Carrier", "3V3 tap",     None,              (41.0,  3.5,   0)),
+    ("Carrier", "GND tap",     None,              (44.5,  3.5,   0)),
     # -- CAN, SMD only, over the logo. U2 turned 180 so CANH / CANL face the
     # terminal and D / R face the Atom.
-    ("Carrier", "PESD1CAN",    None,              (17.0, 40.5,   0)),
-    ("Carrier", "SN65HVD230",  None,              (25.0, 40.0, 180)),
-    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (31.0, 39.4,  90)),
-    ("Carrier", "0R",          None,              (22.0, 45.5,   0)),
-    ("Carrier", "62R", {"CANH", "CAN_SPLIT"},     (22.0, 34.5,   0)),
-    ("Carrier", "62R", {"CAN_SPLIT", "CANL"},     (26.5, 34.5,   0)),
-    ("Carrier", "4.7nF 50V",   None,              (31.0, 34.5,   0)),
-    # -- probe points, in the gap between the GPS socket and the Atom
-    ("Carrier", "CANH",        None,              (42.0, 25.5,   0)),
-    ("Carrier", "CANL",        None,              (45.5, 25.5,   0)),
-    ("Carrier", "G39",         None,              (49.0, 25.5,   0)),
-    ("Carrier", "GPS_PPS",     None,              (52.5, 25.5,   0)),
+    ("Carrier", "PESD1CAN",    None,              (24.0, 31.5,   0)),
+    ("Carrier", "SN65HVD230",  None,              (30.5, 31.0, 180)),
+    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (37.0, 31.0,  90)),
+    ("Carrier", "0R",          None,              (28.5, 36.5,   0)),
+    ("Carrier", "62R", {"CANH", "CAN_SPLIT"},     (26.0, 25.0,   0)),
+    ("Carrier", "62R", {"CAN_SPLIT", "CANL"},     (30.5, 25.0,   0)),
+    ("Carrier", "4.7nF 50V",   None,              (35.0, 25.0,   0)),
+    # -- probe points, a row on the right under the GPS
+    ("Carrier", "CANH",        None,              (50.0, 23.5,   0)),
+    ("Carrier", "CANL",        None,              (53.5, 23.5,   0)),
+    ("Carrier", "G39",         None,              (57.0, 23.5,   0)),
+    ("Carrier", "GPS_PPS",     None,              (60.5, 23.5,   0)),
     # -- the Atom, and the GPS turned 180 so its board runs up from the
     # socket and the u.FL lands 3 mm from the top edge
     ("Carrier", "AtomS3R",     None,              (ATOM_X, ATOM_Y, 0)),
-    ("Carrier", "MAX-M10S",    None,              (53.5, 15.7, 180)),
-    ("Carrier", "10uF 16V",    None,              (58.5, 11.5,  90)),
-    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (58.5, 16.5,  90)),
+    ("Carrier", "MAX-M10S",    None,              (63.6, 15.7, 180)),
+    ("Carrier", "10uF 16V",    None,              (62.5,  9.8,  90)),
+    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (59.0,  9.8,  90)),
     ("Carrier", "RYAN logo",   None,              (LOGO_POS[0], LOGO_POS[1], 0)),
 ]
 
-# Mounting holes. The bottom-right corner is the Atom's, so the fourth hole
-# is on the right edge between the GPS and the Atom; the top-right one sits
-# under the GPS board's free corner (11 mm of air over a 3 mm screw head)
-# and backs the u.FL when the antenna is pressed on. An M3 washer is 6.98 mm
-# across.
-HOLES = [(3.5, 3.5), (3.5, 51.5), (58.5, 3.5), (58.5, 26.0)]
+# Mounting holes, one in each corner, 3.5 mm in: a 59 x 57 mm rectangle. The
+# top-right one sits under the GPS board's free corner (11 mm of air over a
+# 3 mm screw head) and backs the u.FL when the antenna is pressed on; unplug
+# the GPS to reach it. An M3 washer is 6.98 mm across.
+HOLES = [(3.5, 3.5), (3.5, BOARD_H - 3.5), (BOARD_W - 3.5, 3.5),
+         (BOARD_W - 3.5, BOARD_H - 3.5)]
 
 # Silkscreen for the screw terminal, keyed by the net on the pad. Whoever
 # is under the dash with a crimp tool has the board in one hand and no
@@ -239,8 +241,8 @@ TP_LABELS = {
 }
 SMALL_H = 0.8
 
-TITLE = ("ATOMS3R CARRIER", "rev A  2026")
-TITLE_POS = (24.0, 49.5)            # under the CAN block, over the logo
+TITLE = ("ATOMS3R", "CARRIER", "rev A  2026")
+TITLE_POS = (52.1, 46.0)            # right of the Atom, above the corner hole
 TITLE_PITCH = 2.2
 
 

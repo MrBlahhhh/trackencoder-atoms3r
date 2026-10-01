@@ -1,6 +1,6 @@
 # AtomS3R carrier — PCB
 
-Status: **rev A routed and exported, not ordered.** 62 × 55 mm, two layers, kicad-cli DRC at every
+Status: **rev A routed and exported, not ordered.** 66 × 64 mm, two layers, kicad-cli DRC at every
 severity 0 violations and 0 unconnected, every module pad checked against the part and the firmware
 (`gen/audit_modules.py`). The fab package is in `fab/`. What stands between this and an order is under
 [Before ordering](#before-ordering).
@@ -22,30 +22,35 @@ copy it from the R53 tree.
 
 ![top](docs/board-top.png) ![bottom](docs/board-bottom.png)
 
+Layout set by Matt, 2026-10-01: the Atom centred on the bottom edge, a mounting hole in every corner, the
+harness terminal centred on the left side.
+
 | Where (top view) | What |
 |---|---|
+| corners | M3 holes at 3.5 mm in, a 59 × 57 mm rectangle |
+| bottom centre | the AtomS3R, Grove end 0.6 mm inside the bottom edge. Its USB-C is on the same end, stacked over the Grove port, so both plugs leave the bottom edge between the two bottom holes |
+| left edge | the harness terminal, centred top to bottom, wires entering from the left: `+12V`, `GND`, `CANH`, `CANL`; the `VBAT` probe pad under it |
 | top left | MP1584 on its pins, IN on the left, OUT on the right, `+`/`−` printed beside every pair |
-| left edge | the harness terminal, wires entering from the left: `+12V`, `GND`, `CANH`, `CANL` |
-| between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps, a `VBAT` test pad |
-| top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` taps |
-| top right | MAX-M10S socket; the GPS board stands over the corner, u.FL 3 mm from the top edge |
-| bottom right | the AtomS3R, Grove end 0.6 mm inside the bottom edge, right side 0.6 mm inside the right edge. Its USB-C is on the same end, stacked over the Grove port, so both plugs leave the bottom edge |
+| between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps |
+| top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` / `GND` taps |
+| top right | MAX-M10S socket; the GPS board stands over the corner, u.FL 3 mm from the top edge, its two bypass caps under it |
 | centre | SN65HVD230, PESD1CAN, the not-fitted split termination |
-| between GPS and Atom | `CANH`, `CANL`, `G39`, `PPS` probe pads, a second `GND` tap, a mounting hole |
-| back | the RYAN shield, 27 × 29 mm of ink |
+| right | `CANH`, `CANL`, `G39`, `PPS` probe pads under the GPS; the title beside the Atom |
+| back | the RYAN shield, 27 × 29 mm of ink, centred over the Atom |
 
-Mounting holes, M3: (3.5, 3.5), (3.5, 51.5), (58.5, 3.5), (58.5, 26.0) mm from the top-left corner. The
-bottom-right corner is the Atom's, so the fourth hole is on the right edge between the GPS and the Atom.
-The top-right one sits under the GPS board's free corner, with 11 mm of air over the screw head, and backs
-the u.FL when the antenna is pressed on. Unplug the GPS to reach that screw.
+The top-right hole sits under the GPS board's free corner, with 11 mm of air over the screw head, and
+backs the u.FL when the antenna is pressed on. Unplug the GPS to reach that screw.
 
-No through-hole pad sits behind the logo, which is why the terminal is on the left edge and the probe pads
-are up by the GPS, and a no-via rule area over it keeps the router from drilling through the print. The
-six SMD ground pads over it reach ground through routed tracks: with the pours deleted the board is still
-0 unconnected.
+No through-hole pad sits behind the logo, which is why the probe pads are on the right and the `VBAT` pad
+is under the terminal, and a no-via rule area over it keeps the router from drilling through the print.
+The five SMD ground pads over it reach ground through routed tracks: with the pours deleted the board is
+still 0 unconnected.
 
-Rails, from `gen/audit_routes.py` on the routed copper: `+5V_ATOM` drops 56 mV from D3 to the Atom at
-1.05 A, everything else under 15 mV.
+Rails, from `gen/audit_routes.py` on the routed copper: `+5V_ATOM` drops 43 mV from D3 to the Atom at
+1.05 A, everything else under 20 mV.
+
+`fab/assembly-top.png` is the build picture: every part called out, which way round in red
+(`gen/export_assembly_sheet.py`).
 
 ## What plugs in
 
