@@ -781,8 +781,14 @@ C(cn, "4.7nF 50V", "CAN_SPLIT", "GND",
   note="NOT FITTED. Split-termination common-mode cap")
 
 # The pair runs the length of the car. One SOT-23 holds both lines to ground.
-part(cn, "D", "Device:D_TVS_Dual_ACA", "PESD1CAN", SOT23,
-     {"1": "CANH", "2": "GND", "3": "CANL"}, mpn="PESD1CAN",
+# Pin 3 is the common node, pins 1 and 2 the lines: Nexperia's datasheet
+# (Table 2) and UMW's for C2687121 both draw it so. The R53 and socketed
+# boards this was copied from use D_TVS_Dual_ACA (common on pin 2) with GND on
+# 2 and CANL on 3, which ties CANL to the common node and clamps CANH only
+# against CANL, never against ground. The bus works either way, so it never
+# showed.
+part(cn, "D", "Device:D_TVS_Dual_AAC", "PESD1CAN", SOT23,
+     {"1": "CANH", "2": "CANL", "3": "GND"}, mpn="PESD1CAN",
      note="Two TVS with a common ground, sized for CAN's common-mode range so "
           "it clamps transients without loading the bus", lcsc="C2687121")
 

@@ -18,6 +18,9 @@ Stages, in order:
   8. finish_routing.py  a second go at any tie the router undid
   9. maze_route.py      rip up and re-route whatever is still open
  10. tidy_silk.py       shrink and shuffle the reference designators
+ 11. verify_connected   fail on any DRC error or unconnected item
+ 12. audit_modules.py   fail if a module's pads disagree with the part or
+                        the firmware
 
 Stage 9 is what finishes the board.  An autorouter routes the easy nets
 first and fences the awkward ones in, and the last few connections are
@@ -183,6 +186,10 @@ def main():
     # claim success while anything is open.
     run([py, os.path.join(HERE, "verify_connected.py")],
         "final connectivity gate")
+    # Connected is not the same as right: a module footprint with its pins in
+    # the wrong order routes, connects and passes DRC.
+    run([py, os.path.join(HERE, "audit_modules.py")],
+        "module pins against the parts and the firmware")
 
 
 if __name__ == "__main__":

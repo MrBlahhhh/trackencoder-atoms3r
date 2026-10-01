@@ -70,12 +70,12 @@ DIODE_EXPECT = {
     # D3, back-feed block: cathode to the Atom's 5V pin, anode to the buck, so
     # a laptop on the Atom's USB-C cannot drive the carrier's +5V.
     "SS34":     [("VBAT_F", "VBAT_FUSED"), ("+5V_ATOM", "+5V")],
-    # Not a two-pin diode: PESD1CAN is two TVS sharing a middle GND pin, so
-    # the pair below is (pin 1, pin 2) and not (cathode, anode). Pin 1 on
-    # CANH, pin 2 the common ground; pin 3 takes CANL. It is symmetric between
-    # 1 and 3, so the only way to fit it wrong is to rotate it and put ground
-    # on a bus line -- which this catches.
-    "PESD1CAN": [("CANH", "GND")],
+    # Not a two-pin diode: PESD1CAN is two TVS joined at pin 3, so the pair
+    # below is (pin 1, pin 2), the two bus lines, and not (cathode, anode).
+    # Pin 3 is the common node and goes to GND (Nexperia Table 2; UMW's sheet
+    # for C2687121 draws the same). Symmetric between 1 and 2, so either line
+    # order is fine; ground on 1 or 2 is the fault this catches.
+    "PESD1CAN": [("CANH", "CANL"), ("CANL", "CANH")],
 }
 
 # BAT54S is a *series* pair in SOT-23: pin 1 = anode of D1, pin 3 = the common
@@ -199,6 +199,8 @@ def main():
         pin1 = pins.get(ref, {}).get("1", "?")
         if value.startswith("BAT54S"):
             note = "pin 1 = lower anode"   # SOT-23 series pair, no cathode band
+        elif value == "PESD1CAN":
+            note = "pin 1 = a bus line, pin 3 the common"
         elif re.fullmatch(r"D\d+", ref):
             note = "pin 1 = cathode (band)"
         elif "CP_Elec" in fp:

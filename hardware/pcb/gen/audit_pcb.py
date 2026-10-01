@@ -77,18 +77,19 @@ RAIL_CURRENT = {
     # F1 is a JK-nSMD050-30: holds 0.5 A, trips at 1.0 A. The copper on the
     # harness side has to survive the trip current, because between hold and
     # trip a polyfuse may sit there indefinitely without clearing.
-    "OBD_VBAT":   1.00,   # J1 pin 1 to F1 -- the segment ahead of the fuse
+    "VBAT_IN":    1.00,   # J1 pin 1 to F1 -- the segment ahead of the fuse
     "VBAT_FUSED": 1.00,   # F1 to D1
-    "VBAT_F":     1.00,   # D1 to the buck, the L9637D and the K-line pull-up
+    "VBAT_F":     1.00,   # D1 to the buck and its clamp
     # What F1's HOLD current can sustain through the buck: 0.5 A at 12 V, about
     # 85 % efficient, is 1.02 A at 5 V. That is the ceiling on this rail no
     # matter what is hung off it.
     "+5V":        1.05,
-    # The XIAO's own LDO, reached back through the socket. It carries the
-    # ESP32-S3 and the CAN transceiver and is good for about 0.7 A.
-    "+3V3":       0.70,
-    # AMS1117 to the microSD module. The card's write peaks are the load.
-    "EXT_3V3":    0.50,
+    # D3 to the Atom: all of +5V, including the shift light, which the Atom
+    # passes through to its Grove port.
+    "+5V_ATOM":   1.05,
+    # The Atom's own 3V3, out to the MAX-M10S (about 25 mA tracking) and the
+    # SN65HVD230 (17 mA max, dominant). 0.2 A is double the two together.
+    "+3V3":       0.20,
     # Return for the +5V ceiling above.
     "GND":        1.05,
 }
@@ -99,11 +100,7 @@ RAIL_CURRENT = {
 # how OBD_VBAT, the segment between the terminal and the fuse, went unchecked
 # until 2026-09-03. It was correct at 0.6 mm, by luck of the netclass pattern
 # rather than by anything having looked.
-POWER_NOT_A_RAIL = {
-    "LED_DOUT": "WS2812B data through R9. In the Power class for a fat, "
-                "robust run to the screw terminal, not because it carries "
-                "current -- a data line draws milliamps.",
-}
+POWER_NOT_A_RAIL = {}
 
 # Pads that sit on a rail without being supplied by it. The board file carries
 # no pin names -- gen/generate_pcb.py builds footprints from pad numbers alone
@@ -127,29 +124,7 @@ NOT_SUPPLY = {
 # examined nothing.
 DISSIPATION = {
     "MP1584":  0.30,   # switching module, ~90 % at the 0.7 A this board draws
-    "AMS1117": 0.35,   # LINEAR: (5.0 - 3.3) x 0.2 A sustained. See note.
 }
-
-# The AMS1117 is the one part here whose heat is a design decision rather than
-# a rounding error. It is a linear regulator dropping 1.7 V, so every milliamp
-# the card draws becomes heat in a SOT-223 with 78 mm2 of copper and no
-# thermal vias. The number that matters is the sustained current:
-#
-#     100 mA   0.17 W   ~13 C rise    idle / slow logging
-#     200 mA   0.35 W   ~26 C rise    <- budgeted here, SPI write bursts
-#     500 mA   0.85 W   ~65 C rise    OVER BUDGET in a hot car
-#
-# 200 mA is the honest worst case for a microSD in SPI mode. 500 mA was the
-# first figure in this table and it made the audit shout; the fix for that is
-# not a bigger heatsink, it is not asking a thermal check a question about a
-# current the part will not see. RAIL_CURRENT still budgets EXT_3V3 at 0.5 A
-# because copper width is free margin and heat is not.
-#
-# The crossover is the useful fact: this rail has roughly 300 mA of headroom
-# before the SOT-223 becomes the limit. Do not hang a GPS or an IMU on
-# EXT_3V3 without redoing this sum -- add a second regulator, or feed the new
-# part from +5V and let it make its own 3.3 V.
-
 
 def ipc_width_needed(current, dt, inner):
     """Minimum track width in mm for `current` at `dt` rise (IPC-2221)."""
@@ -416,27 +391,14 @@ def main():
 
     # -------------------------------------------------- 2. antenna keepout ----
     head("2. ESP32 antenna keepout")
-    # Settled, and the answer is that this board does not need one.
-    #
-    # The parent board carried this as an open item because a DevKitC-1 has
-    # an onboard PCB antenna and copper under it detunes the radio -- but
-    # which end of the module it sat over could not be established without
-    # Espressif's DXF.
-    #
-    # The XIAO is a different case. Opening Seeed's own KiCad PCB for the
-    # part and asking it for its antenna gives ANT1 = U.FL-R-SMT-1, a
-    # CONNECTOR, at (4.04, 19.41) in module coordinates. The XIAO radiates
-    # from an external antenna on a pigtail, not from copper on the module,
-    # so ground plane under the module does not detune anything -- and
-    # cutting a hole in the plane to protect an antenna that is not there
-    # would remove return path this board does need, under the CAN pair.
-    #
-    # What DOES matter is mechanical: the U.FL sits on top of the module,
-    # which is itself ~8.5 mm up on the sockets, so nothing on this board
-    # can foul it. That is checked by the courtyard rules, not here.
-    print("    not required: the XIAO's antenna is external, on a U.FL at")
-    print("    module (4.04, 19.41) -- confirmed from Seeed's own PCB file.")
-    print("    No copper is removed for an antenna that is not on the module.")
+    # OPEN. The AtomS3R's antenna is inside the unit, and where in it is not
+    # established: M5Stack publish the shell, not the PCB. The unit's bottom
+    # face sits on the header spacer, 2.5 mm over this board's GND pour.
+    # Nothing is cut from the pour for it yet; if the antenna turns out to be
+    # at the far (non-Grove) end, a pour keepout under the top 9 mm of the
+    # body costs nothing, since no pad sits there.
+    print("    OPEN: AtomS3R antenna position inside the unit not established.")
+    print("    The unit sits 2.5 mm over the GND pour; nothing removed for it.")
     # ----------------------------------------------------- 3. decoupling ----
     head("3. Decoupling cap distance to the pin it bypasses")
     planes = {z.GetNetname() for z in board.Zones()
