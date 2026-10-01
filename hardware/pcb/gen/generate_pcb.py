@@ -15,17 +15,18 @@ table does not name stops the build.
 Layout, top view:
 
   - corners:       an M3 hole in each (Matt, 2026-10-01)
-  - bottom centre: the AtomS3R, Grove end at the bottom edge; its USB-C is on
-                   the same end, stacked over the Grove port
-  - left edge:     the harness terminal, centred top to bottom, wires
-                   entering from the left; the 12 V front end beside it
+  - bottom edge:   every cable (Matt, 2026-10-01), so the housing has one
+                   wall of openings: the harness terminal left of the Atom,
+                   the AtomS3R centred with its Grove port and USB-C (same
+                   end, stacked) at the edge, the spare terminal right of it
+  - left:          the fuse and reverse block just above the harness
+                   terminal, the clamp and input caps up by the buck
   - top left:      the MP1584 on its pins, IN on the left, OUT on the right
   - top middle:    the 5 V output caps, the back-feed Schottky, four taps
   - right:         the MAX-M10S socket, its board standing below the
                    top-right hole so a driver reaches every screw
   - centre:        the CAN transceiver and its clamp, SMD only
-  - right edge:    the spare terminal (3V3, G39, GND), centred, wires
-                   entering from the right; the probe pads under it
+  - right:         the title, and the probe pads above the spare terminal
   - back:          the RYAN shield, centred over the Atom, behind the
                    SMD-only middle of the board
   - two layers:    a GND pour on each side, every rail as tracks
@@ -64,6 +65,9 @@ BOARD_H = 64.0
 ATOM_INSET = 0.6
 ATOM_X = BOARD_W / 2.0
 ATOM_Y = BOARD_H - ATOM_INSET - 9.36
+# Both screw terminals' pin rows: their silk reaches 4.13 mm below the row,
+# so this keeps it 2.4 mm inside the bottom edge.
+TERM_Y = BOARD_H - 6.5
 FILLET = 3.0
 OUT = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 PRO = os.path.join(PROJ, "atoms3r-carrier.kicad_pro")
@@ -170,12 +174,15 @@ def lib_path(lib):
 LOGO_POS = (ATOM_X, 33.5)
 PLACE = [
     # sheet, value, pad nets (None = any), (x, y, rot)
-    # -- 12 V in: terminal on the left edge, its four pins centred on the
-    # board's height. XY308 at 270: pins run down from pin 1, courtyard
-    # 3.92 mm toward the wire entry and 3.62 toward the body's back.
-    ("Carrier", "Car",         None,              ( 6.0, BOARD_H / 2.0 - 3.81, 270)),
-    ("Carrier", "0.5A",        None,              (18.0, 28.3,   0)),
-    ("Carrier", "SS34", {"VBAT_FUSED", "VBAT_F"}, (18.0, 33.5,   0)),
+    # -- 12 V in: terminal on the bottom edge, centred between the
+    # bottom-left hole and the Atom. XY308 at 0: pins run right from pin 1,
+    # wires enter from the bottom edge; courtyard 2.04 mm past the end pins,
+    # 3.62 mm up and 3.92 mm down from the row. The fuse and the reverse
+    # block sit right above it so the unfused 12 V trace is short; their
+    # names leave room for the terminal's labels, which stand 4.5 mm tall.
+    ("Carrier", "Car",         None,              (10.06, TERM_Y,  0)),
+    ("Carrier", "0.5A",        None,              (14.0, 46.5,   0)),
+    ("Carrier", "SS34", {"VBAT_FUSED", "VBAT_F"}, (14.0, 42.0,   0)),
     ("Carrier", "SMCJ26A",     None,              (15.5, 22.0,   0)),
     ("Carrier", "10uF 50V",    None,              ( 4.5, 21.5,  90)),
     ("Carrier", "100nF 50V",   None,              ( 8.0, 21.5,  90)),
@@ -212,10 +219,9 @@ PLACE = [
     ("Carrier", "10uF 16V",    None,              (62.5, 17.6,  90)),
     ("Carrier", "100nF 16V", {"+3V3", "GND"},     (59.0, 17.6,  90)),
     ("Carrier", "RYAN logo",   None,              (LOGO_POS[0], LOGO_POS[1], 0)),
-    # -- the spare terminal on the right edge, mirroring the harness one:
-    # at 90 the wires enter from the right and the pins run up from pin 1,
-    # centred on the board's height.
-    ("Carrier", "Spare",       None,              (BOARD_W - 6.0, BOARD_H / 2.0 + 2.54, 90)),
+    # -- the spare terminal on the bottom edge, centred between the Atom
+    # and the bottom-right hole, the same way round as the harness one.
+    ("Carrier", "Spare",       None,              (49.6, TERM_Y,  0)),
 ]
 
 # Mounting holes, one in each corner, 3.5 mm in: a 59 x 57 mm rectangle,
@@ -236,10 +242,8 @@ PAD_LABELS = {
     "+3V3":      "3V3",
     "SPARE_G39": "G39",
 }
-# The harness terminal's names to its right, the spare terminal's to its
-# left: each set reads away from the edge its wires come in from.
-LABEL_X = 10.2           # 0.6 mm right of the harness terminal's courtyard
-LABEL_X_RIGHT = BOARD_W - 10.2
+# Four characters at 1.0 mm is wider than the 2.54 mm pitch, so the names
+# stand on end, one per pad, reading up from just above the terminal body.
 LABEL_H = 1.0
 
 # The test points, named above each -- the designator is hidden, the net is
@@ -251,7 +255,7 @@ TP_LABELS = {
 SMALL_H = 0.8
 
 TITLE = ("ATOMS3R", "CARRIER", "rev A  2026")
-TITLE_POS = (52.1, 48.0)            # right of the Atom, above the corner hole
+TITLE_POS = (58.5, 30.0)            # right edge, between the GPS and the probe pads
 TITLE_PITCH = 2.2
 
 
@@ -550,23 +554,20 @@ def main():
     plane(pcbnew.F_Cu, "GND")
 
     # --- silkscreen: labels, title ------------------------------------------
-    # Left-justified at one x, so the terminal's names line up whatever
-    # their length.
+    # Rotated 90 with left justification, the anchor is the foot of the text
+    # and it reads upward from there: every name shares a baseline 0.35 mm
+    # above the terminal's courtyard, whatever its length.
     labelled = 0
     for fp in board.GetFootprints():
         fpid = str(fp.GetFPIDAsString())
         if "TerminalBlock" in fpid:
-            on_right = pcbnew.ToMM(fp.GetPosition().x) > W / 2.0
+            foot_y = pcbnew.ToMM(courtyard_box(fp).GetTop()) - 0.35
             for pad in fp.Pads():
                 name = PAD_LABELS.get(pad.GetNetname())
                 if not name:
                     continue
-                if on_right:
-                    silk(name, LABEL_X_RIGHT, pcbnew.ToMM(pad.GetPosition().y),
-                         justify=pcbnew.GR_TEXT_H_ALIGN_RIGHT)
-                else:
-                    silk(name, LABEL_X, pcbnew.ToMM(pad.GetPosition().y),
-                         justify=pcbnew.GR_TEXT_H_ALIGN_LEFT)
+                silk(name, pcbnew.ToMM(pad.GetPosition().x), foot_y,
+                     angle=90, justify=pcbnew.GR_TEXT_H_ALIGN_LEFT)
                 labelled += 1
         elif fp.GetReference().startswith("TP"):
             for pad in fp.Pads():

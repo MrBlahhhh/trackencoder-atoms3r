@@ -55,10 +55,10 @@ NO_CALLOUT_PREFIXES = ("TP", "H", "LOGO")
 # is left of centre, D3's is below, U2's bottom right, D4 has pins 1 and 2 on
 # the left and 3 alone on the right.
 LABEL = {
-    "J1":  ("J1", "Harness terminal, 4-way", "WIRES FROM LEFT, +12V AT TOP"),
+    "J1":  ("J1", "Harness terminal, 4-way", "WIRES FROM BOTTOM, +12V LEFT"),
     "J2":  ("J2", "AtomS3R: 1x5 + 1x4 male headers", "SCREEN UP, GROVE TO BOTTOM"),
     "J3":  ("J3", "MAX-M10S: 1x5 female socket", "MODULE DOWN, V ON SQUARE"),
-    "J4":  ("J4", "Spare terminal, 3-way", "WIRES FROM RIGHT, GND AT TOP"),
+    "J4":  ("J4", "Spare terminal, 3-way", "WIRES FROM BOTTOM, 3V3 LEFT"),
     "U1":  ("U1", "MP1584 buck module", "COMPONENTS UP, IN LEFT"),
     "U2":  ("U2", "SN65HVD230 CAN xcvr", "PIN 1 BOTTOM RIGHT"),
     "D1":  ("D1", "SS34 reverse block", "BAND LEFT"),

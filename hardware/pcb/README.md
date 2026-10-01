@@ -28,15 +28,15 @@ harness terminal centred on the left side.
 | Where (top view) | What |
 |---|---|
 | corners | M3 holes at 3.5 mm in, a 59 × 57 mm rectangle |
-| bottom centre | the AtomS3R, Grove end 0.6 mm inside the bottom edge. Its USB-C is on the same end, stacked over the Grove port, so both plugs leave the bottom edge between the two bottom holes |
-| left edge | the harness terminal, centred top to bottom, wires entering from the left: `+12V`, `GND`, `CANH`, `CANL`; the `VBAT` probe pad under it |
+| bottom edge | every cable, so the housing needs one wall of openings (Matt, 2026-10-01): the harness terminal J1 (`+12V`, `GND`, `CANH`, `CANL`), the AtomS3R's Grove port and USB-C (same end, stacked), the spare terminal J4 (`3V3`, `G39`, `GND`). Wires enter both terminals from below |
+| bottom centre | the AtomS3R, Grove end 0.6 mm inside the bottom edge, between the two terminals |
+| left | the fuse and reverse block just above J1, the `VBAT` probe pad beside them |
 | top left | MP1584 on its pins, IN on the left, OUT on the right, `+`/`−` printed beside every pair |
 | between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps |
 | top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` / `GND` taps |
 | right | MAX-M10S socket, the GPS board standing below the top-right hole with its u.FL facing up and its two bypass caps under it |
 | centre | SN65HVD230, PESD1CAN |
-| right edge | the spare terminal J4, centred top to bottom, wires entering from the right: `3V3`, `G39`, `GND` |
-| right of the Atom | `CANH`, `CANL`, `G39`, `PPS` probe pads under the spare terminal, and the title |
+| right | the title, then the `CANH`, `CANL`, `G39`, `PPS` probe pads above J4 |
 | back | the RYAN shield, 27 × 29 mm of ink, centred over the Atom |
 
 All four holes are clear of the modules, so the board screws in and out of its box fully built. The GPS
