@@ -151,9 +151,8 @@ carries both patterns; whichever one the module's holes line up with is the foot
 
 ## Before ordering
 
-- **The fit test, printed and checked**, for the MP1584 (14.04 / 8.96 drawn; 13.08 / 8.00 is the
-  alternative) and the AtomS3R (15.24 drawn; 16.0 the alternative). The board is drawn with the first
-  of each.
+- ~~The fit test~~ **Done (Matt, 2026-10-01):** printed at 100 %, the MP1584's holes line up on
+  pattern A (14.04 / 8.96) and the AtomS3R's on 15.24 mm rows. Both are what the board is drawn with.
 - **Which side of the AtomS3R the USB-C is on.** The Atom's right side is at the board edge. If the port
   is on the left, mirror the column: the Atom's left side then faces SMD parts only, so a plug would fit
   over them, but an enclosure wall cannot reach it there.
