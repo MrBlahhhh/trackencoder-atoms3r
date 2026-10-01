@@ -1,10 +1,51 @@
 # AtomS3R carrier — PCB
 
-Status: **design not started.** The pipeline in `gen/` is a copy of the R53 K-line + CAN carrier's
-(`R53_Mini_Kline_Canbus_Logger_Shiftlight/hardware/pcb`, 2026-10-01), byte-identical, with its gates
-intact: the transistor pinout table, the connectivity gate at the end of `build_board.py`, plane
-stripping in `export_dsn.py`, and the numeric KiCad finder. `generate_schematic.py`, `generate_pcb.py`,
-the footprint makers and `symbols/R53.kicad_sym` still describe the R53 board and get replaced here.
+Status: **rev A routed and exported, not ordered.** 62 × 55 mm, two layers, kicad-cli DRC at every
+severity 0 violations and 0 unconnected, every module pad checked against the part and the firmware
+(`gen/audit_modules.py`). The fab package is in `fab/`. What stands between this and an order is under
+[Before ordering](#before-ordering).
+
+The pipeline in `gen/` is the R53 K-line + CAN carrier's (`R53_Mini_Kline_Canbus_Logger_Shiftlight/hardware/pcb`,
+copied 2026-10-01) with this board's tables, footprints and audits in it. Build from the tables:
+
+```
+python gen/generate_schematic.py && python gen/tidy_sch_text.py && python gen/validate.py
+python gen/build_board.py --freerouting freerouting.jar
+python gen/export_fab.py
+```
+
+`build_board.py` ends with two gates: `verify_connected.py` (any DRC error or unconnected item fails the
+build) and `audit_modules.py` (any module pad on the wrong net fails it). `freerouting.jar` is gitignored;
+copy it from the R53 tree.
+
+## Board
+
+![top](docs/board-top.png) ![bottom](docs/board-bottom.png)
+
+| Where (top view) | What |
+|---|---|
+| top left | MP1584 on its pins, IN on the left, OUT on the right, `+`/`−` printed beside every pair |
+| left edge | the harness terminal, wires entering from the left: `+12V`, `GND`, `CANH`, `CANL` |
+| between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps, a `VBAT` test pad |
+| top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` taps |
+| top right | MAX-M10S socket; the GPS board stands over the corner, u.FL 3 mm from the top edge |
+| bottom right | the AtomS3R, Grove end 0.6 mm inside the bottom edge, right side 0.6 mm inside the right edge |
+| centre | SN65HVD230, PESD1CAN, the not-fitted split termination |
+| between GPS and Atom | `CANH`, `CANL`, `G39`, `PPS` probe pads, a second `GND` tap, a mounting hole |
+| back | the RYAN shield, 27 × 29 mm of ink |
+
+Mounting holes, M3: (3.5, 3.5), (3.5, 51.5), (58.5, 3.5), (58.5, 26.0) mm from the top-left corner. The
+bottom-right corner is the Atom's, so the fourth hole is on the right edge between the GPS and the Atom.
+The top-right one sits under the GPS board's free corner, with 11 mm of air over the screw head, and backs
+the u.FL when the antenna is pressed on. Unplug the GPS to reach that screw.
+
+No through-hole pad sits behind the logo, which is why the terminal is on the left edge and the probe pads
+are up by the GPS, and a no-via rule area over it keeps the router from drilling through the print. The
+six SMD ground pads over it reach ground through routed tracks: with the pours deleted the board is still
+0 unconnected.
+
+Rails, from `gen/audit_routes.py` on the routed copper: `+5V_ATOM` drops 56 mV from D3 to the Atom at
+1.05 A, everything else under 15 mV.
 
 ## What plugs in
 
@@ -14,6 +55,7 @@ Modular: every module sits in sockets or on header pins, nothing soldered flat.
 |---|---|---|
 | M5Stack AtomS3R, 0.85" IPS screen (C126) | male 1×5 + 1×4 pin headers into the Atom's bottom sockets | screen version: no proto area, so the nine header pins and the Grove port are all there is |
 | MAX-M10S breakout (GOOUUU style, `MAX-M10S-00B-01`) | stock KiCad 1×5 2.54 mm socket | 13.37 × 15.62 mm; header `V G T R P` (V square = pin 1) along a 13.37 edge, row about 1.5 mm in, V about 1.2 mm from its end. u.FL and any regulator are on the back |
+| MP1584 adjustable buck | its own header pins, into sockets or soldered | **the R53 tree's footprint does not fit real modules**: its 18.4 mm column pitch was photo-scaled. Measured below |
 
 GPS socket, wired as the rig already runs it (`tools/draw_wiring.py`, `include/pins.h`):
 
@@ -28,16 +70,21 @@ GPS socket, wired as the rig already runs it (`tools/draw_wiring.py`, `include/p
 The board's back carries a 5-pin SOT-23 regulator (marking unreadable in the photo), the backup cell, an
 LED and the u.FL, which sits at the corner opposite the header. The rig feeds V from 3V3 and that stays.
 **Decided (Matt, 2026-10-01): u.FL faces up.** The header is soldered so the pins leave the module face,
-and the board sits module-down. Seen from above it then looks like the back photo: V at the left end of
-the row, the board running 14.1 mm away from the row, the u.FL at the far right corner. The carrier's silk
-outline is drawn that way, and the area under the board takes nothing taller than the socket clears.
+and the board sits module-down. Seen from above it then looks like the back photo: V at the end of the row
+away from the u.FL, the board running 14.1 mm away from the row. The carrier's silk outline is drawn that
+way, and the area under the board takes nothing taller than the socket clears.
 
-CAN is **not** a module: an SN65HVD230 on the board, the R53 carrier's block unchanged (Rs to ground
-through a 0R, PESD1CAN clamp, split termination footprints not fitted), the circuit already working on
-two of Matt's boards. About $0.75 of parts at LCSC prices on 2026-10-01: SN65HVD230DR C12084 $0.69,
-PESD1CAN C2687121 $0.04, 100 nF and 0R under $0.02. Two extended parts, so $6 of JLC loading fees per
-order if they assemble it.
-| MP1584 adjustable buck | through-hole | **the R53 tree's footprint does not fit real modules**: its 18.4 mm column pitch was photo-scaled. Measured before this board uses one |
+CAN is **not** a module: an SN65HVD230 on the board, the R53 carrier's block (Rs to ground through a 0R,
+PESD1CAN clamp, split termination footprints not fitted), the circuit already working on two of Matt's
+boards. About $0.75 of parts at LCSC prices on 2026-10-01: SN65HVD230DR C12084 $0.69, PESD1CAN C2687121
+$0.04, 100 nF and 0R under $0.02. Two extended parts, so $6 of JLC loading fees per order if they
+assemble it.
+
+**PESD1CAN pinout corrected from the R53 block.** Pins 1 and 2 are the bus lines and pin 3 is the common
+node (Nexperia's Table 2; UMW's sheet for C2687121 draws the same). The R53 and socketed-autosports
+schematics use `D_TVS_Dual_ACA`, which puts the common node on pin 2, with GND on 2 and CANL on 3. On
+those boards CANL sits on the common node and CANH is clamped only against CANL, never to ground. The bus
+works, so it never showed. Here it is `D_TVS_Dual_AAC` with CANH 1, CANL 2, GND 3.
 
 The shift light is **not** on the carrier: the strip plugs into the Atom's Grove port (G2, firmware default).
 
@@ -62,25 +109,25 @@ sockets, which spans the far walls of two openings; the fit test prints 16.0 bes
 | G38 | `GPS_RXD` | to the module's RX (`PIN_GPS_TX`) |
 | G39 | `SPARE_G39` | spare, on a labelled pad |
 | 5V | `+5V_ATOM` | carrier 5 V in, through a Schottky |
-| 3V3 | `+3V3` | powers the GPS and CAN modules |
+| 3V3 | `+3V3` | powers the GPS and the CAN transceiver |
 | GND | `GND` | |
 
-Cross-check against `include/pins.h` and any `-D` pin flags in `platformio.ini` before routing.
+`gen/audit_modules.py` reads `include/pins.h` (taking the `GPS_ON_GROVE` branch it is set to) and fails
+the build if any of these disagree with the copper. `platformio.ini` sets no pin flags.
 
 ## Decisions
 
 - **Size:** as small as the parts allow, inside JLC's 100 × 100 mm tier, with mounting holes. The
-  enclosure is designed around the finished board, not the other way round.
-- **Logo on the silkscreen:** the RYAN 3D Printing & Design shield, `trackencoder/design/logo-v6.png`,
-  the same branding as TrackEncoder's HUD medallion. Traced to one-colour silk; the fine
-  "3D PRINTING & DESIGN" line needs the logo about 20 mm wide or more to stay legible.
-
+  enclosure is designed around the finished board, not the other way round. The height is the logo's.
+- **Logo:** the RYAN 3D Printing & Design shield, `trackencoder/design/logo-v6.png`, the same branding as
+  TrackEncoder's HUD medallion, traced to one-colour silk by `gen/make_logo_fp.py` at 30 mm wide, where
+  "3D PRINTING & DESIGN" is about 1 mm tall with 0.18 mm strokes. On the back, which is otherwise empty.
 - **Car:** one screw terminal, +12V / GND / CANH / CANL. Fuse, reverse-polarity and TVS reuse the R53
   carrier's harness block.
-- **5 V to the Atom through a Schottky (2 A).** With a laptop on the Atom's USB on the car, the buck
+- **5 V to the Atom through a Schottky (SS34).** With a laptop on the Atom's USB on the car, the buck
   cannot push 5 V back into it. The strip draws through this path too (about 480 mA at full white,
   per `pins.h`).
-- **GPS and CAN modules on the Atom's 3V3.** Together well under 100 mA.
+- **GPS and CAN on the Atom's 3V3.** Together well under 100 mA.
 
 ## Measured (Matt's calipers, 2026-10-01)
 
@@ -102,6 +149,21 @@ test sheet carries both.
 Print it at 100 %, check the 100 mm bar with calipers, and lay each part on its drawing. The MP1584 sheet
 carries both patterns; whichever one the module's holes line up with is the footprint.
 
-## Waiting on measurements
+## Before ordering
 
-- The fit test, printed and checked, for the MP1584 and the AtomS3R.
+- **The fit test, printed and checked**, for the MP1584 (14.04 / 8.96 drawn; 13.08 / 8.00 is the
+  alternative) and the AtomS3R (15.24 drawn; 16.0 the alternative). The board is drawn with the first
+  of each.
+- **Which side of the AtomS3R the USB-C is on.** The Atom's right side is at the board edge. If the port
+  is on the left, mirror the column: the Atom's left side then faces SMD parts only, so a plug would fit
+  over them, but an enclosure wall cannot reach it there.
+- **The input clamp against the buck.** The SMCJ26A stands off at 26 V and clamps at about 42 V at its
+  rated pulse current. The MP1584 is rated for 28 V in. Same pairing as the R53 carrier, which runs; a
+  real load dump on an R53 alternator would still go past the buck's rating.
+- **The AtomS3R antenna.** It is inside the unit and where is not established; the unit sits 2.5 mm over
+  the GND pour. If it is at the far end, a pour keepout under the top 9 mm of the body costs nothing.
+- **JLC's placement preview**, for the SN65HVD230 and PESD1CAN rotation corrections carried from the R53
+  board, and the SS34 / SMCJ26A bands (`gen/audit_polarity.py` prints where each pin 1 should be).
+- **Schematic layout gate.** `validate.py` passes netlist and ERC but fails layout (17 text overlaps)
+  until the hand-drawn blocks in `gen/sch_blocks.py` exist. The schematic is electrically complete; it is
+  laid out by the column packer.
