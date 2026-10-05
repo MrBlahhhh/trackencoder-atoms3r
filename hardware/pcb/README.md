@@ -2,8 +2,10 @@
 
 Status: **rev A routed and exported, not ordered.** 66 × 64 mm, two layers, kicad-cli DRC at every
 severity 0 violations and 0 unconnected, every module pad checked against the part and the firmware
-(`gen/audit_modules.py`). The fab package is in `fab/`. What stands between this and an order is under
-[Before ordering](#before-ordering).
+(`gen/audit_modules.py`). The fab package is in `fab/`; [`order/`](order/README.md) holds everything to
+review and send in one place: the assembly sheet, renders with the modules on, the gerbers, the BOM and
+placement files, and an STL of the populated board for the housing. What stands between this and an
+order is under [Before ordering](#before-ordering).
 
 The pipeline in `gen/` is the R53 K-line + CAN carrier's (`R53_Mini_Kline_Canbus_Logger_Shiftlight/hardware/pcb`,
 copied 2026-10-01) with this board's tables, footprints and audits in it. Build from the tables:
@@ -11,8 +13,12 @@ copied 2026-10-01) with this board's tables, footprints and audits in it. Build 
 ```
 python gen/generate_schematic.py && python gen/tidy_sch_text.py && python gen/validate.py
 python gen/build_board.py --freerouting freerouting.jar
-python gen/export_fab.py
+python gen/export_fab.py && python gen/export_assembly_sheet.py
+python gen/make_models.py && python gen/export_3d.py && python gen/collect_order.py
 ```
+
+`export_3d.py` puts the module models from `make_models.py` on a copy of the board and exports the STL
+and the `order/` renders from it, so the routed board is never touched for a picture.
 
 `build_board.py` ends with two gates: `verify_connected.py` (any DRC error or unconnected item fails the
 build) and `audit_modules.py` (any module pad on the wrong net fails it). `freerouting.jar` is gitignored;
@@ -171,6 +177,7 @@ carries both patterns; whichever one the module's holes line up with is the foot
   the GND pour. If it is at the far end, a pour keepout under the top 9 mm of the body costs nothing.
 - **JLC's placement preview**, for the SN65HVD230 and PESD1CAN rotation corrections carried from the R53
   board, and the SS34 / SMCJ26A bands (`gen/audit_polarity.py` prints where each pin 1 should be).
-- **Schematic layout gate.** `validate.py` passes netlist and ERC but fails layout (17 text overlaps)
-  until the hand-drawn blocks in `gen/sch_blocks.py` exist. The schematic is electrically complete; it is
-  laid out by the column packer.
+- ~~Schematic layout gate~~ **Passes (2026-10-05):** `validate.py`, `audit_schematic.py` and
+  `audit_sch_layout.py` all clean on the hand-drawn blocks.
+- **The GPS antenna lead.** The u.FL is on the GPS board at the top right, not at an edge: an outside
+  antenna's cable has to come round to the bottom wall, or the housing needs a second opening.

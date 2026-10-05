@@ -1,36 +1,56 @@
-"""Emit box-built VRML models for the modules KiCad has no model for.
+"""Emit VRML models for the parts on this carrier that KiCad has no model for.
 
-Two parts on these carriers have no published model: the D-SUN MP1584
-buck and the 6-pin microSD breakout. Without one each renders as a silk
-outline round some holes, and a render whose biggest parts are missing is
-a render nobody can check a clearance on. So this draws each as a handful
-of boxes -- PCB, inductor, pot, card cage -- from the measured dimensions
-the footprints use, in the colours the real parts are.
+Without them the biggest things on the board, the AtomS3R, the MP1584, the
+GPS on its socket and both screw terminals, render as silk outlines round
+some holes, and the STL a housing is drawn from has holes where they stand.
 
-The two ESP32 modules use real STEP models instead: Seeed's own for the
-XIAO ESP32-S3 (their wiki's 3D-model zip) and Ulf Hille's GrabCAD model of
-the ESP32-C3 SuperMini. The footprint generators carry their placement.
+- AtomS3R: M5Stack's own shell mesh (M5_Hardware, Products/C126_AtomS3R/
+  Structures/AtomS3R.stl, MIT licence), vendored in AtomCarrier.3dshapes/src.
+  The file holds the assembled shell (x 0..24) and its loose parts laid out
+  beside it; only the shell is used. Its bottom face carries the two header
+  slots 15.15 mm apart starting 2.56 mm from the Grove edge, which is how it
+  is oriented here: the long 5-pin slot lands on the footprint's +7.62 mm
+  row and the slot centre on the rows' centre, no mirroring needed.
+- MP1584, GPS and terminals: boxes from the measured sizes the footprints
+  use. Not pretty up close; right where a clearance or an opening is decided.
 
-Not STEP, and not pretty up close. Good enough that a plug corridor, a
-module overhang or a part under a module shows up in a picture.
+Heights above the carrier: the Atom and the MP1584 stand on 2.5 mm header
+plastic; the GPS sits on a 8.5 mm female socket plus its own 2.5 mm header,
+module side down; an XY308-2.54 is 8.5 mm tall (Xinya, JLC C557685).
 
 VRML units are 0.1 inch, KiCad's convention, so every figure is mm / 2.54,
-and model Y is the NEGATIVE of footprint Y. Each model is drawn in the
-frame of the footprint that carries it (see the notes per model).
+and model Y is the NEGATIVE of footprint Y.
 
     python gen/make_models.py
 """
 
 import os
+import struct
 
-LIB = "footprints/R53.3dshapes"
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LIB = os.path.join(HERE, "footprints", "AtomCarrier.3dshapes")
+ATOM_STL = os.path.join(LIB, "src", "AtomS3R.stl")
 
 GREEN_PCB = (0.10, 0.35, 0.18)
 BLUE_PCB = (0.12, 0.25, 0.55)
 METAL = (0.78, 0.79, 0.81)
+GOLD = (0.83, 0.69, 0.22)
 CHIP = (0.10, 0.10, 0.10)
 FERRITE = (0.26, 0.26, 0.28)
 CERAMIC = (0.60, 0.48, 0.36)
+TERMINAL_BLUE = (0.16, 0.36, 0.72)
+ATOM_GREY = (0.20, 0.20, 0.22)
+
+HEADER_PLASTIC = 2.5   # mm, a 2.54 mm male header's spacer
+SOCKET_HIGH = 8.5      # mm, a 2.54 mm female socket's body
+XY308_HIGH = 8.5       # mm
+
+
+def material(rgb):
+    spec = tuple(min(1.0, c + 0.25) for c in rgb)
+    return ("appearance Appearance { material Material {"
+            " diffuseColor %.2f %.2f %.2f specularColor %.2f %.2f %.2f"
+            " shininess 0.3 } }" % (rgb + spec))
 
 
 def box(cx, cy, w, d, z0, z1, rgb):
@@ -44,14 +64,15 @@ def box(cx, cy, w, d, z0, z1, rgb):
     pts = [(x0, ya, za), (x1, ya, za), (x1, yb, za), (x0, yb, za),
            (x0, ya, zb), (x1, ya, zb), (x1, yb, zb), (x0, yb, zb)]
     faces = "0 3 2 1 -1  4 5 6 7 -1  0 1 5 4 -1  1 2 6 5 -1  2 3 7 6 -1  3 0 4 7 -1"
-    spec = tuple(min(1.0, c + 0.25) for c in rgb)
-    return ("Shape {\n  appearance Appearance { material Material {"
-            " diffuseColor %.2f %.2f %.2f specularColor %.2f %.2f %.2f"
-            " shininess 0.3 } }\n  geometry IndexedFaceSet {\n"
+    return ("Shape {\n  %s\n  geometry IndexedFaceSet {\n"
             "    coord Coordinate { point [ %s ] }\n"
             "    coordIndex [ %s ]\n  }\n}\n"
-            % (rgb + spec + (", ".join("%.4f %.4f %.4f" % p for p in pts),
-                             faces)))
+            % (material(rgb), ", ".join("%.4f %.4f %.4f" % p for p in pts), faces))
+
+
+def rect(x0, x1, y0, y1, z0, z1, rgb):
+    """box() from edges rather than a centre, footprint frame."""
+    return box((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, z0, z1, rgb)
 
 
 def vrml(comment, shapes):
@@ -59,51 +80,113 @@ def vrml(comment, shapes):
 
 
 def mp1584():
-    """D-SUN MP1584EN. Frame: footprint centre, IN pairs at -X. Measured
-    22.34 x 16.94 mm; inductor left, MP1584 SOIC-8 right, pot at OUT."""
+    """D-SUN MP1584EN, component side up on its header pins. Frame: the
+    footprint centre, IN pairs at -X. Measured 22.34 x 16.94 mm; holes 19.0 mm
+    IN row to OUT row, 14.04 / 8.96 mm across (pattern A)."""
     w, l = 22.34, 16.94
-    return vrml("D-SUN MP1584EN buck, measured 2026-09-03: %.2f x %.2f mm, "
-                "4R7 inductor, SOIC-8, trim pot." % (w, l), [
-        box(0, 0, w, l, 0, 1.0, GREEN_PCB),
-        box(-3.2, 0.8, 7.0, 7.0, 1.0, 5.0, FERRITE),      # 4R7
-        box(4.6, 0.0, 4.9, 3.9, 1.0, 2.5, CHIP),          # MP1584EN
-        box(7.6, 4.6, 3.8, 3.6, 1.0, 3.6, CHIP),          # trim pot
-        box(7.9, 4.6, 1.2, 1.2, 3.6, 3.8, METAL),         # its screw
-        box(-1.5, -5.5, 2.0, 1.25, 1.0, 1.9, CERAMIC),    # input cap
-        box(3.5, -5.5, 2.0, 1.25, 1.0, 1.9, CERAMIC),     # output cap
-        box(5.2, -3.0, 2.5, 1.5, 1.0, 2.1, CHIP),         # diode
-        box(-7.5, -5.5, 1.6, 0.8, 1.0, 1.5, CERAMIC),     # 0603
+    z = HEADER_PLASTIC
+    spacers = [box(sx * 9.5, sy * 5.75, 2.54, 5.08, 0, z, CHIP)
+               for sx in (-1, 1) for sy in (-1, 1)]
+    return vrml("D-SUN MP1584EN buck on 2.5 mm header plastic: %.2f x %.2f mm, "
+                "4R7 inductor, SOIC-8, trim pot." % (w, l), spacers + [
+        box(0, 0, w, l, z, z + 1.0, GREEN_PCB),
+        box(-3.2, 0.8, 7.0, 7.0, z + 1.0, z + 5.0, FERRITE),     # 4R7
+        box(4.6, 0.0, 4.9, 3.9, z + 1.0, z + 2.5, CHIP),         # MP1584EN
+        box(7.6, 4.6, 3.8, 3.6, z + 1.0, z + 3.6, CHIP),         # trim pot
+        box(7.9, 4.6, 1.2, 1.2, z + 3.6, z + 3.8, METAL),        # its screw
+        box(-1.5, -5.5, 2.0, 1.25, z + 1.0, z + 1.9, CERAMIC),   # input cap
+        box(3.5, -5.5, 2.0, 1.25, z + 1.0, z + 1.9, CERAMIC),    # output cap
+        box(5.2, -3.0, 2.5, 1.5, z + 1.0, z + 2.1, CHIP),        # diode
     ])
 
 
-def sdmod():
-    """6-pin microSD breakout lying FLAT on the carrier (rev C). Frame: the
-    SDMOD footprint, pin 1 at the origin, pins +Y, body +X toward the board
-    edge: PCB x 0..18, y -2.65..15.35, card cage to x 20."""
-    return vrml("microSD SPI breakout, 18 x 18 mm PCB, lying flat on the carrier "
-                "with the card cage over the board edge. Rev A stood it 8.5 mm "
-                "up on a socket; this is the rev C pin-soldered version.", [
-        box(9.0, 6.35, 18.0, 18.0, 0, 1.0, BLUE_PCB),
-        box(13.0, 6.35, 14.0, 15.5, 1.0, 3.0, METAL),     # card cage
-        box(2.6, 2.0, 1.6, 0.8, 1.0, 1.5, CHIP),          # pull-ups
-        box(2.6, 4.5, 1.6, 0.8, 1.0, 1.5, CHIP),
-        box(2.6, 7.0, 1.6, 0.8, 1.0, 1.5, CHIP),
-        box(2.6, 9.5, 1.6, 0.8, 1.0, 1.5, CERAMIC),
+def xy308(pins):
+    """Xinya XY308-2.54 screw terminal. Frame: KiCad's footprint, pin 1 at the
+    origin, pins along +X, body x -1.52..(n-1)*2.54+1.52, y -3.10..3.40 (its
+    F.Fab), wire entries on the +Y face, screws on top."""
+    x0, x1 = -1.52, (pins - 1) * 2.54 + 1.52
+    shapes = [rect(x0, x1, -3.10, 3.40, 0, XY308_HIGH, TERMINAL_BLUE)]
+    for i in range(pins):
+        x = i * 2.54
+        shapes.append(box(x, -0.6, 1.9, 1.9, XY308_HIGH, XY308_HIGH + 0.15, METAL))  # screw head
+        shapes.append(rect(x - 0.9, x + 0.9, 3.40, 3.45, 1.2, 3.8, CHIP))            # wire entry
+    return vrml("Xinya XY308-2.54-%dP screw terminal, %.1f mm tall." % (pins, XY308_HIGH), shapes)
+
+
+def max_m10s():
+    """GOOUUU-style MAX-M10S board on a 1x5 female socket, module side down,
+    u.FL up. Frame: the MAX-M10S_Socket footprint, pin V at the origin, pins
+    along +X, the board x -1.4..11.97, y -1.5..14.12, u.FL at (9.44, 12.68)."""
+    socket_top = SOCKET_HIGH
+    board_low = socket_top + HEADER_PLASTIC
+    board_high = board_low + 1.0
+    return vrml("MAX-M10S breakout, 13.37 x 15.62 mm, module side down on a "
+                "%.1f mm socket and its %.1f mm header." % (SOCKET_HIGH, HEADER_PLASTIC), [
+        rect(-1.27, 11.43, -1.27, 1.27, 0, socket_top, CHIP),            # socket
+        rect(-1.27, 11.43, -1.27, 1.27, socket_top, board_low, CHIP),    # header plastic
+        rect(-1.40, 11.97, -1.50, 14.12, board_low, board_high, BLUE_PCB),
+        rect(0.43, 10.13, 3.0, 13.1, board_low - 2.4, board_low, METAL),  # MAX-M10S, hanging under
+        box(9.44, 12.68, 3.0, 3.0, board_high, board_high + 1.25, GOLD),   # u.FL
     ])
+
+
+def atoms3r():
+    """M5Stack's AtomS3R shell on the carrier's 1x5 + 1x4 male headers. Frame:
+    the AtomS3R_Header footprint, rows at x = +/-7.62 (5-pin at +X), Grove
+    edge at footprint y = +9.36."""
+    data = open(ATOM_STL, "rb").read()
+    count = struct.unpack("<I", data[80:84])[0]
+    s = 1 / 2.54
+    z_bottom = -9.51   # the shell's header face in the STL
+    index, points, faces = {}, [], []
+    for i in range(count):
+        # 50-byte records: normal, three vertices, attribute word
+        v = struct.unpack("<9f", data[84 + i * 50 + 12:84 + i * 50 + 48])
+        tri = (v[0:3], v[3:6], v[6:9])
+        if any(p[0] > 30 for p in tri):
+            continue   # the loose parts laid out beside the shell
+        ids = []
+        for x, y, z in tri:
+            # STL x 12 is the body centre and y 0 the Grove edge, which is
+            # footprint y +9.36, model y -9.36. A translation, no mirror.
+            p = ((x - 12.0) * s, (y - 9.36) * s, (z - z_bottom + HEADER_PLASTIC) * s)
+            key = tuple(round(c, 4) for c in p)
+            if key not in index:
+                index[key] = len(points)
+                points.append(key)
+            ids.append(index[key])
+        faces.append("%d %d %d -1" % tuple(ids))
+    mesh = ("Shape {\n  %s\n  geometry IndexedFaceSet {\n    creaseAngle 0.5\n"
+            "    coord Coordinate { point [ %s ] }\n    coordIndex [ %s ]\n  }\n}\n"
+            % (material(ATOM_GREY), ", ".join("%.4f %.4f %.4f" % p for p in points),
+               " ".join(faces)))
+    headers = [
+        rect(6.35, 8.89, -6.35, 6.35, 0, HEADER_PLASTIC, CHIP),     # 1x5 at +X
+        rect(-8.89, -6.35, -3.81, 6.35, 0, HEADER_PLASTIC, CHIP),   # 1x4 at -X
+    ]
+    # The mesh is the shell alone, open over the screen: its top face has an
+    # opening from 4.3 to 19.7 mm on both axes. A dark plate 0.15 mm under
+    # the rim closes it, or the Atom renders as an empty box. STL y 4..20 is
+    # footprint y 5.36..-10.64.
+    top = 3.39 - z_bottom + HEADER_PLASTIC
+    screen = rect(-8.0, 8.0, -10.64, 5.36, top - 1.5, top - 0.15, CHIP)
+    return vrml("M5Stack AtomS3R, shell from M5Stack's M5_Hardware AtomS3R.stl (MIT), "
+                "24 x 24 x 12.9 mm, on 2.5 mm male header plastic.", headers + [mesh, screen])
 
 
 MODELS = {
     "MP1584_DSUN.wrl": mp1584,
-    "SDMOD.wrl": sdmod,
+    "XY308_3P.wrl": lambda: xy308(3),
+    "XY308_4P.wrl": lambda: xy308(4),
+    "MAX-M10S.wrl": max_m10s,
+    "AtomS3R.wrl": atoms3r,
 }
 
 
 def main():
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    d = os.path.join(here, LIB)
-    os.makedirs(d, exist_ok=True)
+    os.makedirs(LIB, exist_ok=True)
     for name, fn in MODELS.items():
-        path = os.path.join(d, name)
+        path = os.path.join(LIB, name)
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(fn())
         print("wrote", path)
