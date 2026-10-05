@@ -194,6 +194,22 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
     return vtp_imu_zero(prm[0]);
   }
 
+  case 0x22: {  // IMU_SET_FILTER  [ms:u16]   device extension beside 0x21
+    // No parameters asks what is in force; ms sets it (0 = raw). Either way
+    // the answer carries ms:u16, so the client's slider can show the device.
+    if (!(caps & VTP_CAPABILITIES_IMU)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    if (n != 0 && n != 2) return VTP_STATUS_BAD_PARAMS;
+    if (n == 2) {
+      const uint8_t st = vtp_imu_set_filter(rd16(prm));
+      if (st != VTP_STATUS_OK) return st;
+    }
+    const uint16_t ms = vtp_imu_filter_ms();
+    detail[0] = (uint8_t)(ms & 0xFF);
+    detail[1] = (uint8_t)(ms >> 8);
+    *dlen = 2;
+    return VTP_STATUS_OK;
+  }
+
   case 0x30: {  // TIME_SYNC  (§9.5): no owning capability
     if (n != 0) return VTP_STATUS_BAD_PARAMS;   // likewise: the request is two bytes, opcode and tag
     vtp_time_sync_t ts;

@@ -1,5 +1,20 @@
 # Bugs & TODO — AtomS3R Ext VTP rig
 
+## From the R53, 2026-10-03 CMP
+
+- [x] **S1 — Raw 400 Hz IMU bounces on the video.** The Atom picks up a 53 Hz
+  vibration in the R53, and TrackEncoder's 30 fps overlay folds it into a
+  ~7 Hz bounce: cornering G 0.49 g frame to frame against RaceCapture's
+  0.08 g. Fixed 2026-10-04 (unbuilt, unflashed): a first-order low-pass on all
+  six axes in `vtp_imu.cpp` `push_frame`, after the gyro zero (the zero window
+  still sees raw), re-seeded after a gap, a rate change or a new setting; kept
+  in NVS as `vtpimu/lpms`. Set by device-extension opcode **0x22
+  `IMU_SET_FILTER`** beside 0x21: `ms:u16` sets (0 = raw, above 1000 is
+  `bad_params`), no params asks, and the answer detail is the `ms:u16` in force.
+  Default 0, so other clients see no change until asked. TrackEncoder sends its
+  slider value (default 80 ms) on every connect. Full numbers: TrackEncoder
+  `BUGS.md` BUG-231.
+
 ## Desk read 2026-09-29 — current firmware
 
 Reviewed checkout `19866b8`, including the fixes in `86b0ca0` and `19866b8`.
