@@ -12,7 +12,8 @@ Every part called out, which way round in red.
 ## Renders, modules on
 
 The AtomS3R is M5Stack's own shell model; the MP1584, GPS and terminals are boxes at their measured
-sizes (`gen/make_models.py`).
+sizes (`gen/make_models.py`). The MP1584 lies flat, component side up, inductor at the OUT end: it is
+fixed 5 V with no trim pot, so read 5.0 V on the bench before an Atom goes on.
 
 ![Top](board-top.png)
 
@@ -25,7 +26,7 @@ sizes (`gen/make_models.py`).
 | File | What |
 |---|---|
 | [`atoms3r-carrier-gerbers.zip`](atoms3r-carrier-gerbers.zip) | Gerbers and Excellon drills, the upload for the PCB order |
-| [`atoms3r-carrier.stl`](atoms3r-carrier.stl) | The board with every part on, for the housing. mm, origin at the board's top-left corner, X right, Y negative down the board, Z 0 at the board's underside. 66.0 x 64.0 mm, 17.0 mm to the top of the Atom |
+| [`atoms3r-carrier.stl`](atoms3r-carrier.stl) | The board with every part on, for the housing. mm, origin at the board's top-left corner, X right, Y negative down the board, Z 0 at the board's underside. 66.0 x 64.0 mm, 17.0 mm to the top of the Atom, 6.6 mm to the top of the MP1584's inductor |
 | [`bom.csv`](bom.csv) | JLC assembly BOM, SMD parts |
 | [`positions.csv`](positions.csv) | JLC placement file, with the SN65HVD230 and PESD1CAN rotation corrections |
 | [`assembly-top.png`](assembly-top.png) | The assembly sheet above |

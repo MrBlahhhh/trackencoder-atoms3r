@@ -37,7 +37,7 @@ harness terminal centred on the left side.
 | bottom edge | every cable, so the housing needs one wall of openings (Matt, 2026-10-01): the harness terminal J1 (`+12V`, `GND`, `CANH`, `CANL`), the AtomS3R's Grove port and USB-C (same end, stacked), the spare terminal J4 (`3V3`, `G39`, `GND`). Wires enter both terminals from below |
 | bottom centre | the AtomS3R, Grove end 0.6 mm inside the bottom edge, between the two terminals |
 | left | the fuse and reverse block just above J1, the `VBAT` probe pad beside them |
-| top left | MP1584 on its pins, IN on the left, OUT on the right, `+`/`−` printed beside every pair |
+| top left | MP1584, component side up and flat, IN on the left, OUT on the right, `+`/`−` printed beside every pair |
 | between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps |
 | top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` / `GND` taps |
 | right | MAX-M10S socket, the GPS board standing below the top-right hole with its u.FL facing up and its two bypass caps under it |
@@ -62,13 +62,13 @@ Rails, from `gen/audit_routes.py` on the routed copper: `+5V_ATOM` drops 43 mV f
 
 ## What plugs in
 
-Modular: every module sits in sockets or on header pins, nothing soldered flat.
+The Atom and the GPS plug into sockets and come off; the MP1584 is soldered flat, component side up.
 
 | Module | How | Notes |
 |---|---|---|
 | M5Stack AtomS3R, 0.85" IPS screen (C126) | male 1×5 + 1×4 pin headers into the Atom's bottom sockets | screen version: no proto area, so the nine header pins and the Grove port are all there is |
 | MAX-M10S breakout (GOOUUU style, `MAX-M10S-00B-01`) | stock KiCad 1×5 2.54 mm socket | 13.37 × 15.62 mm; header `V G T R P` (V square = pin 1) along a 13.37 edge, row about 1.5 mm in, V about 1.2 mm from its end. u.FL and any regulator are on the back |
-| MP1584 adjustable buck | its own header pins, into sockets or soldered | **the R53 tree's footprint does not fit real modules**: its 18.4 mm column pitch was photo-scaled. Measured below |
+| D-SUN MP1584 buck, fixed 5 V | component side up, flat on the carrier, soldered through its eight corner holes | no trim pot: read 5.0 V on the bench before an Atom goes on. The R53 tree's rev C footprint did not fit real modules (photo-scaled 18.4 mm columns); this one is measured, below |
 
 GPS socket, wired as the rig already runs it (`tools/draw_wiring.py`, `include/pins.h`):
 

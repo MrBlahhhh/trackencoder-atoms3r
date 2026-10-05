@@ -82,7 +82,8 @@ NOTES = [
     "Board {w:.1f} x {h:.1f} mm, 2 layer, 1.6 mm. M3 holes H1-H4. Bare pads, nothing to fit: "
     "VBAT CANH CANL G39 PPS to probe, 5V 3V3 GND taps to solder to.",
     "U1: components UP, IN on the left. Match the IN+/OUT+ printed on its underside to the + "
-    "marks on the carrier. Set it to 5.0 V BEFORE an Atom goes on.",
+    "marks on the carrier, flat on the board. Fixed 5 V, no pot: read 5.0 V on the bench BEFORE "
+    "an Atom goes on.",
     "J2: the Atom plugs on screen up, Grove port and USB-C toward the bottom edge. "
     "J3: the GPS breakout plugs in module side DOWN, u.FL up.",
     "J4: spare terminal, 3V3 / G39 / GND. G39 is a 3.3 V GPIO: nothing over 3.3 V on it. "

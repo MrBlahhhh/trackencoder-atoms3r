@@ -14,8 +14,8 @@ some holes, and the STL a housing is drawn from has holes where they stand.
 - MP1584, GPS and terminals: boxes from the measured sizes the footprints
   use. Not pretty up close; right where a clearance or an opening is decided.
 
-Heights above the carrier: the Atom and the MP1584 stand on 2.5 mm header
-plastic; the GPS sits on a 8.5 mm female socket plus its own 2.5 mm header,
+Heights above the carrier: the Atom stands on 2.5 mm header plastic; the
+MP1584 lies flat, component side up, as rev D boards fit it; the GPS sits on a 8.5 mm female socket plus its own 2.5 mm header,
 module side down; an XY308-2.54 is 8.5 mm tall (Xinya, JLC C557685).
 
 VRML units are 0.1 inch, KiCad's convention, so every figure is mm / 2.54,
@@ -80,23 +80,24 @@ def vrml(comment, shapes):
 
 
 def mp1584():
-    """D-SUN MP1584EN, component side up on its header pins. Frame: the
-    footprint centre, IN pairs at -X. Measured 22.34 x 16.94 mm; holes 19.0 mm
-    IN row to OUT row, 14.04 / 8.96 mm across (pattern A)."""
+    """D-SUN MP1584EN, component side up and flat on the carrier, the same
+    model as the R53 K-line carrier's rev D (its 4c43cc3). Frame: the
+    footprint's centre, IN pairs at -X, OUT at +X, OUT- / IN- at -Y. Measured
+    22.34 x 16.94 mm; parts placed off r53-shiftlight-pcb's
+    fab/u1-module-front.jpg: the 4R7 inductor at the OUT end, the MP1584EN and
+    the SS34 toward IN, a ceramic between each end's hole pairs. Fixed-output,
+    so no trim pot."""
     w, l = 22.34, 16.94
-    z = HEADER_PLASTIC
-    spacers = [box(sx * 9.5, sy * 5.75, 2.54, 5.08, 0, z, CHIP)
-               for sx in (-1, 1) for sy in (-1, 1)]
-    return vrml("D-SUN MP1584EN buck on 2.5 mm header plastic: %.2f x %.2f mm, "
-                "4R7 inductor, SOIC-8, trim pot." % (w, l), spacers + [
-        box(0, 0, w, l, z, z + 1.0, GREEN_PCB),
-        box(-3.2, 0.8, 7.0, 7.0, z + 1.0, z + 5.0, FERRITE),     # 4R7
-        box(4.6, 0.0, 4.9, 3.9, z + 1.0, z + 2.5, CHIP),         # MP1584EN
-        box(7.6, 4.6, 3.8, 3.6, z + 1.0, z + 3.6, CHIP),         # trim pot
-        box(7.9, 4.6, 1.2, 1.2, z + 3.6, z + 3.8, METAL),        # its screw
-        box(-1.5, -5.5, 2.0, 1.25, z + 1.0, z + 1.9, CERAMIC),   # input cap
-        box(3.5, -5.5, 2.0, 1.25, z + 1.0, z + 1.9, CERAMIC),    # output cap
-        box(5.2, -3.0, 2.5, 1.5, z + 1.0, z + 2.1, CHIP),        # diode
+    return vrml("D-SUN MP1584EN buck, fixed output, measured 2026-09-03, parts "
+                "placed from a photo 2026-10-05: %.2f x %.2f mm, 4R7 inductor at "
+                "OUT, SOIC-8 and SS34 toward IN." % (w, l), [
+        box(0, 0, w, l, 0, 1.0, GREEN_PCB),
+        box(3.2, -2.3, 7.5, 7.7, 1.0, 5.0, FERRITE),      # 4R7
+        box(-3.45, -0.1, 5.0, 4.0, 1.0, 2.5, CHIP),       # MP1584EN
+        box(-3.45, -0.1, 4.0, 6.2, 1.0, 1.4, METAL),      # its leads
+        box(-4.25, -6.2, 6.0, 2.7, 1.0, 3.3, CHIP),       # SS34
+        box(9.45, -0.55, 1.9, 4.7, 1.0, 2.6, CERAMIC),    # output cap
+        box(-9.5, 0.0, 1.9, 4.7, 1.0, 2.6, CERAMIC),      # input cap
     ])
 
 
