@@ -39,17 +39,20 @@ GROUPS = {
     "CAN":              ("#3d5a80", ["U2", "C7", "D4", "R1"]),
     "Atom / GPS":       ("#e09f3e", ["J2", "J3", "C8", "C9"]),
     "Terminals":        ("#495057", ["J1", "J4"]),
-    "K-line option, leave empty": ("#9aa0a6", ["U3", "C10", "R2", "R3", "R4", "R5"]),
+    "K-line option, Ext only": ("#9aa0a6", ["U3", "C10", "R2", "R3", "R4", "R5", "KTX/KRX"]),
 }
 
-# A callout that points at more than one footprint: none on this board.
-TARGETS = {}
+# A callout that points at more than one footprint. The two wire pads the AtomS3R Ext's flying leads land on: one callout for
+# both, since what matters is which proto pin goes where.
+TARGETS = {"KTX/KRX": ["TP10", "TP11"]}
 
 # Not on the BOM but on the board, crossed out on the sheet: the K-line
-# option. A K-line build fits these six and leaves U2, C7 and R1 off.
+# option, fitted only for an AtomS3R Ext and then beside CAN, not instead.
 DNP = ["U3", "C10", "R2", "R3", "R4", "R5"]
 DNP_CUE = "LEAVE EMPTY"
 CUE_GREY = "#6c737a"
+# Grey cues: the K-line option's parts, and its wire pads.
+GREY_CUES = set(DNP) | {"KTX/KRX"}
 
 # Parts with nothing to fit: bare test pads, M3 holes, the silkscreen logo.
 NO_CALLOUT_PREFIXES = ("TP", "H", "LOGO")
@@ -59,7 +62,7 @@ NO_CALLOUT_PREFIXES = ("TP", "H", "LOGO")
 # is left of centre, D3's is below, U2's bottom right, D4 has pins 1 and 2 on
 # the left and 3 alone on the right.
 LABEL = {
-    "J1":  ("J1", "Harness terminal, 4-way", "WIRES FROM BOTTOM, +12V LEFT"),
+    "J1":  ("J1", "Harness terminal, 5-way", "WIRES FROM BOTTOM, +12V LEFT"),
     "J2":  ("J2", "AtomS3R: 1x5 + 1x4 male headers", "SCREEN UP, GROVE TO BOTTOM"),
     "J3":  ("J3", "MAX-M10S: 1x5 female socket", "MODULE DOWN, V ON SQUARE"),
     "J4":  ("J4", "Spare terminal, 3-way", "WIRES FROM BOTTOM, 3V3 LEFT"),
@@ -82,15 +85,16 @@ LABEL = {
     "R1":  ("R1", "0 \u03a9 0805", None),
     "U3":  ("U3", "L9637D K-line xcvr", DNP_CUE),
     "C10": ("C10", "100 nF 0805, U3 VCC", DNP_CUE),
-    "R2":  ("R2", "10 k\u03a9 0805, RX divider", DNP_CUE),
-    "R3":  ("R3", "20 k\u03a9 0805, RX divider", DNP_CUE),
-    "R4":  ("R4", "4.7 k\u03a9 0805, TX pull-up", DNP_CUE),
+    "R2":  ("R2", "10 k\u03a9 0805, RX divider to KRX", DNP_CUE),
+    "R3":  ("R3", "20 k\u03a9 0805, RX divider to KRX", DNP_CUE),
+    "R4":  ("R4", "4.7 k\u03a9 0805, KTX pull-up", DNP_CUE),
     "R5":  ("R5", "1 k\u03a9 2512 1 W, K pull-up", DNP_CUE),
+    "KTX/KRX": ("KTX KRX", "Wire pads: KTX to Ext G17, KRX to G21", "EXT ONLY"),
 }
 
 NOTES = [
     "Board {w:.1f} x {h:.1f} mm, 2 layer, 1.6 mm. M3 holes H1-H4. Bare pads, nothing to fit: "
-    "VBAT CANH CANL G39 PPS to probe, 5V 3V3 GND taps to solder to.",
+    "VBAT CANH CANL G39 PPS to probe, 5V 3V3 GND taps to solder to, KTX KRX for the Ext's leads.",
     "U1: components UP, IN on the left. Match the IN+/OUT+ printed on its underside to the + "
     "marks on the carrier, flat on the board. Fixed 5 V, no pot: read 5.0 V on the bench BEFORE "
     "an Atom goes on.",
@@ -98,8 +102,8 @@ NOTES = [
     "J3: the GPS breakout plugs in module side DOWN, u.FL up.",
     "J4: spare terminal, 3V3 / G39 / GND. G39 is a 3.3 V GPIO: nothing over 3.3 V on it. "
     "No CAN termination on the board: the car terminates its own bus.",
-    "Grey = K-line option, leave empty on the CAN build. A K-line build fits U3 (L9637D), C10, R2, R3, "
-    "R4 and R5 and leaves U2, C7 and R1 off; the K wire goes on J1's CANL/K screw.",
+    "Grey = K-line, AtomS3R Ext only: leave U3, C10, R2-R5 empty. For K-line fit all six too (CAN stays),",
+    "wire KTX to the Ext's G17 proto pin and KRX to G21, and the K wire to J1's K screw.",
     "RYAN logo on the back. Render: KiCad raytracer, orthographic, top. "
     "Drawing scaled to page; use the source CAD for dimensions.",
 ]
@@ -134,10 +138,12 @@ def dump_parts(out_path):
 
 
 def check_labels(parts):
-    on_board = {p["ref"] for p in parts if not p["ref"].startswith(NO_CALLOUT_PREFIXES)}
+    every = {p["ref"] for p in parts}
+    on_board = {ref for ref in every if not ref.startswith(NO_CALLOUT_PREFIXES)}
     labelled = {ref for key in LABEL for ref in TARGETS.get(key, [key])}
     unlabelled = sorted(on_board - labelled)
-    gone = sorted(labelled - on_board)
+    # Against every part, so a callout may name a bare pad (the KTX / KRX pair).
+    gone = sorted(labelled - every)
     ungrouped = sorted(k for k in LABEL if not any(k in refs for _, refs in GROUPS.values()))
     if unlabelled or gone or ungrouped:
         raise SystemExit("callout table is stale: no label for %s, label for missing %s, "
@@ -283,7 +289,7 @@ def compose(render, data):
                 if cue:
                     cue_w = d.textlength(cue, font=cue_f)
                     d.text((text_right - ref_w - 16 - cue_w, label_y - 30), cue, font=cue_f,
-                           fill=CUE_GREY if key in DNP else CUE_RED)
+                           fill=CUE_GREY if key in GREY_CUES else CUE_RED)
                 desc_w = d.textlength(desc, font=desc_f)
                 d.text((text_right - desc_w, label_y + 4), desc, font=desc_f, fill="#333")
             else:
@@ -291,7 +297,7 @@ def compose(render, data):
                 d.text((text_left, label_y - 44), ref_text, font=ref_f, fill=colour)
                 if cue:
                     d.text((text_left + ref_w + 16, label_y - 30), cue, font=cue_f,
-                           fill=CUE_GREY if key in DNP else CUE_RED)
+                           fill=CUE_GREY if key in GREY_CUES else CUE_RED)
                 d.text((text_left, label_y + 4), desc, font=desc_f, fill="#333")
 
     # Half the callouts per side, split by x; each side ordered by y.

@@ -84,6 +84,19 @@
 #define PIN_CAN2_INT   9  // carrier: GPIO8
 
 // ---------------------------------------------------------------------------
+// Optional K-line - L9637D on the AtomS3R carrier, AtomS3R Ext only
+// ---------------------------------------------------------------------------
+// Flying leads from the Ext's top proto grid down to the carrier's KTX / KRX
+// wire pads; the bottom header has no pins to spare, and G5/G6 stay CAN's.
+// G17 and G21 sit side by side on the Ext's header and nothing else here
+// takes them. Only wired, and only meaningful, when the L9637D is fitted.
+// RX arrives at 3.3 V through the carrier's 10k / 20k divider; TX drives the
+// L9637's open-drain input against its 4.7k pull-up.
+
+#define PIN_KLINE_TX 17   // Ext proto G17 -> carrier KTX -> L9637D pin 4
+#define PIN_KLINE_RX 21   // Ext proto G21 <- carrier KRX <- L9637D pin 1 (divided)
+
+// ---------------------------------------------------------------------------
 // Do not use
 // ---------------------------------------------------------------------------
 // G0 G45 G47 G41   internal I2C, IR, LED driver
@@ -92,7 +105,8 @@
 // G43 G44          UART0
 // G3 G46           strapping. Being on the proto header does not make them free
 //
-// Free and unallocated: G39, the Grove port, and the proto area.
+// Free and unallocated: G39, the Grove port, and the proto area apart from
+// CAN2's five pins and the K-line's G17 / G21.
 //
 // The bottom header has one 3V3 and one GND socket and two things needing both.
 // Solder a header into the proto area and bus the rails there.

@@ -40,7 +40,7 @@ MODEL_FOR = {
     "MP1584_DSUN_TH": "MP1584_DSUN.wrl",
     "MAX-M10S_Socket": "MAX-M10S.wrl",
     "TerminalBlock_Xinya_XY308-2.54-3P_1x03_P2.54mm_Horizontal": "XY308_3P.wrl",
-    "TerminalBlock_Xinya_XY308-2.54-4P_1x04_P2.54mm_Horizontal": "XY308_4P.wrl",
+    "TerminalBlock_Xinya_XY308-2.54-5P_1x05_P2.54mm_Horizontal": "XY308_5P.wrl",
 }
 
 

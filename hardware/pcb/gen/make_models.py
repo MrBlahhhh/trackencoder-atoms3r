@@ -178,7 +178,7 @@ def atoms3r():
 MODELS = {
     "MP1584_DSUN.wrl": mp1584,
     "XY308_3P.wrl": lambda: xy308(3),
-    "XY308_4P.wrl": lambda: xy308(4),
+    "XY308_5P.wrl": lambda: xy308(5),
     "MAX-M10S.wrl": max_m10s,
     "AtomS3R.wrl": atoms3r,
 }

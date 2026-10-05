@@ -458,7 +458,7 @@ SMA = "Diode_SMD:D_SMA"
 SMC = "Diode_SMD:D_SMC"
 # Screw clamp, not pluggable: the wire goes under a screw and stays there.
 # Xinya XY308 at 2.54 mm, the same terminal the R53 carrier uses for its harness.
-TERM4 = ("TerminalBlock:TerminalBlock_Xinya_XY308-2.54-4P_1x04_P2.54mm"
+TERM5 = ("TerminalBlock:TerminalBlock_Xinya_XY308-2.54-5P_1x05_P2.54mm"
          "_Horizontal")
 TERM3 = ("TerminalBlock:TerminalBlock_Xinya_XY308-2.54-3P_1x03_P2.54mm"
          "_Horizontal")
@@ -656,11 +656,11 @@ pw = sheet(
     "12 V in, MP1584 to 5 V, CAN, AtomS3R and MAX-M10S sockets",
 )
 
-part(pw, "J", "Connector_Generic:Conn_01x04", "Car", TERM4,
-     {"1": "VBAT_IN", "2": "GND", "3": "CANH", "4": "CANL"},
-     mpn="XY308-2.54-4P",
-     note="1 +12 V / 2 GND / 3 CAN H / 4 CAN L, or K on a K-line build. Screw "
-          "clamp, 2.54 mm Xinya "
+part(pw, "J", "Connector_Generic:Conn_01x05", "Car", TERM5,
+     {"1": "VBAT_IN", "2": "GND", "3": "CANH", "4": "CANL", "5": "K_LINE"},
+     mpn="XY308-2.54-5P", lcsc="C915914",
+     note="1 +12 V / 2 GND / 3 CAN H / 4 CAN L / 5 K (OBD pin 7, K-line builds "
+          "only). Screw clamp, 2.54 mm Xinya "
           "XY308: the wire goes under a screw and stays there. 22-24 AWG "
           "harness wire")
 
@@ -756,8 +756,7 @@ part(pw, "LOGO", "Graphic:Logo_Open_Hardware_Small", "RYAN logo", LOGO, {},
 
 
 # ------------------------------------------------------------------ CAN ----
-# The default build; the K-line option at the end of the tables replaces
-# U2, C7 and R1 on a K-line build. Listen-only. The R53 carrier's circuit, unchanged: the same transceiver,
+# Fitted on every board. Listen-only. The R53 carrier's circuit, unchanged: the same transceiver,
 # clamp and Rs, already working on two of these boards. It hears the car's
 # bus and never asserts dominant, so it cannot disturb a bus the engine is
 # relying on. The firmware keeps the TWAI controller in listen-only mode.
@@ -858,47 +857,47 @@ part(gp, "J", "Connector_Generic:Conn_01x03", "Spare", TERM3,
 
 
 # ---------------------------------------------------------- K-line option ----
-# Fit one or the other: the SN65HVD230 above (CAN, the default) or the
-# L9637D here (ISO 9141 K-line), never both (Matt, 2026-10-05). Every part in
-# this block is NOT FITTED on a CAN board, so it stays off the BOM and the
-# placement file. A K-line build fits these six and leaves U2, C7 and R1 off.
+# Matt, 2026-10-05: K-line for the AtomS3R Ext only, alongside CAN rather
+# than instead of it. The Ext's 5x6 proto grid sits on top of the Atom where
+# the screen would be, and its GPIOs never reach the bottom header, so the
+# L9637D talks to the Atom through two flying leads: from the Ext's G17 and
+# G21 proto pins down to the KTX and KRX pads beside the Atom. G5 and G6 stay
+# CAN's alone. Nine boards in ten are CAN-only with every part below empty.
+# The two wire pads are drilled on every board; they cost nothing.
 #
-# Wired as the R53 K-line carrier wires it, sharing the CAN pins rather than
-# taking new ones:
-#   - K is the CANL net, so the harness's CANL screw is the K wire (silk
-#     "CANL/K"). The PESD1CAN stays on it either way.
-#   - The Atom's G5 (CAN_RXD on a CAN board, an input) drives L9637 pin 4 TX,
-#     an open-drain input with no internal pull-up, so it gets a 4.7k to 5 V.
-#     Fitted on a CAN board that would pull the SN65's RXD output to 5 V.
-#   - L9637 pin 1 RX swings to 5 V; 10k / 20k bring it to 3.33 V on G6
-#     (CAN_TXD on a CAN board, the SN65's D input).
-#   - The 1k K pull-up across battery is what idles the bus high, 190 mW at
-#     13.8 V, so a 1 W 2512. Fitted on a CAN board it would drag CANL to 12 V.
-# Last in the tables, so no existing designator moves.
+# Wired as the R53 K-line carrier wires it:
+#   - K is its own screw on J1 and its own net, K_LINE. The 1k pull-up across
+#     battery idles it high, 190 mW at 13.8 V, so a 1 W 2512.
+#   - Pin 4 TX is an open-drain input with no internal pull-up, so KTX gets a
+#     4.7k to 5 V, as the K-line carrier's TX does.
+#   - Pin 1 RX swings to 5 V; 10k / 20k bring it to 3.33 V at KRX.
+# Last in the tables, so no other designator moves.
 kl = pw
 
 part(kl, "U", "AtomCarrier:L9637D", "L9637D", SOIC8,
-     {"1": "KL_RX_5V", "3": "+5V", "4": "CAN_RXD",
-      "5": "GND", "6": "CANL", "7": "VBAT_F"},
+     {"1": "KL_RX_5V", "3": "+5V", "4": "KL_TX",
+      "5": "GND", "6": "K_LINE", "7": "VBAT_F"},
      mpn="E-L9637D013TR",
-     note="NOT FITTED. K-line option: fit instead of U2. ISO 9141 transceiver, "
+     note="NOT FITTED. K-line option, AtomS3R Ext only. ISO 9141 transceiver, "
           "VS on pin 7 from the fused, reverse-blocked battery rail",
      nc=("2", "8"), lcsc="C153038")
 
 C(kl, "100nF 16V", "+5V", "GND",
   note="NOT FITTED. K-line option: at U3 pin 3, VCC")
 
-R(kl, "10k", "KL_RX_5V", "CAN_TXD",
-  note="NOT FITTED. K-line option: RX divider upper leg, U3 pin 1 to G6")
-R(kl, "20k", "CAN_TXD", "GND",
-  note="NOT FITTED. K-line option: RX divider lower leg, 5 V x 20/30 = 3.33 V on G6")
-R(kl, "4.7k", "+5V", "CAN_RXD",
-  note="NOT FITTED. K-line option: TX pull-up on U3 pin 4 / G5. Never on a CAN "
-       "board: it pulls the SN65's RXD output to 5 V")
-R(kl, "1k", "VBAT_F", "CANL", fp=R2512,
-  note="NOT FITTED. K-line option: K pull-up, 1 W. Never on a CAN board: it "
-       "pulls CANL to 12 V")
+R(kl, "10k", "KL_RX_5V", "KL_RX",
+  note="NOT FITTED. K-line option: RX divider upper leg, U3 pin 1 to KRX")
+R(kl, "20k", "KL_RX", "GND",
+  note="NOT FITTED. K-line option: RX divider lower leg, 5 V x 20/30 = 3.33 V at KRX")
+R(kl, "4.7k", "+5V", "KL_TX",
+  note="NOT FITTED. K-line option: pull-up on U3 pin 4 TX, an open-drain input")
+R(kl, "1k", "VBAT_F", "K_LINE", fp=R2512,
+  note="NOT FITTED. K-line option: K pull-up to the fused battery rail, 1 W")
 
+part(kl, "TP", "Connector:TestPoint", "KTX", TP, {"1": "KL_TX"},
+     note="Flying lead from the AtomS3R Ext's G17 proto pin (pins.h PIN_KLINE_TX)")
+part(kl, "TP", "Connector:TestPoint", "KRX", TP, {"1": "KL_RX"},
+     note="Flying lead to the AtomS3R Ext's G21 proto pin (pins.h PIN_KLINE_RX)")
 
 # --------------------------------------------------------------------------
 # Reference designators

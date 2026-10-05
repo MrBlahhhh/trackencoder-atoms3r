@@ -26,7 +26,8 @@ Layout, top view:
   - right:         the MAX-M10S socket, its board standing below the
                    top-right hole so a driver reaches every screw
   - centre:        the CAN transceiver and its clamp, SMD only, and beside
-                   it the K-line option's L9637D: fit one or the other
+                   it the K-line option's L9637D, for an AtomS3R Ext only,
+                   with its KTX / KRX wire pads right of the Atom
   - right:         the title, and the probe pads above the spare terminal
   - back:          the RYAN shield, centred over the Atom, behind the
                    SMD-only middle of the board
@@ -53,10 +54,12 @@ import generate_schematic as sch  # noqa: E402
 
 # ------------------------------------------------------------------ setup ----
 
-BOARD_W = 66.0
+BOARD_W = 68.0
 BOARD_H = 64.0
-# Width is the top row: MP1584, the 5 V parts, the GPS. Height is that row,
-# the logo's 29 mm of ink under it, and the Atom's header rows under that.
+# Width was the top row, 66 mm: MP1584, the 5 V parts, the GPS. The 5-way
+# harness terminal (K on its own screw, Matt 2026-10-05) needs 2.54 mm more
+# beside the Atom, so 68. Height is the top row, the logo's 29 mm of ink
+# under it, and the Atom's header rows under that.
 
 # The Atom is centred on the bottom edge, its body 0.6 mm inside it. Its
 # Grove port and USB-C are on the same end, the USB-C stacked over the Grove
@@ -181,7 +184,9 @@ PLACE = [
     # 3.62 mm up and 3.92 mm down from the row. The fuse and the reverse
     # block sit right above it so the unfused 12 V trace is short; their
     # names leave room for the terminal's labels, which stand 4.5 mm tall.
-    ("Carrier", "Car",         None,              (10.06, TERM_Y,  0)),
+    # Five ways since the K-line option: 0.8 mm further left than the 4-way
+    # sat, its courtyard 0.3 mm clear of both the hole and the Atom.
+    ("Carrier", "Car",         None,              ( 9.26, TERM_Y,  0)),
     ("Carrier", "0.5A",        None,              (14.0, 46.5,   0)),
     ("Carrier", "SS34", {"VBAT_FUSED", "VBAT_F"}, (14.0, 42.0,   0)),
     ("Carrier", "SMCJ26A",     None,              (15.5, 22.0,   0)),
@@ -223,18 +228,22 @@ PLACE = [
     # -- the spare terminal on the bottom edge, centred between the Atom
     # and the bottom-right hole, the same way round as the harness one.
     ("Carrier", "Spare",       None,              (49.6, TERM_Y,  0)),
-    # -- the K-line option, NOT FITTED on the default CAN build (Matt,
-    # 2026-10-05): the L9637D beside the SN65HVD230, turned so +5V, TX and
-    # RX face up and K and VS face down. Its cap and TX pull-up sit above it
-    # where +5V arrives, the RX divider right of it on the way down to G6,
-    # the 1 W K pull-up under it. The {+5V, GND} 100nF here is C10: the
-    # power block's comes first in the table and takes C4.
-    ("Carrier", "L9637D",      None,              (42.5, 30.5, 270)),
-    ("Carrier", "100nF 16V", {"+5V", "GND"},      (41.5, 25.2,   0)),
-    ("Carrier", "4.7k",        None,              (38.0, 25.2,   0)),
-    ("Carrier", "10k",         None,              (47.6, 28.0,   0)),
-    ("Carrier", "20k",         None,              (47.6, 30.5, 180)),
+    # -- the K-line option (Matt, 2026-10-05), NOT FITTED on the CAN-only
+    # build: the L9637D beside the SN65HVD230, turned 180 so TX, VCC and RX
+    # face the column of its parts right of it, just outside the logo's
+    # no-via box, and K and VS face left, the way K goes to J1. The 1 W K
+    # pull-up sits under it. The {+5V, GND} 100nF here is C10: the power
+    # block's comes first in the table and takes C4.
+    ("Carrier", "L9637D",      None,              (42.5, 30.5, 180)),
+    ("Carrier", "4.7k",        None,              (49.8, 27.0,   0)),
+    ("Carrier", "100nF 16V", {"+5V", "GND"},      (49.8, 29.9,   0)),
+    ("Carrier", "10k",         None,              (49.8, 32.6,   0)),
+    ("Carrier", "20k",         None,              (49.8, 35.3, 180)),
     ("Carrier", "1k",          None,              (42.5, 36.6, 180)),
+    # The two wire pads the Ext's flying leads land on, right of the Atom
+    # under the probe row, the side its G17 / G21 leads come down.
+    ("Carrier", "KTX",         None,              (49.5, 45.5,   0)),
+    ("Carrier", "KRX",         None,              (53.0, 45.5,   0)),
 ]
 
 # Mounting holes, one in each corner, 3.5 mm in: a 59 x 57 mm rectangle,
@@ -251,7 +260,8 @@ PAD_LABELS = {
     "VBAT_IN":   "+12V",
     "GND":       "GND",
     "CANH":      "CANH",
-    "CANL":      "CANL/K",     # the K wire on a K-line build
+    "CANL":      "CANL",
+    "K_LINE":    "K",
     "+3V3":      "3V3",
     "SPARE_G39": "G39",
 }
@@ -264,6 +274,7 @@ LABEL_H = 1.0
 TP_LABELS = {
     "+5V": "5V", "GND": "GND", "+3V3": "3V3", "VBAT_F": "VBAT",
     "CANH": "CANH", "CANL": "CANL", "SPARE_G39": "G39", "GPS_PPS": "PPS",
+    "KL_TX": "KTX", "KL_RX": "KRX",
 }
 SMALL_H = 0.8
 
@@ -276,10 +287,13 @@ SILK_BLOCKS = [
     (("ATOMS3R", "CARRIER"),                    (58.5, 31.0)),
     (("rev A  2026",),                          (15.0, 27.8)),
     (("Ryan 3D Printing", "and Design"),        (15.0, 34.6)),
-    # Which transceiver a build carries: U2 for CAN or U3 for K-line, never
-    # both (Matt, 2026-10-05).
+    # U2 is CAN, on every board; U3 the K-line, fitted only for an AtomS3R
+    # Ext, whose proto pins G17 / G21 are wired to the KTX / KRX pads (Matt,
+    # 2026-10-05). The proto pin each pad takes is printed under it.
     (("CAN",),                                  (30.5, 22.6)),
-    (("K-LINE: fit one",),                      (42.5, 22.6)),
+    (("K-LINE: Ext only",),                     (42.5, 22.6)),
+    (("G17",),                                  (49.5, 47.6)),
+    (("G21",),                                  (53.0, 47.6)),
 ]
 
 

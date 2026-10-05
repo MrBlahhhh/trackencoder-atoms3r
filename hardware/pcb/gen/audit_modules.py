@@ -20,6 +20,7 @@ SOIC and SOT-23 below).
 Also checked, the other two places a swap hides:
   - the footprint's silk name nearest each pad is that pad's name
   - include/pins.h drives the same Atom pins the copper reaches
+  - its K-line pins are free AtomS3R Ext proto pins, each with its wire pad
 
 Exit status is non-zero on any mismatch.
 """
@@ -81,6 +82,23 @@ DATASHEET_PINS = {
     # Nexperia PESD1CAN Table 2, and UMW's sheet for LCSC C2687121: pins 1
     # and 2 the lines, pin 3 the common node.
     "PESD1CAN": {"1": "CANH", "2": "CANL", "3": "GND"},
+    # ST L9637 SO-8, pin description: 1 RX, 2 LO, 3 VCC, 4 TX, 5 GND, 6 K,
+    # 7 VS, 8 LI. The K-line option; LO and LI unused.
+    "L9637D": {"1": "KL_RX_5V", "2": "", "3": "+5V", "4": "KL_TX",
+               "5": "GND", "6": "K_LINE", "7": "VBAT_F", "8": ""},
+}
+
+# The AtomS3R Ext's proto header (M5Stack's AtomS3R-Ext page): the GPIOs on
+# its top board, reached by flying leads, never by the bottom header. G3 and
+# G46 are on it but are strapping pins.
+EXT_PROTO = {4, 9, 10, 11, 12, 13, 14, 17, 21, 40, 42, 48}
+EXT_STRAPPING = {3, 46}
+
+# Firmware pins that reach the carrier by flying lead from the Ext's proto
+# grid, and the carrier net whose wire pad each lands on.
+FLYING = {
+    "PIN_KLINE_TX": "KL_TX",     # pad KTX, into L9637D pin 4
+    "PIN_KLINE_RX": "KL_RX",     # pad KRX, from L9637D pin 1 through 10k / 20k
 }
 
 # The firmware's names for the Atom pins, and the carrier net each must reach.
@@ -255,6 +273,32 @@ def audit_firmware(rep, atom_nets):
         rep.check("%s = G%d" % (name, gpio), got, want_net)
 
 
+def audit_flying(rep, board):
+    """The K-line's Ext proto pins: free, not strapping, and landing on a pad.
+
+    A flying lead has no copper to check, so what can be checked is that the
+    firmware picked a proto pin nothing else uses, and that the carrier has a
+    wire pad on the net that pin is meant to reach."""
+    print("\nFlying leads  (include/pins.h, AtomS3R Ext proto grid to wire pads)")
+    pins = firmware_pins()
+    pad_nets = {pad.GetNetname() for fp in board.GetFootprints()
+                if fp.GetReference().startswith("TP") for pad in fp.Pads()}
+    for name, want_net in FLYING.items():
+        gpio = pins.get(name)
+        if gpio is None:
+            rep.fail("%s not defined in pins.h" % name)
+            continue
+        others = sorted(n for n, g in pins.items() if g == gpio and n != name)
+        if gpio in EXT_STRAPPING:
+            rep.fail("%s = G%d is a strapping pin" % (name, gpio))
+        elif gpio not in EXT_PROTO:
+            rep.fail("%s = G%d is not on the Ext's proto header" % (name, gpio))
+        elif others:
+            rep.fail("%s = G%d is also %s" % (name, gpio, ", ".join(others)))
+        got = want_net if want_net in pad_nets else "no wire pad"
+        rep.check("%s = G%d (proto)" % (name, gpio), got, want_net)
+
+
 def main():
     # A path argument audits another copy of the board (the mutation test).
     board = pcbnew.LoadBoard(sys.argv[1] if len(sys.argv) > 1 else BOARD_PATH)
@@ -281,6 +325,7 @@ def main():
         if want not in seen:
             rep.fail("%s is not on the board" % want)
     audit_firmware(rep, atom_nets)
+    audit_flying(rep, board)
 
     print("\n%d checks failed" % len(rep.failures))
     for f in rep.failures:
