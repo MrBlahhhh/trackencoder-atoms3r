@@ -443,7 +443,7 @@ def det_uuid(key):
 PROJECT = "atoms3r-carrier"
 TITLE = "AtomS3R Carrier: 12 V, CAN and GPS for the M5Stack AtomS3R"
 REV = "A"
-DATE = "2026-10-01"   # the date of the last electrical change, not of the
+DATE = "2026-10-05"   # the date of the last electrical change, not of the
                       # last regeneration -- update it when the netlist moves
 COMPANY = "geekopolis"
 
@@ -451,6 +451,7 @@ R0805 = "Resistor_SMD:R_0805_2012Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 C1206 = "Capacitor_SMD:C_1206_3216Metric"
 R1206 = "Resistor_SMD:R_1206_3216Metric"
+R2512 = "Resistor_SMD:R_2512_6332Metric"   # the K-line pull-up, 1 W
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
 SOIC8 = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 SMA = "Diode_SMD:D_SMA"
@@ -521,6 +522,11 @@ GENERIC_LCSC = {
     ("100nF50V", "0805"): "C49678",      # CC0805KRX7R9BB104, Basic
     ("100nF16V", "0805"): "C49678",      # the same 50 V part
     ("4.7nF50V", "0805"): "C1744",
+    # The K-line option's parts, the R53 K-line carrier's picks.
+    ("10k", "0805"): "C17414",
+    ("20k", "0805"): "C4328",            # 0805W8F2002T5E
+    ("4.7k", "0805"): "C17673",
+    ("1k", "2512"): "C54315",            # 25121WF1001T4E, 1 W
 }
 
 
@@ -653,7 +659,8 @@ pw = sheet(
 part(pw, "J", "Connector_Generic:Conn_01x04", "Car", TERM4,
      {"1": "VBAT_IN", "2": "GND", "3": "CANH", "4": "CANL"},
      mpn="XY308-2.54-4P",
-     note="1 +12 V / 2 GND / 3 CAN H / 4 CAN L. Screw clamp, 2.54 mm Xinya "
+     note="1 +12 V / 2 GND / 3 CAN H / 4 CAN L, or K on a K-line build. Screw "
+          "clamp, 2.54 mm Xinya "
           "XY308: the wire goes under a screw and stays there. 22-24 AWG "
           "harness wire")
 
@@ -749,7 +756,8 @@ part(pw, "LOGO", "Graphic:Logo_Open_Hardware_Small", "RYAN logo", LOGO, {},
 
 
 # ------------------------------------------------------------------ CAN ----
-# Listen-only. The R53 carrier's circuit, unchanged: the same transceiver,
+# The default build; the K-line option at the end of the tables replaces
+# U2, C7 and R1 on a K-line build. Listen-only. The R53 carrier's circuit, unchanged: the same transceiver,
 # clamp and Rs, already working on two of these boards. It hears the car's
 # bus and never asserts dominant, so it cannot disturb a bus the engine is
 # relying on. The firmware keeps the TWAI controller in listen-only mode.
@@ -847,6 +855,49 @@ part(gp, "J", "Connector_Generic:Conn_01x03", "Spare", TERM3,
      mpn="XY308-2.54-3P",
      note="1 3V3 / 2 G39 / 3 GND. Same screw clamp as the harness terminal. "
           "G39 is a 3.3 V GPIO: no 5 V or 12 V on it")
+
+
+# ---------------------------------------------------------- K-line option ----
+# Fit one or the other: the SN65HVD230 above (CAN, the default) or the
+# L9637D here (ISO 9141 K-line), never both (Matt, 2026-10-05). Every part in
+# this block is NOT FITTED on a CAN board, so it stays off the BOM and the
+# placement file. A K-line build fits these six and leaves U2, C7 and R1 off.
+#
+# Wired as the R53 K-line carrier wires it, sharing the CAN pins rather than
+# taking new ones:
+#   - K is the CANL net, so the harness's CANL screw is the K wire (silk
+#     "CANL/K"). The PESD1CAN stays on it either way.
+#   - The Atom's G5 (CAN_RXD on a CAN board, an input) drives L9637 pin 4 TX,
+#     an open-drain input with no internal pull-up, so it gets a 4.7k to 5 V.
+#     Fitted on a CAN board that would pull the SN65's RXD output to 5 V.
+#   - L9637 pin 1 RX swings to 5 V; 10k / 20k bring it to 3.33 V on G6
+#     (CAN_TXD on a CAN board, the SN65's D input).
+#   - The 1k K pull-up across battery is what idles the bus high, 190 mW at
+#     13.8 V, so a 1 W 2512. Fitted on a CAN board it would drag CANL to 12 V.
+# Last in the tables, so no existing designator moves.
+kl = pw
+
+part(kl, "U", "AtomCarrier:L9637D", "L9637D", SOIC8,
+     {"1": "KL_RX_5V", "3": "+5V", "4": "CAN_RXD",
+      "5": "GND", "6": "CANL", "7": "VBAT_F"},
+     mpn="E-L9637D013TR",
+     note="NOT FITTED. K-line option: fit instead of U2. ISO 9141 transceiver, "
+          "VS on pin 7 from the fused, reverse-blocked battery rail",
+     nc=("2", "8"), lcsc="C153038")
+
+C(kl, "100nF 16V", "+5V", "GND",
+  note="NOT FITTED. K-line option: at U3 pin 3, VCC")
+
+R(kl, "10k", "KL_RX_5V", "CAN_TXD",
+  note="NOT FITTED. K-line option: RX divider upper leg, U3 pin 1 to G6")
+R(kl, "20k", "CAN_TXD", "GND",
+  note="NOT FITTED. K-line option: RX divider lower leg, 5 V x 20/30 = 3.33 V on G6")
+R(kl, "4.7k", "+5V", "CAN_RXD",
+  note="NOT FITTED. K-line option: TX pull-up on U3 pin 4 / G5. Never on a CAN "
+       "board: it pulls the SN65's RXD output to 5 V")
+R(kl, "1k", "VBAT_F", "CANL", fp=R2512,
+  note="NOT FITTED. K-line option: K pull-up, 1 W. Never on a CAN board: it "
+       "pulls CANL to 12 V")
 
 
 # --------------------------------------------------------------------------
@@ -1429,10 +1480,12 @@ def emit_symbol(libs, sh, p, sheet_uuid):
     x0, x1, y0, y1 = p["ext"]
     lines.append(
         '  (symbol (lib_id "%s") (at %s %s %d) (unit 1)\n'
-        "    (in_bom %s) (on_board yes) (dnp no)\n"
+        "    (in_bom %s) (on_board yes) (dnp %s)\n"
         '    (uuid %s)'
         % (p["lib_id"], mm(p["x"]), mm(p["y"]), p["theta"],
-           "no" if p["prefix"].startswith("#") or p["prefix"] == "LOGO" else "yes", su)
+           "no" if p["prefix"].startswith("#") or p["prefix"] == "LOGO" else "yes",
+           # NOT FITTED parts (the K-line option) are DNP in KiCad too, matching the board
+           "yes" if (p["note"] or "").upper().startswith("NOT FITTED") else "no", su)
     )
     # Reference sits above the body and value below -- but a pin leaving the
     # top or bottom takes a stub and then a label or power symbol with it, and

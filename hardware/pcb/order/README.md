@@ -5,13 +5,14 @@ silkscreen reads `rev A  2026`.
 
 ## Assembly sheet
 
-Every part called out, which way round in red.
+Every part called out, which way round in red. The grey parts are the K-line option: leave them empty on
+the CAN build.
 
 ![Assembly sheet](assembly-top.png)
 
 ## Renders, modules on
 
-The AtomS3R is M5Stack's own shell model; the MP1584, GPS and terminals are boxes at their measured
+The CAN build: the K-line option's pads are empty. The AtomS3R is M5Stack's own shell model; the MP1584, GPS and terminals are boxes at their measured
 sizes (`gen/make_models.py`). The MP1584 lies flat, component side up, inductor at the OUT end: it is
 fixed 5 V with no trim pot, so read 5.0 V on the bench before an Atom goes on.
 
@@ -21,12 +22,27 @@ fixed 5 V with no trim pot, so read 5.0 V on the bench before an Atom goes on.
 
 ![Bottom](board-bottom.png)
 
+## Two builds
+
+Fit one transceiver or the other, never both (Matt, 2026-10-05). The BOM and placement file here are the
+CAN build.
+
+| | CAN (default) | K-line (option) |
+|---|---|---|
+| Fit | U2 SN65HVD230, C7 100 nF, R1 0R | U3 L9637D (C153038), C10 100 nF, R2 10k, R3 20k, R4 4.7k (0805), R5 1k 1 W 2512 (C54315) |
+| Leave empty | U3, C10, R2, R3, R4, R5 | U2, C7, R1 |
+| J1 `CANL/K` | CAN L (CAN H on the screw beside it) | the K wire |
+| Atom G5 / G6 | CAN RX / TX | K TX / RX |
+
+For a K-line build, buy U3 and its five parts loose and drop U2, C7 and R1 from the order. D4 (PESD1CAN)
+stays on both: its 24 V standoff covers a K line at 14.4 V.
+
 ## Files
 
 | File | What |
 |---|---|
 | [`atoms3r-carrier-gerbers.zip`](atoms3r-carrier-gerbers.zip) | Gerbers and Excellon drills, the upload for the PCB order |
-| [`atoms3r-carrier.stl`](atoms3r-carrier.stl) | The board with every part on, for the housing. mm, origin at the board's top-left corner, X right, Y negative down the board, Z 0 at the board's underside. 66.0 x 64.0 mm, 17.0 mm to the top of the Atom, 6.6 mm to the top of the MP1584's inductor |
+| [`atoms3r-carrier.stl`](atoms3r-carrier.stl) | The CAN build with every fitted part on, for the housing (the K-line parts are under 2 mm and inside the same outline). mm, origin at the board's top-left corner, X right, Y negative down the board, Z 0 at the board's underside. 66.0 x 64.0 mm, 17.0 mm to the top of the Atom, 6.6 mm to the top of the MP1584's inductor |
 | [`bom.csv`](bom.csv) | JLC assembly BOM, SMD parts |
 | [`positions.csv`](positions.csv) | JLC placement file, with the SN65HVD230 and PESD1CAN rotation corrections |
 | [`assembly-top.png`](assembly-top.png) | The assembly sheet above |
@@ -38,10 +54,11 @@ rail (`gen/audit_pcb.py`); the 5 V paths are the closest, 1.05 A needed on track
 
 - Every cable leaves the bottom edge: J1 (`+12V GND CANH CANL`) and J4 (`3V3 G39 GND`) with their wire
   entries facing it, and the Atom's Grove port and USB-C on the same end, between them.
-- Rebuilt from `gen/` with KiCad 10: same schematic, same placement of all 35 footprints. Only the
-  autorouter's tracks differed, so the committed, audited routing is what is here.
+- The K-line option (2026-10-05): rebuilt from `gen/` with KiCad 10, every part placed and routed again.
+  41 footprints; the six K-line parts are NOT FITTED, so `bom.csv` and `positions.csv` list the same 16
+  parts as before. Same 66 x 64 mm board, every connector still on the bottom edge.
 - kicad-cli DRC at every severity: 0 violations, 0 unconnected; with the pours deleted, still 0
-  unconnected. The gerbers in the zip re-plot identical from the committed board.
+  unconnected. Schematic parity: only library-name and field differences, no net or footprint.
 - `verify_connected`, `audit_modules` (every module pad against the part and `include/pins.h`),
   `audit_polarity`, `audit_pcb`, `audit_routes`, `audit_paste`, `audit_mechanical`, `validate`,
   `audit_schematic`, `audit_sch_layout`: all pass.

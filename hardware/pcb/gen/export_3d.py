@@ -85,7 +85,8 @@ def main():
     subprocess.run([kicad_python(), os.path.abspath(__file__), "--models", BOARD_3D], check=True)
 
     os.makedirs(os.path.dirname(STL), exist_ok=True)
-    run(cli, ["pcb", "export", "stl", "--force", "-o", STL, BOARD_3D], "stl")
+    # --no-dnp: the STL is the CAN build, without the K-line option's parts.
+    run(cli, ["pcb", "export", "stl", "--force", "--no-dnp", "-o", STL, BOARD_3D], "stl")
 
     os.makedirs(ORDER, exist_ok=True)
     views = [

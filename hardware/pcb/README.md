@@ -1,6 +1,7 @@
 # AtomS3R carrier — PCB
 
-Status: **rev A routed and exported, not ordered.** 66 × 64 mm, two layers, kicad-cli DRC at every
+Status: **rev A routed and exported, not ordered.** CAN by default, K-line as a fit-one option
+([Two builds](#two-builds-can-default-or-k-line-option)). 66 × 64 mm, two layers, kicad-cli DRC at every
 severity 0 violations and 0 unconnected, every module pad checked against the part and the firmware
 (`gen/audit_modules.py`). The fab package is in `fab/`; [`order/`](order/README.md) holds everything to
 review and send in one place: the assembly sheet, renders with the modules on, the gerbers, the BOM and
@@ -41,7 +42,7 @@ harness terminal centred on the left side.
 | between them | fuse, reverse-block SS34, SMCJ26A clamp, input caps |
 | top middle | 5 V output caps, the back-feed SS34, `5V` / `GND` / `3V3` / `GND` taps |
 | right | MAX-M10S socket, the GPS board standing below the top-right hole with its u.FL facing up and its two bypass caps under it |
-| centre | SN65HVD230, PESD1CAN |
+| centre | SN65HVD230, PESD1CAN, and right of them the K-line option's L9637D and its five parts, not fitted on the CAN build. Silk: `CAN` over U2, `K-LINE: fit one` over U3 |
 | right | the title, then the `CANH`, `CANL`, `G39`, `PPS` probe pads above J4 |
 | back | the RYAN shield, 27 × 29 mm of ink, centred over the Atom |
 
@@ -100,6 +101,35 @@ schematics use `D_TVS_Dual_ACA`, which puts the common node on pin 2, with GND o
 those boards CANL sits on the common node and CANH is clamped only against CANL, never to ground. The bus
 works, so it never showed. Here it is `D_TVS_Dual_AAC` with CANH 1, CANL 2, GND 3.
 
+### Two builds: CAN (default) or K-line (option)
+
+Approved by Matt, 2026-10-05: the same board takes either transceiver, never both. Nine builds in ten
+stay CAN. The K-line parts are footprints marked NOT FITTED, so `fab/bom.csv` and `fab/positions.csv`
+carry the CAN build only; the assembly sheet shows the K-line parts greyed and crossed, "leave empty".
+
+| | CAN (default) | K-line (option) |
+|---|---|---|
+| Fit | U2 SN65HVD230, C7 100 nF, R1 0R | U3 L9637D (E-L9637D013TR, C153038), C10 100 nF 0805, R2 10k 0805, R3 20k 0805, R4 4.7k 0805, R5 1k 1 W 2512 (C54315) |
+| Leave empty | U3, C10, R2, R3, R4, R5 | U2, C7, R1 |
+| Both | D4 PESD1CAN, the rest of the board | |
+| J1 pin 3 `CANH` | CAN H | unused |
+| J1 pin 4 `CANL/K` | CAN L | the K wire (OBD pin 7) |
+| Atom G5 | CAN RX (SN65 R out) | K TX, into U3 pin 4, R4 pulls it to 5 V |
+| Atom G6 | CAN TX (into SN65 D) | K RX, U3 pin 1's 5 V through R2 / R3 = 3.33 V |
+| Parts from | `fab/bom.csv` as it stands | the CAN list minus U2, C7, R1, plus the six above, bought loose |
+
+The K-line block is the R53 K-line carrier's, on the pins CAN already uses: U3's VS is the fused,
+reverse-blocked `VBAT_F`, VCC is the buck's `+5V`, K is the `CANL` net. Never fit both. R5 on a CAN board
+drags CANL to 12 V, and R4 pulls the SN65's RXD output to 5 V.
+
+The PESD1CAN stays on both builds. Its standoff is 24 V per line (VRWM, breakdown 25.4 V minimum, 50 nA
+at 24 V; Nexperia's datasheet), so a K line idling at 14.4 V on the charging car is well inside it, and its
+11-17 pF is nothing next to R5's 1 kΩ at 10.4 kbaud.
+
+The firmware needs no change for the board: `include/pins.h` keeps the CAN names on G5 / G6, and
+`gen/audit_modules.py` checks those against the copper. A K-line firmware build would use G5 as its UART
+TX and G6 as RX.
+
 The shift light is **not** on the carrier: the strip plugs into the Atom's Grove port (G2, firmware default).
 
 ## AtomS3R header
@@ -116,8 +146,8 @@ sockets, which spans the far walls of two openings; the fit test prints 16.0 bes
 
 | Pin | Net | Function |
 |---|---|---|
-| G5 | `CAN_RXD` | TWAI receive (`PIN_CAN1_RX`) |
-| G6 | `CAN_TXD` | TWAI transmit (`PIN_CAN1_TX`) |
+| G5 | `CAN_RXD` | TWAI receive (`PIN_CAN1_RX`); K-line TX on the K-line build |
+| G6 | `CAN_TXD` | TWAI transmit (`PIN_CAN1_TX`); K-line RX on the K-line build |
 | G7 | `GPS_PPS` | PPS (`PIN_GPS_PPS`) |
 | G8 | `GPS_TXD` | from the module's TX (`PIN_GPS_RX`) |
 | G38 | `GPS_RXD` | to the module's RX (`PIN_GPS_TX`) |

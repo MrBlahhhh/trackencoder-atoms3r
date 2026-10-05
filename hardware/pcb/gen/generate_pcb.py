@@ -25,7 +25,8 @@ Layout, top view:
   - top middle:    the 5 V output caps, the back-feed Schottky, four taps
   - right:         the MAX-M10S socket, its board standing below the
                    top-right hole so a driver reaches every screw
-  - centre:        the CAN transceiver and its clamp, SMD only
+  - centre:        the CAN transceiver and its clamp, SMD only, and beside
+                   it the K-line option's L9637D: fit one or the other
   - right:         the title, and the probe pads above the spare terminal
   - back:          the RYAN shield, centred over the Atom, behind the
                    SMD-only middle of the board
@@ -222,6 +223,18 @@ PLACE = [
     # -- the spare terminal on the bottom edge, centred between the Atom
     # and the bottom-right hole, the same way round as the harness one.
     ("Carrier", "Spare",       None,              (49.6, TERM_Y,  0)),
+    # -- the K-line option, NOT FITTED on the default CAN build (Matt,
+    # 2026-10-05): the L9637D beside the SN65HVD230, turned so +5V, TX and
+    # RX face up and K and VS face down. Its cap and TX pull-up sit above it
+    # where +5V arrives, the RX divider right of it on the way down to G6,
+    # the 1 W K pull-up under it. The {+5V, GND} 100nF here is C10: the
+    # power block's comes first in the table and takes C4.
+    ("Carrier", "L9637D",      None,              (42.5, 30.5, 270)),
+    ("Carrier", "100nF 16V", {"+5V", "GND"},      (41.5, 25.2,   0)),
+    ("Carrier", "4.7k",        None,              (38.0, 25.2,   0)),
+    ("Carrier", "10k",         None,              (47.6, 28.0,   0)),
+    ("Carrier", "20k",         None,              (47.6, 30.5, 180)),
+    ("Carrier", "1k",          None,              (42.5, 36.6, 180)),
 ]
 
 # Mounting holes, one in each corner, 3.5 mm in: a 59 x 57 mm rectangle,
@@ -238,7 +251,7 @@ PAD_LABELS = {
     "VBAT_IN":   "+12V",
     "GND":       "GND",
     "CANH":      "CANH",
-    "CANL":      "CANL",
+    "CANL":      "CANL/K",     # the K wire on a K-line build
     "+3V3":      "3V3",
     "SPARE_G39": "G39",
 }
@@ -263,6 +276,10 @@ SILK_BLOCKS = [
     (("ATOMS3R", "CARRIER"),                    (58.5, 31.0)),
     (("rev A  2026",),                          (15.0, 27.8)),
     (("Ryan 3D Printing", "and Design"),        (15.0, 34.6)),
+    # Which transceiver a build carries: U2 for CAN or U3 for K-line, never
+    # both (Matt, 2026-10-05).
+    (("CAN",),                                  (30.5, 22.6)),
+    (("K-LINE: fit one",),                      (42.5, 22.6)),
 ]
 
 
@@ -378,6 +395,11 @@ def main():
             fp = load_footprint(p["footprint"])
             fp.SetReference(p["ref"])
             fp.SetValue(p["value"])
+            # The K-line option's parts carry KiCad's own DNP flag as well as
+            # the NOT FITTED note export_fab reads, so the renders and the STL
+            # show the CAN build, not both transceivers.
+            if (p["note"] or "").upper().startswith("NOT FITTED"):
+                fp.SetDNP(True)
             for pad in fp.Pads():
                 net = p["pins"].get(pad.GetNumber())
                 if net is not None:

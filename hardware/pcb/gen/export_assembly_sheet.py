@@ -39,13 +39,17 @@ GROUPS = {
     "CAN":              ("#3d5a80", ["U2", "C7", "D4", "R1"]),
     "Atom / GPS":       ("#e09f3e", ["J2", "J3", "C8", "C9"]),
     "Terminals":        ("#495057", ["J1", "J4"]),
+    "K-line option, leave empty": ("#9aa0a6", ["U3", "C10", "R2", "R3", "R4", "R5"]),
 }
 
 # A callout that points at more than one footprint: none on this board.
 TARGETS = {}
 
-# Not on the BOM but on the board, crossed out on the sheet: none.
-DNP = []
+# Not on the BOM but on the board, crossed out on the sheet: the K-line
+# option. A K-line build fits these six and leaves U2, C7 and R1 off.
+DNP = ["U3", "C10", "R2", "R3", "R4", "R5"]
+DNP_CUE = "LEAVE EMPTY"
+CUE_GREY = "#6c737a"
 
 # Parts with nothing to fit: bare test pads, M3 holes, the silkscreen logo.
 NO_CALLOUT_PREFIXES = ("TP", "H", "LOGO")
@@ -76,6 +80,12 @@ LABEL = {
     "C8":  ("C8", "10 \u00b5F 1206", None),
     "C9":  ("C9", "100 nF 0805", None),
     "R1":  ("R1", "0 \u03a9 0805", None),
+    "U3":  ("U3", "L9637D K-line xcvr", DNP_CUE),
+    "C10": ("C10", "100 nF 0805, U3 VCC", DNP_CUE),
+    "R2":  ("R2", "10 k\u03a9 0805, RX divider", DNP_CUE),
+    "R3":  ("R3", "20 k\u03a9 0805, RX divider", DNP_CUE),
+    "R4":  ("R4", "4.7 k\u03a9 0805, TX pull-up", DNP_CUE),
+    "R5":  ("R5", "1 k\u03a9 2512 1 W, K pull-up", DNP_CUE),
 }
 
 NOTES = [
@@ -88,6 +98,8 @@ NOTES = [
     "J3: the GPS breakout plugs in module side DOWN, u.FL up.",
     "J4: spare terminal, 3V3 / G39 / GND. G39 is a 3.3 V GPIO: nothing over 3.3 V on it. "
     "No CAN termination on the board: the car terminates its own bus.",
+    "Grey = K-line option, leave empty on the CAN build. A K-line build fits U3 (L9637D), C10, R2, R3, "
+    "R4 and R5 and leaves U2, C7 and R1 off; the K wire goes on J1's CANL/K screw.",
     "RYAN logo on the back. Render: KiCad raytracer, orthographic, top. "
     "Drawing scaled to page; use the source CAD for dimensions.",
 ]
@@ -270,14 +282,16 @@ def compose(render, data):
                 d.text((text_right - ref_w, label_y - 44), ref_text, font=ref_f, fill=colour)
                 if cue:
                     cue_w = d.textlength(cue, font=cue_f)
-                    d.text((text_right - ref_w - 16 - cue_w, label_y - 30), cue, font=cue_f, fill=CUE_RED)
+                    d.text((text_right - ref_w - 16 - cue_w, label_y - 30), cue, font=cue_f,
+                           fill=CUE_GREY if key in DNP else CUE_RED)
                 desc_w = d.textlength(desc, font=desc_f)
                 d.text((text_right - desc_w, label_y + 4), desc, font=desc_f, fill="#333")
             else:
                 text_left = ax + 20
                 d.text((text_left, label_y - 44), ref_text, font=ref_f, fill=colour)
                 if cue:
-                    d.text((text_left + ref_w + 16, label_y - 30), cue, font=cue_f, fill=CUE_RED)
+                    d.text((text_left + ref_w + 16, label_y - 30), cue, font=cue_f,
+                           fill=CUE_GREY if key in DNP else CUE_RED)
                 d.text((text_left, label_y + 4), desc, font=desc_f, fill="#333")
 
     # Half the callouts per side, split by x; each side ordered by y.

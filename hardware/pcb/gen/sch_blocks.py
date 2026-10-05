@@ -37,6 +37,9 @@ from __future__ import annotations
 #   SN65HVD230  D 1 (-10.16, -2.54)  R 4 (-10.16, 0)  Vref 5 (-10.16, 2.54)
 #               Rs 8 (-10.16, 5.08)  CANH 7 (10.16, 0)  CANL 6 (10.16, 2.54)
 #               VCC 3 (0, -7.62) up   GND 2 (0, 10.16) down
+#   AtomCarrier:L9637D  TX 4 (-10.16, -5.08)  RX 1 (-10.16, -2.54)
+#               LI 8 (-10.16, 2.54)  LO 2 (-10.16, 5.08)  K 6 (10.16, 0)
+#               VCC 3 (-2.54, -10.16) up  VS 7 (2.54, -10.16) up  GND 5 (0, 10.16) down
 #   D_TVS_Dual_AAC (PESD1CAN)  A1 1 (-8.89, 0)  A2 2 (8.89, 0)  common 3 (0, 3.81)
 #   Device:R / C / Polyfuse  pin 1 (0, -3.81), pin 2 (0, 3.81); rot 90 lays
 #               it flat with pin 1 to the LEFT
@@ -60,6 +63,7 @@ SECTIONS = {SHEET: [
     ("CAN Transceiver",            12.7,   66.04, 160.02, 147.32),
     ("Solder Taps",               165.1,   81.28, 241.3,  129.54),
     ("Mounting Holes & Logo",     246.38,  81.28, 349.25, 114.3),
+    ("K-Line Option, not fitted",  12.7,  152.4,  121.92, 213.36),
 ]}
 
 _TP_ABOVE = {"ref": (0.0, -4.5), "value": (0.0, -7.0)}
@@ -340,6 +344,64 @@ HOLES = {
     "wires": [], "junctions": [], "labels": {}, "rails": [],
 }
 
+# ------------------------------------------------------ K-line option ----
+# The L9637D and its five parts, all NOT FITTED on the default CAN build.
+# TX turns up and runs left to G5's label with its 4.7k pull-up standing on
+# it; RX runs left through the 10k to G6's label, the 20k hanging to ground.
+# VCC rises to +5V with C10 lying across the riser; VS rises to VBAT_F with
+# the 1k K pull-up hanging from it onto the K line, which leaves as CANL.
+KLINE = {
+    "sheet": SHEET,
+    "at": (72.39, 191.77),
+    "anchor": ("L9637D", {"KL_RX_5V", "+5V", "CAN_RXD", "GND", "CANL", "VBAT_F"}),
+    "anchor_rot": 0,
+    "fields": {"ref": (10.16, 6.35), "value": (10.16, 8.89)},
+    "parts": [
+        # value   nets                       dx       dy     rot
+        ("100nF", {"+5V", "GND"},           -6.35, -15.24, 270,
+         {"ref": (0.0, 2.54), "value": (0.0, 5.08)}),                       # C10, pin 1 on the riser
+        ("4.7k",  {"+5V", "CAN_RXD"},      -33.02, -13.97,   0, _RIGHT_OF),
+        ("10k",   {"KL_RX_5V", "CAN_TXD"}, -29.21,  -2.54, 270,
+         {"ref": (0.0, 2.54), "value": (0.0, 5.08)}),                       # pin 1 right, at RX
+        ("20k",   {"CAN_TXD", "GND"},      -40.64,   1.27,   0, _RIGHT_OF),
+        ("1k",    {"VBAT_F", "CANL"},       17.78, -13.97,   0, _RIGHT_OF),
+    ],
+    "wires": [
+        [(-2.54, -10.16), (-2.54, -20.32)],              # VCC riser, C10 across it
+        [(-10.16, -15.24), (-12.7, -15.24)],             # C10 ground, sideways
+        [(-10.16, -5.08), (-12.7, -5.08)],               # TX up and left, to G5
+        [(-12.7, -5.08), (-12.7, -10.16)],
+        [(-12.7, -10.16), (-45.72, -10.16)],
+        [(-33.02, -17.78), (-33.02, -20.32)],            # 4.7k up to +5V
+        [(-10.16, -2.54), (-25.4, -2.54)],               # RX to the 10k
+        [(-33.02, -2.54), (-45.72, -2.54)],              # ...and on to G6
+        [(-40.64, 5.08), (-40.64, 7.62)],                # 20k ground
+        [(2.54, -10.16), (2.54, -22.86)],                # VS riser
+        [(2.54, -17.78), (17.78, -17.78)],               # ...to the 1k
+        [(17.78, -10.16), (17.78, 0.0)],                 # 1k down onto K
+        [(10.16, 0.0), (30.48, 0.0)],                    # K
+        [(0.0, 10.16), (0.0, 12.7)],                     # GND
+    ],
+    "junctions": [(-2.54, -15.24), (-33.02, -10.16), (-40.64, -2.54),
+                  (2.54, -17.78), (17.78, 0.0)],
+    "labels": {
+        "KL_RX_5V": (-24.13, -2.54, 0),
+        "CAN_RXD":  (-45.72, -10.16, 180),
+        "CAN_TXD":  (-45.72, -2.54, 180),
+        "VBAT_F":   (2.54, -22.86, 90),
+        "CANL":     (30.48, 0.0, 0),
+    },
+    "rails": [
+        ("+5V", -2.54, -20.32, UP),
+        ("+5V", -33.02, -20.32, UP),
+        ("GND", -12.7, -15.24, LEFT),
+        ("GND", -40.64, 7.62, DOWN),
+        ("GND", 0.0, 12.7, DOWN),
+    ],
+}
+
+
 # CAN before GPS so the CAN block's {+3V3, GND} 100nF is C7 and the GPS
-# block's is C10, matching the board.
-BLOCKS = [POWER, ATOM, CAN, GPS, TAPS, HOLES]
+# block's is C9, matching the board. KLINE last: its {+5V, GND} 100nF is C10,
+# after POWER has taken C4.
+BLOCKS = [POWER, ATOM, CAN, GPS, TAPS, HOLES, KLINE]

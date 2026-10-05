@@ -14,6 +14,10 @@ module prints.
   MP1584_Module      IN+ / IN- on the left, OUT+ / OUT- on the right, the
                      way a DC-DC module is drawn; pads 1..4 IN+, IN-, OUT+,
                      OUT-, as gen/make_mp1584_fp.py numbers them.
+  L9637D             ISO 9141 K-line transceiver, the R53 K-line carrier's
+                     symbol. In no KiCad library; numbered from ST's L9637
+                     datasheet (SO-8), counter-clockwise from the dot:
+                     1 RX, 2 LO, 3 VCC, 4 TX, 5 GND, 6 K, 7 VS, 8 LI.
 
 Coordinates below are KiCad LIBRARY coordinates (Y up). A pin's angle is
 the direction it points INTO the body: 0 from the left edge, 180 from the
@@ -120,6 +124,17 @@ MP1584_PINS = [
     ("OUT-", "4", "passive",   "10.16 -2.54 180"),
 ]
 
+L9637D_PINS = [
+    ("TX",  "4", "input",       "-10.16 5.08 0"),
+    ("RX",  "1", "output",      "-10.16 2.54 0"),
+    ("LI",  "8", "input",       "-10.16 -2.54 0"),
+    ("LO",  "2", "output",      "-10.16 -5.08 0"),
+    ("K",   "6", "bidirectional", "10.16 0 180"),
+    ("VCC", "3", "power_in",    "-2.54 10.16 270"),
+    ("VS",  "7", "power_in",    "2.54 10.16 270"),
+    ("GND", "5", "power_in",    "0 -10.16 90"),
+]
+
 SYMBOLS = [
     dict(name="AtomS3R", ref="J", footprint="AtomCarrier:AtomS3R_Header",
          description="M5Stack AtomS3R, bottom headers: 3V3 G5 G6 G7 G8 / G39 G38 5V GND",
@@ -131,6 +146,11 @@ SYMBOLS = [
          keywords="MP1584 buck DC-DC module",
          rect=(-7.62, -5.08, 7.62, 5.08), pins=MP1584_PINS,
          ref_at="-7.62 8.89 0", value_at="0 -8.89 0"),
+    dict(name="L9637D", ref="U", footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+         description="ISO 9141 K-line bus transceiver, SO-8",
+         keywords="K-line ISO9141 KWP2000 transceiver automotive",
+         rect=(-7.62, -7.62, 7.62, 7.62), pins=L9637D_PINS,
+         ref_at="-7.62 12.7 0", value_at="0 12.7 0"),
 ]
 
 
