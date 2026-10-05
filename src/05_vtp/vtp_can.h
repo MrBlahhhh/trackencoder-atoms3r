@@ -18,6 +18,15 @@ uint8_t vtp_can_reset();
 uint8_t vtp_can_subscribe(uint32_t id, uint32_t mask, uint8_t mode, uint16_t arg);
 uint8_t vtp_can_unsubscribe(uint32_t id, uint32_t mask);
 
+// Bus speed (opcode 0x06, a device extension beside the CAN opcodes): 125,
+// 250, 500 or 1000 kbit/s. The request is applied by the receive task, which
+// answers the Control request under `ticket` once the driver runs at the new
+// speed, and kept in NVS. The build's VTP_CAN_BITRATE_KBPS is the first-boot
+// default only.
+bool     vtp_can_bitrate_supported(uint16_t kbps);
+void     vtp_can_request_bitrate(uint16_t kbps, uint32_t ticket);
+uint16_t vtp_can_bitrate();   // the speed in force
+
 struct VtpCanStats {
   uint32_t rx_frames, forwarded, batches, dropped;
   uint32_t bus_errors, err_passive, bus_off, rx_missed, rx_overrun, arb_lost;

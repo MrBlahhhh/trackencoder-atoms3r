@@ -25,6 +25,7 @@
 #include "pins.h"
 
 #include "driver/twai.h"
+#include <Preferences.h>
 #include <string.h>
 
 namespace {
@@ -64,6 +65,17 @@ portMUX_TYPE g_mux = portMUX_INITIALIZER_UNLOCKED;
 
 bool         g_driver_ok = false;
 TaskHandle_t g_task = nullptr;
+
+// Bus speed (opcode 0x06). The build's VTP_CAN_BITRATE_KBPS is only the
+// first-boot default; a client sets the car's rate and NVS keeps it, so moving
+// the logger from the R53 (500 kbit/s) to a Haltech (1 Mbit/s) is a setting,
+// not a reflash. can_task does the change: it owns twai_receive, so stopping
+// and reinstalling the driver there cannot race a receive in flight.
+uint16_t     g_kbps = VTP_CAN_BITRATE_KBPS;
+portMUX_TYPE g_rate_mux = portMUX_INITIALIZER_UNLOCKED;
+bool         g_rate_pending = false;   // under g_rate_mux
+uint16_t     g_rate_req = 0;           // under g_rate_mux
+uint32_t     g_rate_ticket = 0;        // under g_rate_mux
 
 // The ring (§6.3). Written and read only by can_task.
 Frame    g_ring[VTP_CAN_RING];
@@ -420,6 +432,72 @@ void vtp_can_census_print() {
 namespace {
 
 
+bool timing_for(uint16_t kbps, twai_timing_config_t* t) {
+  switch (kbps) {
+  case 1000: *t = TWAI_TIMING_CONFIG_1MBITS();   return true;
+  case 500:  *t = TWAI_TIMING_CONFIG_500KBITS(); return true;
+  case 250:  *t = TWAI_TIMING_CONFIG_250KBITS(); return true;
+  case 125:  *t = TWAI_TIMING_CONFIG_125KBITS(); return true;
+  default:   return false;
+  }
+}
+
+// Installs and starts the driver listen-only at `kbps`. False leaves it uninstalled.
+bool driver_start(uint16_t kbps) {
+  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)PIN_CAN1_TX, (gpio_num_t)PIN_CAN1_RX,
+                                                        TWAI_MODE_LISTEN_ONLY);
+  g.rx_queue_len = VTP_CAN_RX_QUEUE;
+  g.alerts_enabled = TWAI_ALERT_BUS_ERROR | TWAI_ALERT_ERR_PASS | TWAI_ALERT_ERR_ACTIVE |
+                     TWAI_ALERT_BUS_OFF | TWAI_ALERT_BUS_RECOVERED | TWAI_ALERT_ARB_LOST |
+                     TWAI_ALERT_RX_QUEUE_FULL | TWAI_ALERT_RX_FIFO_OVERRUN;
+  twai_timing_config_t t;
+  if (!timing_for(kbps, &t)) return false;
+  twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+
+  esp_err_t e = twai_driver_install(&g, &t, &f);
+  if (e != ESP_OK) {
+    Serial.printf("[can] twai_driver_install at %u kbps failed (%d)\n", kbps, (int)e);
+    return false;
+  }
+  e = twai_start();
+  if (e != ESP_OK) {
+    Serial.printf("[can] twai_start at %u kbps failed (%d)\n", kbps, (int)e);
+    twai_driver_uninstall();
+    return false;
+  }
+  return true;
+}
+
+void kbps_save(uint16_t kbps) {
+  Preferences p;
+  if (!p.begin("vtpcan", false)) {
+    Serial.println("[can] could not open NVS; the bus speed holds until reboot only");
+    return;
+  }
+  p.putUShort("kbps", kbps);
+  p.end();
+}
+
+// Runs in can_task. The table and the ring stay: subscriptions are by id, not
+// by speed, and frames already received were received correctly.
+uint8_t apply_bitrate(uint16_t kbps) {
+  if (kbps == g_kbps) return VTP_STATUS_OK;
+  twai_stop();
+  twai_driver_uninstall();
+  if (driver_start(kbps)) {
+    Serial.printf("[can] bus speed %u -> %u kbps\n", g_kbps, kbps);
+    g_kbps = kbps;
+    g_st.bus_ok = true;
+    kbps_save(kbps);
+    return VTP_STATUS_OK;
+  }
+  // Not adopted, so not ok: back to the speed it had.
+  g_st.bus_ok = driver_start(g_kbps);
+  Serial.printf("[can] could not change to %u kbps; %s at %u\n", kbps,
+                g_st.bus_ok ? "back" : "driver down, was", g_kbps);
+  return VTP_STATUS_BAD_PARAMS;
+}
+
 void can_task(void*) {
   twai_message_t m;
   uint32_t alerts = 0;
@@ -427,6 +505,25 @@ void can_task(void*) {
   uint32_t prev_missed = 0, prev_overrun = 0;
 
   for (;;) {
+    bool rate_req = false;
+    uint16_t rate = 0;
+    uint32_t rate_ticket = 0;
+    portENTER_CRITICAL(&g_rate_mux);
+    if (g_rate_pending) {
+      rate_req = true;
+      rate = g_rate_req;
+      rate_ticket = g_rate_ticket;
+      g_rate_pending = false;
+    }
+    portEXIT_CRITICAL(&g_rate_mux);
+    if (rate_req) {
+      const uint8_t st = apply_bitrate(rate);
+      // A reinstalled driver counts misses and overruns from zero again.
+      prev_missed = prev_overrun = 0;
+      vtp_can_census_reset();
+      vtp_ctrl_complete(rate_ticket, st);
+    }
+
     // Taken here rather than at batch-build time, because the ring outlives a
     // connection and the batch does not: whatever is held when a new
     // connection starts was received under the old one, belongs to no seq
@@ -567,37 +664,25 @@ void vtp_can_begin() {
   memset(&g_st, 0, sizeof g_st);   // bus_ok false until twai_start() succeeds
   vtp_can_clear_table();
 
-  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)PIN_CAN1_TX, (gpio_num_t)PIN_CAN1_RX,
-                                                        TWAI_MODE_LISTEN_ONLY);
-  g.rx_queue_len = VTP_CAN_RX_QUEUE;
-  g.alerts_enabled = TWAI_ALERT_BUS_ERROR | TWAI_ALERT_ERR_PASS | TWAI_ALERT_ERR_ACTIVE |
-                     TWAI_ALERT_BUS_OFF | TWAI_ALERT_BUS_RECOVERED | TWAI_ALERT_ARB_LOST |
-                     TWAI_ALERT_RX_QUEUE_FULL | TWAI_ALERT_RX_FIFO_OVERRUN;
-  // The bus decides this, not us. A Haltech Rebel LS broadcasts at 1 Mbit/s;
-  // at any other rate a listen-only node sits there hearing nothing and
-  // raising no error, which reads exactly like a dead bus.
-#if VTP_CAN_BITRATE_KBPS == 1000
-  twai_timing_config_t t = TWAI_TIMING_CONFIG_1MBITS();
-#elif VTP_CAN_BITRATE_KBPS == 500
-  twai_timing_config_t t = TWAI_TIMING_CONFIG_500KBITS();
-#elif VTP_CAN_BITRATE_KBPS == 250
-  twai_timing_config_t t = TWAI_TIMING_CONFIG_250KBITS();
-#elif VTP_CAN_BITRATE_KBPS == 125
-  twai_timing_config_t t = TWAI_TIMING_CONFIG_125KBITS();
-#else
+  // The bus decides the speed, not us. A Haltech Rebel LS broadcasts at
+  // 1 Mbit/s; at any other rate a listen-only node sits there hearing nothing
+  // and raising no error, which reads exactly like a dead bus. The build's
+  // VTP_CAN_BITRATE_KBPS is the first-boot default; opcode 0x06 sets the car's
+  // and NVS keeps it.
+#if VTP_CAN_BITRATE_KBPS != 1000 && VTP_CAN_BITRATE_KBPS != 500 && VTP_CAN_BITRATE_KBPS != 250 && VTP_CAN_BITRATE_KBPS != 125
 #error "VTP_CAN_BITRATE_KBPS must be 125, 250, 500 or 1000"
 #endif
-  twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
-
-  esp_err_t e = twai_driver_install(&g, &t, &f);
-  if (e != ESP_OK) {
-    Serial.printf("[can] twai_driver_install failed (%d): CAN capability off\n", (int)e);
-    return;
+  {
+    Preferences p;
+    if (p.begin("vtpcan", true)) {
+      const uint16_t k = p.getUShort("kbps", VTP_CAN_BITRATE_KBPS);
+      p.end();
+      twai_timing_config_t t;
+      g_kbps = timing_for(k, &t) ? k : VTP_CAN_BITRATE_KBPS;
+    }
   }
-  e = twai_start();
-  if (e != ESP_OK) {
-    Serial.printf("[can] twai_start failed (%d): CAN capability off\n", (int)e);
-    twai_driver_uninstall();
+  if (!driver_start(g_kbps)) {
+    Serial.printf("[can] CAN capability off\n");
     return;
   }
   g_driver_ok = true;
@@ -607,9 +692,24 @@ void vtp_can_begin() {
   g_dev.can_max_fps = VTP_CAN_MAX_FPS;
 
   xTaskCreatePinnedToCore(can_task, "vtp_can", 6144, nullptr, 6, &g_task, 1);
-  Serial.printf("[can] TWAI listen-only, %d kbps, TX G%d RX G%d, %d slots, %d-frame ring\n",
-                VTP_CAN_BITRATE_KBPS, PIN_CAN1_TX, PIN_CAN1_RX, VTP_CAN_SLOTS, VTP_CAN_RING);
+  Serial.printf("[can] TWAI listen-only, %u kbps, TX G%d RX G%d, %d slots, %d-frame ring\n",
+                g_kbps, PIN_CAN1_TX, PIN_CAN1_RX, VTP_CAN_SLOTS, VTP_CAN_RING);
 }
+
+bool vtp_can_bitrate_supported(uint16_t kbps) {
+  twai_timing_config_t t;
+  return timing_for(kbps, &t);
+}
+
+void vtp_can_request_bitrate(uint16_t kbps, uint32_t ticket) {
+  portENTER_CRITICAL(&g_rate_mux);
+  g_rate_req = kbps;
+  g_rate_ticket = ticket;
+  g_rate_pending = true;
+  portEXIT_CRITICAL(&g_rate_mux);
+}
+
+uint16_t vtp_can_bitrate() { return g_kbps; }
 
 void vtp_can_get_stats(VtpCanStats* o) {
   o->rx_frames = g_st.rx;

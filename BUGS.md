@@ -14,6 +14,17 @@
   Default 0, so other clients see no change until asked. TrackEncoder sends its
   slider value (default 80 ms) on every connect. Full numbers: TrackEncoder
   `BUGS.md` BUG-231.
+- [x] **S2 — CAN bus speed was fixed at build time.** The logger is moving from
+  the R53 (500 kbit/s) to the red 135i's Haltech (1 Mbit/s); a listen-only node
+  at the wrong speed hears nothing and raises no error. Fixed 2026-10-04
+  (unbuilt, unflashed): device-extension opcode **0x06 `CAN_SET_BITRATE`**
+  beside the CAN opcodes (0x05 skipped, SPEC.md keeps it unassigned).
+  `kbps:u16` of 125, 250, 500 or 1000 sets it, anything else is `bad_params`;
+  `vtp_can.cpp`'s receive task stops and reinstalls the TWAI driver at the new
+  speed, answers once it runs (back to the old speed and `bad_params` if it
+  cannot), and keeps it in NVS as `vtpcan/kbps`. No params asks, answered at
+  once with `kbps:u16` in the detail. `VTP_CAN_BITRATE_KBPS` is now only the
+  first-boot default. TrackEncoder will send the car's speed on every connect.
 
 ## Desk read 2026-09-29 — current firmware
 

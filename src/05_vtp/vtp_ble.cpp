@@ -166,6 +166,25 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
     if (n != 8) return VTP_STATUS_BAD_PARAMS;
     return vtp_can_unsubscribe(rd32(prm), rd32(prm + 4));
 
+  case 0x06: {  // CAN_SET_BITRATE  [kbps:u16]   device extension beside the CAN opcodes
+    // No parameters asks for the speed in force (answered at once, kbps:u16 in
+    // the detail); kbps sets it, answered by the receive task once the driver
+    // runs at that speed. 0x05 is skipped: SPEC.md keeps it unassigned.
+    if (!(caps & VTP_CAPABILITIES_CAN)) return VTP_STATUS_UNSUPPORTED_OPCODE;
+    if (n == 0) {
+      const uint16_t k = vtp_can_bitrate();
+      detail[0] = (uint8_t)(k & 0xFF);
+      detail[1] = (uint8_t)(k >> 8);
+      *dlen = 2;
+      return VTP_STATUS_OK;
+    }
+    if (n != 2) return VTP_STATUS_BAD_PARAMS;
+    const uint16_t kbps = rd16(prm);
+    if (!vtp_can_bitrate_supported(kbps)) return VTP_STATUS_BAD_PARAMS;
+    vtp_can_request_bitrate(kbps, ctrl_defer());
+    return STATUS_DEFERRED;
+  }
+
   case 0x10: {  // GPS_SET_RATE  hz:u16  (§9.6)
     if (!(caps & VTP_CAPABILITIES_GPS)) return VTP_STATUS_UNSUPPORTED_OPCODE;
     if (n != 2) return VTP_STATUS_BAD_PARAMS;
