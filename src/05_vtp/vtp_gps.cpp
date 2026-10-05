@@ -276,6 +276,8 @@ const int32_t HEAD_MOT_MIN_MM_S = 500;   // 1.8 km/h
 
 uint16_t g_rate_hz = 25;
 uint8_t  g_fix_type, g_num_sv;
+volatile bool g_fix_ok = false;
+volatile uint32_t g_last_epoch_ms = 0;
 
 // Ground speed off the last fix with a position, for vtp_gps_moving(). Written
 // here, read by IMU_ZERO on the host task; single aligned words, so no lock.
@@ -342,6 +344,8 @@ void build_and_queue(const uint8_t* p, uint64_t t_rx) {
   // `fixType >= 2` put the position and velocity bits on it.
   const bool has_pos = ok && (fixType == 2 || fixType == 3 || fixType == 4);
   const bool has_alt = ok && (fixType == 3 || fixType == 4);
+  g_fix_ok = has_pos;
+  g_last_epoch_ms = millis();
 
   if (has_pos) {
     g_speed_mm_s  = gSpeed;
@@ -665,4 +669,6 @@ void vtp_gps_get_stats(VtpGpsStats* o) {
   o->fix_type   = g_fix_type;
   o->num_sv     = g_num_sv;
   o->present    = (g_dev.caps & VTP_CAPABILITIES_GPS) != 0;
+  o->fix_ok     = g_fix_ok;
+  o->epoch_age_ms = millis() - g_last_epoch_ms;
 }

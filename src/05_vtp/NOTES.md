@@ -7,8 +7,8 @@ is on the bench.
 
 The AtomS3R with the 0.85" screen runs the same build: same module, and every
 pin this uses is on the same connector. M5Unified detects it by its panel,
-`setup()` turns the backlight off before the IMU task starts, and DIS reports
-`AtomS3R VTP rig`. It is a different PCB from the Ext, so **redo the
+and DIS reports `AtomS3R VTP rig`. Build b4 adds the Ryan Racing logo and live
+status screen described below. It is a different PCB from the Ext, so **redo the
 six-position sign check on it** before trusting the IMU axes; there is no axis
 remap in the firmware.
 
@@ -20,8 +20,8 @@ and the hash is `VTP_SCHEMA_COMMIT` in `vtp_device.h`. Bump both together.
 pio run -e vtp -t upload -t monitor
 ```
 
-Nothing in this directory has been compiled by anyone but the person reading
-this. Expect a first build to shake out a few names.
+The current `vtp` environment builds with the versions pinned in
+`platformio.ini`. Live bench results are recorded below.
 
 ## Files
 
@@ -35,10 +35,108 @@ this. Expect a first build to shake out a few names.
 | `vtp_shiftble.cpp` | the shift light's own GATT service, the one the Android app talks to |
 | `appverify.cpp`, `appkey.h` | the app handshake, copied from esp32-shift-light-R53-mini: shift-light config and command writes need a verified app |
 | `main.cpp` | boot order, the line console, and the one-line-a-second status |
+| `vtp_display.cpp`, `vtp_display_ui.h` | screen-board startup logo and SPI-only live dashboard, no display calls on the Ext |
+| `display_logo.h` | generated, flash-resident RGB565 copies of the TrackEncoder medallion |
 | `../../lib/vtp1/` | vendored `vtp1.h`, `vtp1_generated.h`, `vtp1_encode.[ch]` |
 
 Pins come from `include/pins.h`: CAN1 on TX 6 / RX 5, IMU on the internal
 I2C M5Unified already owns, strip on G2 (Grove).
+
+## AtomS3R LCD — Ryan Racing dashboard (2026-10-05)
+
+The 128 x 128 screen starts with the existing TrackEncoder medallion and the
+current initialization stage, then automatically shows a dark blue/gold
+dashboard: phone connection, GPS satellite count, IMU rate, CAN bit rate and
+frames/s, plus the selected car and fresh RPM. Missing GPS is `--`; stale GPS
+is `..`; a fresh satellite count is green only with `gnssFixOK` and a usable
+position fix. Faults and unavailable sensors are displayed explicitly. These
+are device statuses; the phone owns mounting calibration, so the LCD does not
+claim orientation is calibrated or that the phone is recording.
+
+The LP5562 backlight shares the BMI270 I2C bus. Brightness is set once, before
+`vtp_imu_begin()`, and stays fixed. The live renderer pushes a 32 KB sprite
+over the panel's separate SPI bus at 4 Hz. There are no runtime brightness,
+sleep/wake, `M5.update()`, or `M5.Imu.update()` calls. Allocation failure leaves
+the LCD off and lets telemetry continue. Headless Ext boards skip this path.
+
+`tools/bake_display_logo.py` packs the neighbouring TrackEncoder
+`design/logo-medallion.png` (or `--source path`) into `display_logo.h`; the
+source hash is recorded there. The checked-in header makes normal builds
+independent of Python, Pillow, and the neighbouring repository.
+
+The host preview uses the same UI renderer, packed images and M5GFX Font0;
+it approximates the library's rounded-corner rasterization. With a C++17
+compiler and the pinned libraries already downloaded:
+
+```powershell
+g++ -std=c++17 -O2 -Wall -Wextra -I .pio/libdeps/vtp/M5GFX/src tools/render_vtp_screen.cpp -o .pio/render_vtp_screen.exe
+.pio/render_vtp_screen.exe live .pio/screen-live.ppm
+```
+
+Preview modes: `boot`, `waiting`, `live`, `fault`, `stale`. Pillow can open
+the PPM and save a PNG. Layout is previewed at the panel's native resolution;
+physical display colour/orientation is checked separately on the device.
+
+![Host preview: startup, waiting, live, fault and stale GPS](../../docs/vtp-display-preview.png)
+
+Before the bench upload, back up flash. On this Atom/Windows native USB link,
+esptool 5.1.2's default 64-block read window stalled. The helper
+`tools/read_flash_backup.py` runs the ordinary esptool CLI with one read block
+in flight and checks the returned MD5 digest; it does not write flash or eFuses.
+The ROM-only fallback worked but was too slow for an 8 MB capture. Normal
+firmware upload must preserve the NVS region containing car/filter/zero settings.
+
+### LCD bench result — 2026-10-05
+
+- Production `pio run -e vtp`: passed, 1,016,451 bytes flash / 66,484 bytes
+  static RAM. Images total 19,392 bytes in flash; the runtime sprite is 32 KB.
+- Connected LCD Atom: USB MAC `98:88:e0:0e:ec:38`, COM47, ESP32-S3-PICO-1,
+  8 MB flash and 8 MB PSRAM. The user confirmed readable text and normal colours.
+- Full 8 MB pre-upload backup passed the device's MD5 check and matched the
+  boot sector from independent ROM and stub reads. Capture:
+  `captures/atoms3r-9888e00eec38-before-lcd-20261005.bin` (ignored, retain locally).
+  SHA-256: `0945c47ec591becbcf4b52422dfbf091f754367b5feb2d1d679eee654bcf3399`.
+- This unit had the factory partition layout (`factory` at `0x10000`, NVS
+  `0x9000`/`0x4000`, plus factory storage/assets), which differs from the
+  project's `default_8MB.csv`. The standard uploader was stopped before any
+  write. **Only the app at `0x10000` was installed**, hash verified, preserving
+  the bootloader, partition table and factory assets. For this unchanged unit,
+  after building, use `esptool --chip esp32s3 --port COM47 write-flash 0x10000
+  .pio/build/vtp/firmware.bin`; do not use the standard multi-image upload
+  without explicitly planning the partition migration.
+- BLE DIS reports `AtomS3R VTP rig` / `05_vtp b4 lcd vtp1@6a67515`. With the
+  LCD active, 20.13 seconds of notifications at MTU 247 delivered **1,781
+  batches / 32,058 samples**, zero decoder rejects, sequence gaps or reported
+  drops. Serial counters stayed at `i2cerr=0`, `ovf=0`; the sample period was
+  about 628.3 us (roughly 1,592 samples/s at nominal 1,600 Hz). Logs and summary
+  are in `captures/lcd-ble-*20261005.*`.
+- BLE connection and disconnection were exercised with the LCD active.
+  Real GPS lock, CAN traffic/RPM and simultaneous CAN/LED load were not exercised
+  on this bare bench unit; those dashboard states have host previews only.
+
+### Prototype board attached — 2026-10-05
+
+The same LCD Atom was then connected to the prototype. The user confirmed the
+GPS antenna is connected indoors and there is no CAN source on this bench.
+
+- GPS was detected at boot; BLE Info now declares GPS and reports 25 Hz
+  (`caps=0x57`). The UART continues producing about 25 NAV-PVT epochs/s.
+- With GPS, IMU and LCD active together, a 20.10-second BLE run at MTU 247
+  delivered **503 GPS updates and 1,777 IMU batches / 31,986 samples**. Both
+  streams had zero decoder rejects, sequence gaps and reported drops. IMU
+  counters stayed at `i2cerr=0`, `ovf=0`.
+- GPS reports no fix and zero satellites with this indoor antenna position.
+  There were no PPS pulses, so timestamps are currently arrival-based, not
+  PPS-anchored. Satellite reception, usable position/velocity and PPS timing
+  remain to be checked with an antenna that has a clear sky view.
+- CAN received no frames; RPM remained stale. There is also a latched
+  error-passive event (`pass=1`, `BUS-NOT-OK`), so bus health is not validated
+  by this no-source test. Check it with a powered transceiver and a real CAN
+  source at the selected bit rate before treating CAN/RPM as verified.
+- Logs: `captures/prototype-board-status-20261005.log`,
+  `captures/prototype-ble-stream-20261005.log`, and
+  `captures/prototype-ble-summary-20261005.json` (ignored, local captures).
+  No firmware or settings changes were made for this check.
 
 ## Rates
 

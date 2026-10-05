@@ -43,6 +43,10 @@ Two consequences worth stating up front.
 and it is what you want anyway: numbers you can pipe to a file and plot, not a
 0.85 inch screen you squint at.
 
+The **LCD AtomS3R** also runs the `vtp` environment. Build b4 gives it a Ryan
+Racing startup logo and live status dashboard; the Ext stays headless. See
+[the LCD implementation and bench results](src/05_vtp/NOTES.md#atoms3r-lcd--ryan-racing-dashboard-2026-10-05).
+
 **The IMU is a BMI270, and the carrier's IMU is a BNO055.** Those are not the
 same test. The BNO055 fuses on-chip and hands you `LINEAR_ACCEL` with gravity
 already gone; the BMI270 hands you raw rates and accelerations and the fusion is

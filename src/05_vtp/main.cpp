@@ -13,6 +13,7 @@
 #include "vtp_gps.h"
 #include "vtp_shift.h"
 #include "vtp_shiftble.h"
+#include "vtp_display.h"
 
 VtpDevice g_dev;
 
@@ -112,16 +113,7 @@ void setup() {
   cfg.internal_imu = true;
   cfg.serial_baudrate = 115200;
   M5.begin(cfg);
-  // The AtomS3R with the 0.85" screen comes up with its backlight on and
-  // nothing drawn, which is current for a black square. Off here, before the
-  // IMU task starts: the backlight driver (LP5562) shares the internal I2C
-  // bus with the BMI270, and M5GFX's I2C has no lock against the drain task,
-  // so nothing may change the brightness once vtp_imu_begin() has run.
-  if (M5.getBoard() == m5::board_t::board_M5AtomS3R) {
-    M5.Display.setBrightness(0);
-    M5.Display.sleep();
-    g_dev.model = "AtomS3R VTP rig";
-  }
+  vtp_display_begin();  // all backlight I2C before the IMU task starts
   delay(300);
 
   Serial.printf("\n[vtp] %s, VTP/1 schema %s\n", VTP_FW_BUILD, VTP_SCHEMA_COMMIT);
@@ -129,13 +121,17 @@ void setup() {
                 (int)M5.getBoard(), g_dev.model, (unsigned long)ESP.getPsramSize(), (unsigned long)ESP.getFreeHeap());
 
   g_dev.caps = VTP_CAPABILITIES_CONTROL;
+  vtp_display_boot_stage("STARTING IMU");
   vtp_imu_begin();   // adds the imu bit if the BMI270 answers
   // Strictly before vtp_can_begin(): that call starts the receive task, and
   // the first frame it takes reaches vtp_shift_can_frame(), which divides by
   // a divisor this sets. Nothing in the shift light touches g_dev.caps.
   vtp_shift_begin();
+  vtp_display_boot_stage("STARTING CAN");
   vtp_can_begin();   // adds can + masked_subscriptions if TWAI comes up
+  vtp_display_boot_stage("LOOKING FOR GPS");
   vtp_gps_begin();   // adds the gps bit if a u-blox part answers on the UART
+  vtp_display_boot_stage("STARTING BLUETOOTH");
   vtp_ble_begin();   // reads g_dev.caps: must be last
 
   Serial.printf("[vtp] ready. caps 0x%08lx: gps %d imu %d can %d control %d masked %d\n",
@@ -196,6 +192,7 @@ void loop() {
   vtp_shift_tick();     // self-gates to VTP_SHIFT_HZ
   vtp_shiftble_poll();  // telemetry, one frame batch, deferred callback work
   vtp_imu_poll();       // a gyro zero's NVS write and its console line
+  vtp_display_tick();   // LCD only, SPI sprite at 4 Hz; no I2C
   const uint64_t now = vtp_now_us();
   if (now - g_last_status >= 1000000ULL) {
     g_last_status = now;

@@ -28,5 +28,7 @@ struct VtpGpsStats {
   uint16_t rate_hz;
   uint8_t  fix_type, num_sv;
   bool     present;
+  bool     fix_ok;           // gnssFixOK with a usable position fix
+  uint32_t epoch_age_ms;     // arrival age; stale stats must not look locked
 };
 void vtp_gps_get_stats(VtpGpsStats* out);
