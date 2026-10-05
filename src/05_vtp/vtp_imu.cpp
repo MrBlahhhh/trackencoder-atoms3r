@@ -126,6 +126,17 @@ struct ZeroReport {
 ZeroReport g_zero_report = {};   // under g_zero_mux
 bool       g_zero_save = false;  // under g_zero_mux
 
+// Smoothing (opcode 0x22): a first-order low-pass on all six axes, time
+// constant in ms, 0 = raw. On the R53 the Atom picks up a 53 Hz vibration
+// that a 30 fps overlay aliases into a ~7 Hz bounce (0.5 g frame to frame on
+// lateral, 2026-10-03 CMP); 80 ms takes that to 0.02 g.
+constexpr uint16_t FILTER_MAX_MS = 1000;
+uint16_t g_filter_ms   = 0;       // under g_zero_mux: what the client asked for
+bool     g_filter_save = false;   // under g_zero_mux: vtp_imu_poll() persists it
+uint16_t g_filter_now  = 0;       // the drain task's copy, taken once per drain
+float    g_lp[6]       = {};      // filter state in wire units, drain task only
+bool     g_lp_primed   = false;   // false: the next sample seeds the state
+
 void win_reset() {
   for (int i = 0; i < 3; i++) {
     g_win_acc.sum[i] = 0;
@@ -474,6 +485,21 @@ void push_frame(const uint8_t* f, uint64_t k) {
   int16_t* v = g_b.v[g_b.n];
   v[0] = acc_mg(ax); v[1] = acc_mg(ay); v[2] = acc_mg(az);
   v[3] = gyr_u(bx);  v[4] = gyr_u(by);  v[5] = gyr_u(bz);
+
+  // After the bias and the unit conversion, so the zero window above still
+  // sees the raw sensor and the state lives in the same units as the wire.
+  if (g_filter_now) {
+    if (!g_lp_primed) {
+      for (int i = 0; i < 6; i++) g_lp[i] = v[i];
+      g_lp_primed = true;
+    } else {
+      const float a = (float)(g_period / (g_period + 1000.0 * g_filter_now));
+      for (int i = 0; i < 6; i++) {
+        g_lp[i] += a * ((float)v[i] - g_lp[i]);
+        v[i] = (int16_t)lroundf(g_lp[i]);
+      }
+    }
+  }
   if (sat || clipped) g_b.saturated = true;   // §7.2: a lower bound, not a measurement
   g_b.n++;
 
@@ -486,6 +512,7 @@ void push_frame(const uint8_t* f, uint64_t k) {
 void discontinuity() {
   end_batch();
   sched_invalidate();
+  g_lp_primed = false;   // a gap: do not glide from before it
 }
 
 void drain() {
@@ -502,7 +529,12 @@ void drain() {
   }
   portENTER_CRITICAL(&g_zero_mux);
   memcpy(g_bias_now, g_gyr_bias, sizeof g_bias_now);
+  const uint16_t filter_ms = g_filter_ms;
   portEXIT_CRITICAL(&g_zero_mux);
+  if (filter_ms != g_filter_now) {
+    g_filter_now = filter_ms;
+    g_lp_primed = false;   // re-seed rather than carry state across a change
+  }
   const size_t avail = (size_t)l[0] | ((size_t)(l[1] & 0x3F) << 8);
   if (avail > g_st.fifo_max) g_st.fifo_max = avail;
 
@@ -648,6 +680,7 @@ uint8_t apply_rate(uint16_t r) {
   g_dev.imu_rate_hz = g_rate;
   g_last_drain_us = 0;
   g_k_total = 0;
+  g_lp_primed = false;    // the period changed with the rate
   return status;
 }
 
@@ -695,10 +728,12 @@ void vtp_imu_request_rate(uint16_t hz, uint32_t ticket) {
 
 // Defined below, next to the zeroing they serve.
 void bias_load();
+void filter_load();
 
 void vtp_imu_begin() {
   win_reset();
   bias_load();
+  filter_load();
   memset(&g_s, 0, sizeof g_s);
   memset(&g_b, 0, sizeof g_b);
   memset(&g_st, 0, sizeof g_st);
@@ -765,6 +800,45 @@ void bias_save(const int32_t bias[3]) {
   p.end();
 }
 
+// Kept beside the zero for the same reason: set once, it should survive the
+// key cycle rather than wait for the app to send it again.
+void filter_load() {
+  Preferences p;
+  if (!p.begin("vtpimu", true)) return;
+  const uint16_t ms = p.getUShort("lpms", 0);
+  p.end();
+  g_filter_ms = ms > FILTER_MAX_MS ? 0 : ms;
+  if (g_filter_ms) Serial.printf("[imu] smoothing restored: %u ms\n", g_filter_ms);
+}
+
+void filter_save(uint16_t ms) {
+  Preferences p;
+  if (!p.begin("vtpimu", false)) {
+    Serial.println("[imu] could not open NVS; the smoothing holds until reboot only");
+    return;
+  }
+  p.putUShort("lpms", ms);
+  p.end();
+}
+
+uint8_t vtp_imu_set_filter(uint16_t ms) {
+  if (ms > FILTER_MAX_MS) return VTP_STATUS_BAD_PARAMS;
+  portENTER_CRITICAL(&g_zero_mux);
+  if (g_filter_ms != ms) {
+    g_filter_ms = ms;
+    g_filter_save = true;
+  }
+  portEXIT_CRITICAL(&g_zero_mux);
+  return VTP_STATUS_OK;
+}
+
+uint16_t vtp_imu_filter_ms() {
+  portENTER_CRITICAL(&g_zero_mux);
+  const uint16_t ms = g_filter_ms;
+  portEXIT_CRITICAL(&g_zero_mux);
+  return ms;
+}
+
 // mode 0: take the zero from the last completed window. mode 1: clear it.
 //
 // Returns BUSY rather than a bespoke status when the car is moving, because
@@ -816,9 +890,17 @@ void vtp_imu_poll() {
   g_zero_report.outcome = ZERO_NONE;
   const bool save = g_zero_save;
   g_zero_save = false;
+  const bool filter_dirty = g_filter_save;
+  const uint16_t filter_ms = g_filter_ms;
+  g_filter_save = false;
   portEXIT_CRITICAL(&g_zero_mux);
 
   if (save) bias_save(r.bias);
+  if (filter_dirty) {
+    filter_save(filter_ms);
+    if (filter_ms) Serial.printf("[imu] smoothing set: %u ms\n", filter_ms);
+    else Serial.println("[imu] smoothing off: raw samples");
+  }
 
   const double k = 1000.0 / 32768.0;   // raw LSB to deg/s
   switch (r.outcome) {
