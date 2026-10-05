@@ -2,6 +2,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdio.h>
+#include <cmath>
 #include "display_logo.h"
 
 namespace vtp_screen {
@@ -23,7 +24,30 @@ struct State {
   uint16_t rpm = 0;
 };
 
-// Surface: fillRect, fillRoundRect, drawLine, fillCircle, pushImage and
+struct MountState {
+  bool valid = false, saturated = false, moving = false, face_down = false;
+  float x_deg = 0, y_deg = 0, gyro_dps = 0;
+};
+
+// Input is in the board's display frame, g and deg/s. These two inclinations
+// describe gravity while parked, not the car's axes or an orientation solve.
+inline MountState mount_state(float ax, float ay, float az, float gyro_dps,
+                              bool fresh, bool saturated, bool gps_moving) {
+  MountState v;
+  const float length = std::sqrt(ax * ax + ay * ay + az * az);
+  v.valid = fresh && std::isfinite(length) && length > 0.1f && std::isfinite(gyro_dps);
+  v.saturated = saturated;
+  v.face_down = az < 0;
+  v.gyro_dps = gyro_dps;
+  if (!v.valid) return v;
+  constexpr float degrees = 57.2957795f;
+  v.x_deg = std::atan2(ax, std::hypot(ay, az)) * degrees;
+  v.y_deg = std::atan2(ay, std::hypot(ax, az)) * degrees;
+  v.moving = gps_moving || gyro_dps > 2.0f || std::fabs(length - 1.0f) > 0.15f;
+  return v;
+}
+
+// Surface: fillRect, fillRoundRect, drawLine, drawCircle, fillCircle, pushImage and
 // text(x, y, string, integer scale, RGB565 colour). All text is top-left.
 template<class Surface> void background(Surface& s) {
   s.fillRect(0, 0, 128, 128, bg);
@@ -85,5 +109,36 @@ template<class Surface> void status(Surface& s, const State& v) {
   else if (v.gps_present && !v.gps_valid) snprintf(line, sizeof line, "GPS: SEEKING FIX");
   else snprintf(line, sizeof line, "%.5s  WAITING FOR RPM", v.car);
   s.text(6, 120, line, 1, v.imu_fault || v.imu_stale ? red : gold);
+}
+
+template<class Surface> void mount(Surface& s, const MountState& v) {
+  background(s);
+  s.pushImage(5, 5, 40, 36, status_logo);
+  s.text(51, 8, "MOUNT", 2, white);
+  const char* caption = !v.valid ? "NO IMU DATA" :
+    v.saturated ? "CLIPPED" : v.moving ? "HOLD STILL" :
+    v.face_down ? "FACE DOWN" : "LEVEL GUIDE";
+  s.text(51, 27, caption, 1, gold);
+  s.drawCircle(64, 72, 27, blue);
+  s.drawCircle(64, 72, 14, edge);
+  s.drawLine(37, 72, 91, 72, edge);
+  s.drawLine(64, 45, 64, 99, edge);
+  s.drawCircle(64, 72, 5, muted);
+  if (v.valid && !v.saturated) {
+    float dx = v.x_deg * (22.0f / 30.0f), dy = -v.y_deg * (22.0f / 30.0f);
+    const float distance = std::hypot(dx, dy);
+    if (distance > 22) { dx *= 22 / distance; dy *= 22 / distance; }
+    const bool centered = !v.moving && std::fabs(v.x_deg) <= 2 && std::fabs(v.y_deg) <= 2;
+    s.fillCircle(64 + (int)std::lround(dx), 72 + (int)std::lround(dy), 4, centered ? green : gold);
+  }
+  char line[22];
+  if (v.valid && !v.saturated)
+    snprintf(line, sizeof line, "X%+3.0f Y%+3.0f deg", v.x_deg, v.y_deg);
+  else snprintf(line, sizeof line, "X -- Y -- deg");
+  s.text(25, 101, line, 1, white);
+  if (v.valid && !v.saturated) snprintf(line, sizeof line, "GYRO %.1f d/s", v.gyro_dps);
+  else snprintf(line, sizeof line, "GYRO -- d/s");
+  s.text(19, 110, line, 1, v.moving || !v.valid || v.saturated ? gold : green);
+  s.text(16, 120, "PRESS FOR STATUS", 1, muted);
 }
 }  // namespace vtp_screen

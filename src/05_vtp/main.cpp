@@ -139,6 +139,7 @@ void setup() {
                 !!(g_dev.caps & VTP_CAPABILITIES_GPS), !!(g_dev.caps & VTP_CAPABILITIES_IMU),
                 !!(g_dev.caps & VTP_CAPABILITIES_CAN), !!(g_dev.caps & VTP_CAPABILITIES_CONTROL),
                 !!(g_dev.caps & VTP_CAPABILITIES_MASKED_SUBSCRIPTIONS));
+  vtp_display_ready();
 }
 
 // Bench console, in every build and not just the stress one. Line based since
@@ -147,6 +148,7 @@ void setup() {
 //
 //   i            the CAN id census - what this car actually sends
 //   r            reset it and start counting again
+//   d            LCD view and read-only level/gyro diagnostic
 //   l ...        shift light: profile, decode, thresholds, strip (`l` to show)
 //   w <hex>      watch one id, every field, both byte orders
 //   s <fps>      stress build only: synthetic CAN rate, 0 stops
@@ -157,6 +159,7 @@ void console_line(const char* line) {
   if (line[0] == '\0') return;
   if (strcmp(line, "i") == 0)      { vtp_can_census_print(); return; }
   if (strcmp(line, "r") == 0)      { vtp_can_census_reset(); Serial.println("[can] census reset"); return; }
+  if (strcmp(line, "d") == 0)      { vtp_display_print(); return; }
 #if VTP_CAN_SYNTH
   if (line[0] == 's' && line[1] == ' ') {
     const uint32_t fps = (uint32_t)strtoul(line + 2, nullptr, 10);
@@ -166,7 +169,7 @@ void console_line(const char* line) {
   }
 #endif
   if (vtp_shift_console(line)) return;
-  Serial.println("[vtp] i census | r reset | l shift light | w watch id");
+  Serial.println("[vtp] i census | r reset | d display | l shift light | w watch id");
 }
 
 void console_tick() {

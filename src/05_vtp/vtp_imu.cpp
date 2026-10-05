@@ -71,6 +71,9 @@ uint16_t g_rate   = 0;
 double   g_period = 1e6 / VTP_IMU_DEFAULT_HZ;   // us, measured after the first window
 bool     g_order_swapped = false;
 int32_t  g_rest_mg = -1;
+portMUX_TYPE g_reading_mux = portMUX_INITIALIZER_UNLOCKED;
+VtpImuReading g_reading;
+uint32_t g_reading_at_ms = 0;
 
 // ---- Gyro zero (opcode 0x21) ----------------------------------------------
 //
@@ -456,6 +459,25 @@ inline int16_t gyr_u(int16_t raw) {
   return (int16_t)((x + (x >= 0 ? 512 : -512)) / 1024);
 }
 
+void publish_reading(const uint8_t* f) {
+  const uint8_t* gp = g_order_swapped ? f + 6 : f;
+  const uint8_t* ap = g_order_swapped ? f : f + 6;
+  VtpImuReading next;
+  next.valid = true;
+  for (int axis = 0; axis < 3; ++axis) {
+    const int16_t accel = le16(ap + axis * 2), gyro = le16(gp + axis * 2);
+    if (accel == 32767 || accel == -32768 || gyro == 32767 || gyro == -32768)
+      next.saturated = true;
+    next.accel_mg[axis] = acc_mg(accel);
+    next.gyro_u[axis] = gyr_u(sat16((int32_t)gyro - g_bias_now[axis], &next.saturated));
+  }
+  const uint32_t now = millis();
+  portENTER_CRITICAL(&g_reading_mux);
+  g_reading = next;
+  g_reading_at_ms = now;
+  portEXIT_CRITICAL(&g_reading_mux);
+}
+
 void push_frame(const uint8_t* f, uint64_t k) {
   const uint8_t* gp = g_order_swapped ? f + 6 : f;
   const uint8_t* ap = g_order_swapped ? f : f + 6;
@@ -580,6 +602,7 @@ void drain() {
     sched_observe(t_read, g_k_total - 1);
     for (size_t i = 0; i < frames; i++) push_frame(g_fifo + i * FRAME, k_first + i);
     g_st.frames += frames;
+    publish_reading(g_fifo + (frames - 1) * FRAME);
   }
   if (short_read) {
     // The frames FIFO_LENGTH reported and the read never got are flushed with
@@ -951,4 +974,12 @@ void vtp_imu_get_stats(VtpImuStats* o) {
   portENTER_CRITICAL(&g_zero_mux);
   memcpy(o->gyr_bias, g_gyr_bias, sizeof o->gyr_bias);
   portEXIT_CRITICAL(&g_zero_mux);
+}
+
+void vtp_imu_get_latest(VtpImuReading* out) {
+  portENTER_CRITICAL(&g_reading_mux);
+  *out = g_reading;
+  const uint32_t at = g_reading_at_ms;
+  portEXIT_CRITICAL(&g_reading_mux);
+  out->age_ms = millis() - at;
 }

@@ -7,10 +7,10 @@ is on the bench.
 
 The AtomS3R with the 0.85" screen runs the same build: same module, and every
 pin this uses is on the same connector. M5Unified detects it by its panel,
-and DIS reports `AtomS3R VTP rig`. Build b4 adds the Ryan Racing logo and live
-status screen described below. It is a different PCB from the Ext, so **redo the
-six-position sign check on it** before trusting the IMU axes; there is no axis
-remap in the firmware.
+and DIS reports `AtomS3R VTP rig`. Build b5 includes the Ryan Racing logo, live
+status screen and mounting guide described below. It is a different PCB from
+the Ext, so **redo the six-position sign check on it** before trusting the IMU axes; there is no axis
+remap in the streamed telemetry (the level page uses the board's display frame).
 
 Spec pinned to commit `6a67515254950592585965c80536b3c65378e136` (2026-09-01,
 v0.9 RC). The reference encoder from that commit is vendored in `lib/vtp1/`
@@ -35,7 +35,7 @@ The current `vtp` environment builds with the versions pinned in
 | `vtp_shiftble.cpp` | the shift light's own GATT service, the one the Android app talks to |
 | `appverify.cpp`, `appkey.h` | the app handshake, copied from esp32-shift-light-R53-mini: shift-light config and command writes need a verified app |
 | `main.cpp` | boot order, the line console, and the one-line-a-second status |
-| `vtp_display.cpp`, `vtp_display_ui.h` | screen-board startup logo and SPI-only live dashboard, no display calls on the Ext |
+| `vtp_display.cpp`, `vtp_display_ui.h` | screen-board startup logo, SPI-only live dashboard and read-only mounting guide, no display calls on the Ext |
 | `display_logo.h` | generated, flash-resident RGB565 copies of the TrackEncoder medallion |
 | `../../lib/vtp1/` | vendored `vtp1.h`, `vtp1_generated.h`, `vtp1_encode.[ch]` |
 
@@ -52,6 +52,30 @@ is `..`; a fresh satellite count is green only with `gnssFixOK` and a usable
 position fix. Faults and unavailable sensors are displayed explicitly. These
 are device statuses; the phone owns mounting calibration, so the LCD does not
 claim orientation is calibrated or that the phone is recording.
+
+Build b5 holds the ready logo for another **2 seconds**, without delaying BLE,
+sensor acquisition or the main loop. A short screen-button press toggles the
+dashboard and **mounting guide**; pressing during the logo opens the guide
+immediately. The view resets to the dashboard on restart. Long presses have no
+assigned action.
+
+Use the guide while parked: its bubble dot shows gravity-derived tilt, with
+two signed inclinations in degrees and the gyro's angular-rate magnitude in
+degrees/second. The dot turns green within 2 degrees of centre while still;
+30 degrees reaches its display limit. The angle numbers continue past that
+limit. Motion, inverted mounting, clipping and missing/stale IMU readings are
+labelled. `HOLD STILL` uses gyro movement, gravity magnitude and known GPS
+movement; it is not proof the car is parked, especially without a GPS fix.
+Level mounting is optional. TrackEncoder still learns the car axes automatically,
+and this page never zeroes the gyro, changes calibration or saves settings.
+
+The display reads a coherent latest FIFO sample, published once per drain
+without another I2C transaction. Its acceleration smoothing is display-only;
+the VTP stream and its filter settings retain their existing behavior. The
+level page follows M5Unified's AtomS3R board frame (`X = sensor Y`,
+`Y = -sensor X`, `Z = sensor Z`), leaving the raw streamed axes unchanged.
+Readings older than 500 ms hide the dot. The GPIO41 screen button is polled
+directly with 30 ms debounce. Console `d` prints the view, tilt, gyro and flags.
 
 The LP5562 backlight shares the BMI270 I2C bus. Brightness is set once, before
 `vtp_imu_begin()`, and stays fixed. The live renderer pushes a 32 KB sprite
@@ -71,13 +95,19 @@ compiler and the pinned libraries already downloaded:
 ```powershell
 g++ -std=c++17 -O2 -Wall -Wextra -I .pio/libdeps/vtp/M5GFX/src tools/render_vtp_screen.cpp -o .pio/render_vtp_screen.exe
 .pio/render_vtp_screen.exe live .pio/screen-live.ppm
+.pio/render_vtp_screen.exe --test
+.pio/render_vtp_screen.exe level .pio/mount-level.ppm
 ```
 
-Preview modes: `boot`, `waiting`, `live`, `fault`, `stale`. Pillow can open
+Preview modes: `boot`, `waiting`, `live`, `fault`, `stale`, `level`, `tilted`,
+`moving`, `no-imu`, `clipped`. `--test` checks known gravity vectors, signed
+angles and unavailable/motion states. Pillow can open
 the PPM and save a PNG. Layout is previewed at the panel's native resolution;
 physical display colour/orientation is checked separately on the device.
 
 ![Host preview: startup, waiting, live, fault and stale GPS](../../docs/vtp-display-preview.png)
+
+![Host preview: level, tilted, moving, missing IMU and clipped](../../docs/vtp-mount-preview.png)
 
 Before the bench upload, back up flash. On this Atom/Windows native USB link,
 esptool 5.1.2's default 64-block read window stalled. The helper
@@ -137,6 +167,29 @@ GPS antenna is connected indoors and there is no CAN source on this bench.
   `captures/prototype-ble-stream-20261005.log`, and
   `captures/prototype-ble-summary-20261005.json` (ignored, local captures).
   No firmware or settings changes were made for this check.
+
+### Mounting guide b5 — 2026-10-05
+
+- Production build passed: 1,020,699 bytes flash / 66,572 bytes static RAM.
+  The shared-renderer host checks passed for level, known signed tilts,
+  inverted mounting, stale/clipped input and motion. All five guide layouts
+  were inspected at the panel's native pixel scale.
+- App-only upload at `0x10000` passed its hash verification. DIS reports
+  `05_vtp b5 level vtp1@6a67515`; the existing partition table and NVS were
+  preserved.
+- At the device's current 400 Hz IMU setting and 25 Hz GPS, **20.07 seconds**
+  at MTU 247 delivered **446 IMU batches / 8,018 samples and 502 GPS updates**,
+  with zero decoder rejects, sequence gaps or reported drops. Serial counters
+  stayed at `i2cerr=0`, `ovf=0`. This follow-up did not change rate or calibration.
+- Still on the bench, the display input stayed fresh and unclipped, about
+  `X=-0.3`, `Y=-0.6` degrees with gyro magnitude `0.09–0.27` degrees/second.
+  This validates the live guide input; physical button/dot movement still
+  requires the user's visual check. The guide page was not selected during
+  this captured run.
+- GPS remains indoors without a fix; CAN has no source. The preceding
+  prototype-board limitations still apply. Local logs:
+  `captures/mount-ble-stream-20261005.log` and
+  `captures/mount-ble-summary-20261005.json` (ignored).
 
 ## Rates
 

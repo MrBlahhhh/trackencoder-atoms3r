@@ -15,7 +15,7 @@
 #include "vtp1_encode.h"
 
 #define VTP_SCHEMA_COMMIT "6a67515254950592585965c80536b3c65378e136"
-#define VTP_FW_BUILD      "05_vtp b4 lcd"
+#define VTP_FW_BUILD      "05_vtp b5 level"
 #define VTP_DEVICE_NAME   "VTP-Atom"     // 8 chars: fits the advertisement beside a 128-bit UUID
 
 // ---------------------------------------------------------------------------

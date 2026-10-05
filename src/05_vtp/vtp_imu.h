@@ -44,3 +44,14 @@ struct VtpImuStats {
   int32_t  gyr_bias[3];      // raw LSB being subtracted from every gyro sample
 };
 void vtp_imu_get_stats(VtpImuStats* out);
+
+// Latest sensor-frame sample, published once per FIFO drain. Read-only copy;
+// this never polls I2C or takes over the sensor. Gyro bias has been removed,
+// but the telemetry smoothing setting is not applied to this display input.
+struct VtpImuReading {
+  int16_t accel_mg[3] = {};
+  int16_t gyro_u[3] = {};     // 0.05 deg/s, matching VTP wire units
+  uint32_t age_ms = 0;
+  bool valid = false, saturated = false;
+};
+void vtp_imu_get_latest(VtpImuReading* out);
