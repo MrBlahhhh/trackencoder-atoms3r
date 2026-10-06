@@ -1,5 +1,54 @@
 # Bugs & TODO — AtomS3R Ext VTP rig
 
+## Desk read 2026-10-06 - firmware ff6b729 - OPEN
+
+Read `05_vtp` after the b3 fixes: CAN bitrate opcode 0x06, the IMU low-pass,
+and the boot path those two share. Not built with pio and not flashed.
+
+- [ ] **F1 — Setting the CAN speed already in force reports every driver miss
+  since boot as new loss.** `apply_bitrate` returns immediately when
+  `kbps == g_kbps` and does not reinstall the driver (`vtp_can.cpp`). The task
+  then zeros `prev_missed` and `prev_overrun` and resets the census anyway, under
+  the comment that a reinstalled driver counts from zero. The next 100 ms status
+  pass subtracts zero from the driver's lifetime counters and, if a client is
+  subscribed, adds that whole total to VTP `dropped`. A retry of the current
+  speed while streaming does this. **Fix:** zero those baselines only after a
+  driver install that actually reset the counters.
+
+- [ ] **F2 — A CAN speed change writes NVS from the receive task.** `kbps_save`
+  runs inside `apply_bitrate`, on `can_task`, after the new driver is already
+  up. A flash erase stalls that loop for longer than the 128-frame queue. The
+  IMU filter saves from the main loop instead. **Fix:** set a flag and write
+  NVS from `loop()`.
+
+- [ ] **F3 — If the new CAN speed fails and the old speed will not come back,
+  the receive task spins.** Both `driver_start` calls fail, `bus_ok` stays
+  false, and the loop keeps calling `twai_receive` with a 2 ms timeout on a
+  driver it just uninstalled. That call returns at once, so the task does not
+  block, and the idle task on that core gets nothing until the watchdog resets
+  the chip. **Fix:** back off and keep retrying the last good speed.
+
+- [ ] **F4 — The IMU low-pass is not reseeded when the gyro zero changes.**
+  `g_lp_primed` is cleared on a gap, a rate change, and a filter edit. Setting
+  or clearing `g_gyr_bias` does not clear it. The next samples have the new
+  bias removed, then the filter glides from the pre-zero output. At 80 ms that
+  is a short glide. At 1000 ms the old rate is still a large fraction of itself
+  after a second. **Fix:** clear `g_lp_primed` when `g_gyr_bias` changes.
+
+- [ ] **F5 — A saved filter is on the wire for a client that never sent 0x22.**
+  Factory default is 0. After any successful set, `filter_load` restores
+  `vtpimu/lpms` at boot and the samples are smoothed before this connection
+  asks. Info has no field for it. TrackEncoder sends its slider on connect.
+  Anything else decodes low-passed samples as the sensor values. S1 said other
+  clients see no change until asked. The restore makes that false after the
+  first set. **Fix:** keep the wire raw until this connection sets a non-zero
+  time, and let the query still return the stored value.
+
+Checked and holding: the filter math, the zero window still seeing raw gyro,
+listen-only kept across a speed change, invalid speeds refused, opcodes 0x06
+and 0x22 not colliding with an assigned VTP opcode, and the 2 s logo not
+delaying advertising.
+
 ## From the R53, 2026-10-03 CMP
 
 - [x] **S1 — Raw 400 Hz IMU bounces on the video.** The Atom picks up a 53 Hz
