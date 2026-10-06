@@ -10,6 +10,14 @@ v0.9 RC). Recorded again in `src/05_vtp/vtp_device.h` and
 `lib/vtp1/README.md`. Moving the pin is a deliberate act, done in all three
 places at once, with the conformance vectors re-run.
 
+## October 6 external review — completed in b6
+
+F1–F5 are confirmed and fixed: same-speed CAN requests retain loss baselines,
+CAN NVS persistence runs in `loop()`, missing-driver recovery yields and retries,
+gyro zero changes reseed smoothing, and smoothing requires each connection's
+explicit opt-in. Host regressions and production/stress firmware builds pass.
+Hardware checks remain in [the verification note](docs/review-2026-10-06.md).
+
 ## Decisions
 
 - **Rates.** IMU at the BMI270 ceiling, 1600 Hz, accel and gyro on one ODR.

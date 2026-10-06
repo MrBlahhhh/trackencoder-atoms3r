@@ -24,10 +24,12 @@ uint8_t vtp_imu_zero(uint8_t mode);
 // Smoothing (opcode 0x22, a device extension like 0x21): a first-order
 // low-pass on all six axes with time constant `ms`, 0 = raw, applied after
 // the gyro zero. Returns BAD_PARAMS above 1000 ms. Kept in NVS, so it holds
-// across power cycles. Safe from the GATT write callback: vtp_imu_poll() does
-// the NVS write.
+// across power cycles as a queryable preference. A connection's samples stay
+// raw until it sets this opcode. Safe from the GATT write callback:
+// vtp_imu_poll() does the NVS write.
 uint8_t  vtp_imu_set_filter(uint16_t ms);
-uint16_t vtp_imu_filter_ms();   // the value in force
+uint16_t vtp_imu_filter_ms();   // saved/requested preference, not implicit activation
+void     vtp_imu_begin_connection(); // forget the previous client's filter opt-in
 
 // From loop(): persists a zero set or cleared since the last pass, and prints
 // what the last IMU_ZERO request did. Persists a changed smoothing too.

@@ -26,6 +26,7 @@ uint8_t vtp_can_unsubscribe(uint32_t id, uint32_t mask);
 bool     vtp_can_bitrate_supported(uint16_t kbps);
 void     vtp_can_request_bitrate(uint16_t kbps, uint32_t ticket);
 uint16_t vtp_can_bitrate();   // the speed in force
+void     vtp_can_poll();      // loop(): persist the last successfully applied speed
 
 struct VtpCanStats {
   uint32_t rx_frames, forwarded, batches, dropped;

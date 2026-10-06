@@ -135,6 +135,7 @@ bool       g_zero_save = false;  // under g_zero_mux
 // lateral, 2026-10-03 CMP); 80 ms takes that to 0.02 g.
 constexpr uint16_t FILTER_MAX_MS = 1000;
 uint16_t g_filter_ms   = 0;       // under g_zero_mux: what the client asked for
+bool     g_filter_enabled = false; // under g_zero_mux: this connection opted in
 bool     g_filter_save = false;   // under g_zero_mux: vtp_imu_poll() persists it
 uint16_t g_filter_now  = 0;       // the drain task's copy, taken once per drain
 float    g_lp[6]       = {};      // filter state in wire units, drain task only
@@ -550,9 +551,11 @@ void drain() {
     return;
   }
   portENTER_CRITICAL(&g_zero_mux);
+  const bool bias_changed = memcmp(g_bias_now, g_gyr_bias, sizeof g_bias_now) != 0;
   memcpy(g_bias_now, g_gyr_bias, sizeof g_bias_now);
-  const uint16_t filter_ms = g_filter_ms;
+  const uint16_t filter_ms = g_filter_enabled ? g_filter_ms : 0;
   portEXIT_CRITICAL(&g_zero_mux);
+  if (bias_changed) g_lp_primed = false;  // new zero takes effect on the first sample
   if (filter_ms != g_filter_now) {
     g_filter_now = filter_ms;
     g_lp_primed = false;   // re-seed rather than carry state across a change
@@ -723,7 +726,10 @@ void imu_task(void*) {
     if (req) vtp_ctrl_complete(ticket, apply_rate(r));
     // A new connection restarts seq (§8.2); whatever is queued belongs to the
     // old one and is not the new one's to report as dropped.
-    if (g_dev.imu.apply_reset()) tx_ring_purge();
+    if (g_dev.imu.apply_reset()) {
+      tx_ring_purge();
+      g_lp_primed = false;
+    }
     pump();                       // anything the transport refused last pass
     if (g_rate) {
       drain();
@@ -823,15 +829,15 @@ void bias_save(const int32_t bias[3]) {
   p.end();
 }
 
-// Kept beside the zero for the same reason: set once, it should survive the
-// key cycle rather than wait for the app to send it again.
+// Keep the preference for queries, but each connection must opt in before
+// filtering its samples. Unaware clients always get raw sensor values.
 void filter_load() {
   Preferences p;
   if (!p.begin("vtpimu", true)) return;
   const uint16_t ms = p.getUShort("lpms", 0);
   p.end();
   g_filter_ms = ms > FILTER_MAX_MS ? 0 : ms;
-  if (g_filter_ms) Serial.printf("[imu] smoothing restored: %u ms\n", g_filter_ms);
+  if (g_filter_ms) Serial.printf("[imu] smoothing preference restored: %u ms (raw until requested)\n", g_filter_ms);
 }
 
 void filter_save(uint16_t ms) {
@@ -847,6 +853,7 @@ void filter_save(uint16_t ms) {
 uint8_t vtp_imu_set_filter(uint16_t ms) {
   if (ms > FILTER_MAX_MS) return VTP_STATUS_BAD_PARAMS;
   portENTER_CRITICAL(&g_zero_mux);
+  g_filter_enabled = true;  // even when the requested value matches the stored preference
   if (g_filter_ms != ms) {
     g_filter_ms = ms;
     g_filter_save = true;
@@ -860,6 +867,12 @@ uint16_t vtp_imu_filter_ms() {
   const uint16_t ms = g_filter_ms;
   portEXIT_CRITICAL(&g_zero_mux);
   return ms;
+}
+
+void vtp_imu_begin_connection() {
+  portENTER_CRITICAL(&g_zero_mux);
+  g_filter_enabled = false;
+  portEXIT_CRITICAL(&g_zero_mux);
 }
 
 // mode 0: take the zero from the last completed window. mode 1: clear it.

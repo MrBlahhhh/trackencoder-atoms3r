@@ -23,6 +23,23 @@ pio run -e vtp -t upload -t monitor
 The current `vtp` environment builds with the versions pinned in
 `platformio.ini`. Live bench results are recorded below.
 
+## Review fixes b6 — 2026-10-06
+
+`05_vtp b6 review` closes F1–F5 from the external review. A same-speed CAN
+request is a no-op including its loss counters and census. A changed speed is
+persisted from the main loop; failed driver change and rollback return a refusal,
+then retry the last successful speed every 250 ms with a 10 ms task wait while
+the driver is absent. CAN remains listen-only.
+
+The saved IMU smoothing preference remains queryable with opcode 0x22, but boot
+and each new connection stream raw until an explicit set. Setting the saved
+value also opts in; querying it does not. TrackEncoder sends its slider on
+connect as before. A set/cleared gyro zero reseeds filtering at the next drain.
+
+Both `vtp` and `vtp-stress` built successfully; `python tests/host/run.py`
+passed all five finding regressions. No device was flashed in this review.
+See [the verification note](../../docs/review-2026-10-06.md) for bench checks.
+
 ## Files
 
 | | |

@@ -76,6 +76,8 @@ portMUX_TYPE g_rate_mux = portMUX_INITIALIZER_UNLOCKED;
 bool         g_rate_pending = false;   // under g_rate_mux
 uint16_t     g_rate_req = 0;           // under g_rate_mux
 uint32_t     g_rate_ticket = 0;        // under g_rate_mux
+bool         g_rate_save = false;     // under g_rate_mux: loop() persists it
+uint16_t     g_rate_save_kbps = 0;     // under g_rate_mux
 
 // The ring (§6.3). Written and read only by can_task.
 Frame    g_ring[VTP_CAN_RING];
@@ -480,19 +482,30 @@ void kbps_save(uint16_t kbps) {
 
 // Runs in can_task. The table and the ring stay: subscriptions are by id, not
 // by speed, and frames already received were received correctly.
-uint8_t apply_bitrate(uint16_t kbps) {
-  if (kbps == g_kbps) return VTP_STATUS_OK;
-  twai_stop();
-  twai_driver_uninstall();
+uint8_t apply_bitrate(uint16_t kbps, bool* reinstalled) {
+  *reinstalled = false;
+  if (kbps == g_kbps && g_driver_ok) return VTP_STATUS_OK;
+  if (g_driver_ok) {
+    twai_stop();
+    twai_driver_uninstall();
+    g_driver_ok = false;
+  }
   if (driver_start(kbps)) {
     Serial.printf("[can] bus speed %u -> %u kbps\n", g_kbps, kbps);
     g_kbps = kbps;
+    g_driver_ok = true;
+    *reinstalled = true;
     g_st.bus_ok = true;
-    kbps_save(kbps);
+    portENTER_CRITICAL(&g_rate_mux);
+    g_rate_save_kbps = kbps;
+    g_rate_save = true;
+    portEXIT_CRITICAL(&g_rate_mux);
     return VTP_STATUS_OK;
   }
   // Not adopted, so not ok: back to the speed it had.
-  g_st.bus_ok = driver_start(g_kbps);
+  g_driver_ok = driver_start(g_kbps);
+  g_st.bus_ok = g_driver_ok;
+  *reinstalled = g_driver_ok;
   Serial.printf("[can] could not change to %u kbps; %s at %u\n", kbps,
                 g_st.bus_ok ? "back" : "driver down, was", g_kbps);
   return VTP_STATUS_BAD_PARAMS;
@@ -503,6 +516,7 @@ void can_task(void*) {
   uint32_t alerts = 0;
   uint64_t last_status = 0;
   uint32_t prev_missed = 0, prev_overrun = 0;
+  uint64_t retry_at = 0;
 
   for (;;) {
     bool rate_req = false;
@@ -517,11 +531,27 @@ void can_task(void*) {
     }
     portEXIT_CRITICAL(&g_rate_mux);
     if (rate_req) {
-      const uint8_t st = apply_bitrate(rate);
-      // A reinstalled driver counts misses and overruns from zero again.
-      prev_missed = prev_overrun = 0;
-      vtp_can_census_reset();
+      bool reinstalled;
+      const uint8_t st = apply_bitrate(rate, &reinstalled);
+      if (reinstalled) {
+        // Only a new driver instance counts from zero; a same-speed retry
+        // must keep its loss baselines and the existing ID census.
+        prev_missed = prev_overrun = 0;
+        vtp_can_census_reset();
+      }
+      retry_at = vtp_now_us() + 250000ULL;
       vtp_ctrl_complete(rate_ticket, st);
+    }
+
+    if (!g_driver_ok && vtp_now_us() >= retry_at) {
+      retry_at = vtp_now_us() + 250000ULL;
+      g_driver_ok = driver_start(g_kbps);  // last successfully adopted speed
+      g_st.bus_ok = g_driver_ok;
+      if (g_driver_ok) {
+        prev_missed = prev_overrun = 0;
+        vtp_can_census_reset();
+        Serial.printf("[can] driver recovered at %u kbps\n", g_kbps);
+      }
     }
 
     // Taken here rather than at batch-build time, because the ring outlives a
@@ -536,7 +566,11 @@ void can_task(void*) {
       g_shed = false;
     }
 
-    const esp_err_t r = twai_receive(&m, pdMS_TO_TICKS(2));
+    // A missing driver returns immediately, so supply the wait ourselves.
+    // Continue serving Control and queued notifications while retrying.
+    esp_err_t r = ESP_FAIL;
+    if (g_driver_ok) r = twai_receive(&m, pdMS_TO_TICKS(2));
+    else vTaskDelay(pdMS_TO_TICKS(10));
     const uint64_t now = vtp_now_us();   // the compromise named at the top of this file
 
     if (r == ESP_OK) {
@@ -562,12 +596,12 @@ void can_task(void*) {
     if (cap == 0) cap = (size_t)MAX_BATCH;
     if (g_held >= cap || (g_held && now - g_ring[g_tail].t >= VTP_CAN_FLUSH_US)) pump();
 
-    if (twai_read_alerts(&alerts, 0) == ESP_OK && alerts) handle_alerts(alerts);
+    if (g_driver_ok && twai_read_alerts(&alerts, 0) == ESP_OK && alerts) handle_alerts(alerts);
 
     if (now - last_status >= 100000ULL) {
       last_status = now;
       twai_status_info_t st;
-      if (twai_get_status_info(&st) == ESP_OK) {
+      if (g_driver_ok && twai_get_status_info(&st) == ESP_OK) {
         // Frames the driver lost before this task could look at them. They
         // were never matched, so strictly never accepted; counted anyway while
         // a client is streaming against a table, because a client watching
@@ -710,6 +744,15 @@ void vtp_can_request_bitrate(uint16_t kbps, uint32_t ticket) {
 }
 
 uint16_t vtp_can_bitrate() { return g_kbps; }
+
+void vtp_can_poll() {
+  portENTER_CRITICAL(&g_rate_mux);
+  const bool save = g_rate_save;
+  const uint16_t kbps = g_rate_save_kbps;
+  g_rate_save = false;
+  portEXIT_CRITICAL(&g_rate_mux);
+  if (save) kbps_save(kbps);  // no flash write on the receive task
+}
 
 void vtp_can_get_stats(VtpCanStats* o) {
   o->rx_frames = g_st.rx;

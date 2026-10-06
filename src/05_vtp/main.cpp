@@ -195,6 +195,7 @@ void loop() {
   vtp_shift_tick();     // self-gates to VTP_SHIFT_HZ
   vtp_shiftble_poll();  // telemetry, one frame batch, deferred callback work
   vtp_imu_poll();       // a gyro zero's NVS write and its console line
+  vtp_can_poll();       // persist bus speed outside the CAN receive task
   vtp_display_tick();   // LCD only, SPI sprite at 4 Hz; no I2C
   const uint64_t now = vtp_now_us();
   if (now - g_last_status >= 1000000ULL) {

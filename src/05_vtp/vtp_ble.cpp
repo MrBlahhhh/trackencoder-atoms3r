@@ -214,7 +214,7 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
   }
 
   case 0x22: {  // IMU_SET_FILTER  [ms:u16]   device extension beside 0x21
-    // No parameters asks what is in force; ms sets it (0 = raw). Either way
+    // No parameters queries the stored preference; ms opts this connection in (0 = raw).
     // the answer carries ms:u16, so the client's slider can show the device.
     if (!(caps & VTP_CAPABILITIES_IMU)) return VTP_STATUS_UNSUPPORTED_OPCODE;
     if (n != 0 && n != 2) return VTP_STATUS_BAD_PARAMS;
@@ -346,6 +346,7 @@ class ServerCb : public NimBLEServerCallbacks {
     g_dev.gps.begin_connection();   // §8.2: seq 0 on the first notification of a connection
     g_dev.can.begin_connection();
     g_dev.imu.begin_connection();
+    vtp_imu_begin_connection();     // smoothing is an explicit per-connection opt-in
     ctrl_reset();
     vtp_can_clear_table();          // §9.1: a client always finds an empty table
     g_dev.connected = true;
@@ -362,6 +363,7 @@ class ServerCb : public NimBLEServerCallbacks {
     g_dev.can.subscribed = false;
     g_dev.imu.subscribed = false;
     ctrl_reset();
+    vtp_imu_begin_connection();
     vtp_can_clear_table();
     vtp_shiftble_on_disconnect(ci.getConnHandle());
     g_conn_params_due = 0;
