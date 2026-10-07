@@ -1,5 +1,60 @@
 # Bugs & TODO — AtomS3R Ext VTP rig
 
+## VTP main after the pin - OPEN
+
+Firmware is still on VTP `6a67515` (1 Sep 2026), the contract named in the
+09-29 desk read and in the Device Information string `vtp1@6a67515`.
+`C:/Projects/VTP` is that same commit. Origin `main` moved through
+`57b08f73` (5 Sep 2026). §6.8 is already in `vtp_can_subscribe`. There is
+no OBD poller (`obd_poll_slots` is 0), so the §15 pending-frame rules and
+the `truncated` bit have nothing to port. Two gaps remain.
+
+- [ ] **V1 - A fix with no position still carries PDOP, and a no-fix still
+  carries num_sv.** `vtp_gps.cpp` `build_and_queue` sets
+  `VTP_GPS_VALIDITY_NUM_SV | VTP_GPS_VALIDITY_P_DOP` on every NAV-PVT.
+  The b3 fix (G2) stopped claiming position and velocity on time-only
+  (fix type 5). It left both of these bits set, including on `fix_type`
+  none (0) and dead reckoning (1), which also have no position bit.
+  SPEC.md §5.2 on current VTP `main` says `num_sv` counts the solution
+  `fix_type` names: required on a time-only fix when the receiver has a
+  count, illegal on none. `p_dop` is a position's geometry, so the bit
+  is illegal unless the position bit is set. The vendored
+  `lib/vtp1/vtp1_encode.c` still emits the bytes. Upstream
+  `reference/c/vtp1_encode.c` returns -1 for both cases, and
+  `build_and_queue` drops a refused fix (`[gps] encoder refused a fix`)
+  instead of queueing it. A harness from current `main` fails
+  `gps.solution_scoped_bits` on a cold start, which is mostly time-only
+  for the first half minute.
+
+  **Reproduce:** encode a NAV-PVT with `fixType` 5 and `gnssFixOK` set,
+  and one with `fixType` 0. Both go out with the PDOP bit set. The
+  no-fix also has the `num_sv` bit set. **Fix:** set `num_sv` on
+  time-only and on any fix type that names a solution, clear it on none,
+  and set `p_dop` only with the position bit. Vendor the new encoder in
+  the same change. Vendoring it first makes those fixes stop encoding.
+
+- [ ] **V2 - A control indication the stack will not take is dropped after
+  2 s, and streams keep notifying ahead of it.** `vtp_ble.cpp`
+  `ctrl_pump` calls `indicate()`. On failure it keeps the slot and
+  retries until `now - since > 2000000`, then clears `pending` and, for
+  the main slot, `owed`. `vtp_stream_send` does not look at that hold.
+  GPS, CAN and IMU notifications keep going. SPEC.md §9.4 on current
+  VTP `main` (the transmit-pool ruling, reported from this firmware's
+  class of device): a hand-over the transport refuses is not delivery.
+  The device must keep the response and offer it again, and must not
+  queue a notification on any stream ahead of it. This firmware does
+  not answer the write with an ATT error, which is the Zephyr case that
+  ruling also forbids. The 2 s drop and the ungated streams are the
+  part still open. It shows up when the notify pool is full, not on a
+  quiet link.
+
+  **Reproduce:** make `indicate()` fail while a GPS or IMU subscription
+  is notifying, hold that for more than 2 s, then let the pool drain.
+  The control response is gone, `owed` is clear, and the client can
+  time out a request the device had already accepted. **Fix:** keep the
+  response until `indicate()` accepts it, and do not call
+  `vtp_stream_send` while a control response is held for that reason.
+
 ## Desk read 2026-10-06 - firmware ff6b729 - FIXED in b6
 
 Read `05_vtp` after the b3 fixes: CAN bitrate opcode 0x06, the IMU low-pass,
