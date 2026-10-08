@@ -349,8 +349,8 @@ HOLES = {
 # ------------------------------------------------------ K-line option ----
 # The L9637D and its five parts, NOT FITTED on the CAN-only build, and the two
 # wire pads that are on every board. TX turns up and runs left to the KTX pad
-# with its 4.7k pull-up to +3V3 standing on it; RX runs left through the 10k to the
-# KRX pad, the 20k hanging to ground. VCC rises to +5V with C10 lying across
+# with its 1k pull-up to +3V3 standing on it; RX runs left through the 33k to the
+# KRX pad, the 68k hanging to ground. VCC rises to +5V with C10 lying across
 # the riser; VS rises to VBAT_F with the 1k K pull-up hanging from it onto the
 # K line, which leaves as K_LINE for J1's fifth screw.
 KLINE = {
@@ -363,10 +363,10 @@ KLINE = {
         # value   nets                     dx       dy     rot
         ("100nF", {"+5V", "GND"},         -6.35, -15.24, 270,
          {"ref": (0.0, 2.54), "value": (0.0, 5.08)}),                       # C10, pin 1 on the riser
-        ("4.7k",  {"+3V3", "KL_TX"},     -33.02, -13.97,   0, _RIGHT_OF),
-        ("10k",   {"KL_RX_5V", "KL_RX"}, -29.21,  -2.54, 270,
+        ("1k",    {"+3V3", "KL_TX"},     -33.02, -13.97,   0, _RIGHT_OF),
+        ("33k",   {"KL_RX_5V", "KL_RX"}, -29.21,  -2.54, 270,
          {"ref": (0.0, 2.54), "value": (0.0, 5.08)}),                       # pin 1 right, at RX
-        ("20k",   {"KL_RX", "GND"},      -40.64,   1.27,   0, _RIGHT_OF),
+        ("68k",   {"KL_RX", "GND"},      -40.64,   1.27,   0, _RIGHT_OF),
         ("1k",    {"VBAT_F", "K_LINE"},   17.78, -13.97,   0, _RIGHT_OF),
         ("KTX",   {"KL_TX"},             -45.72, -10.16,   0, _TP_ABOVE),
         ("KRX",   {"KL_RX"},             -45.72,  -2.54, 180, _TP_BELOW),
@@ -377,10 +377,10 @@ KLINE = {
         [(-10.16, -5.08), (-12.7, -5.08)],               # TX up and left, to KTX
         [(-12.7, -5.08), (-12.7, -10.16)],
         [(-12.7, -10.16), (-45.72, -10.16)],
-        [(-33.02, -17.78), (-33.02, -20.32)],            # 4.7k up to +3V3
-        [(-10.16, -2.54), (-25.4, -2.54)],               # RX to the 10k
+        [(-33.02, -17.78), (-33.02, -20.32)],            # 1k up to +3V3
+        [(-10.16, -2.54), (-25.4, -2.54)],               # RX to the 33k
         [(-33.02, -2.54), (-45.72, -2.54)],              # ...and on to KRX
-        [(-40.64, 5.08), (-40.64, 7.62)],                # 20k ground
+        [(-40.64, 5.08), (-40.64, 7.62)],                # 68k ground
         [(2.54, -10.16), (2.54, -22.86)],                # VS riser
         [(2.54, -17.78), (17.78, -17.78)],               # ...to the 1k
         [(17.78, -10.16), (17.78, 0.0)],                 # 1k down onto K

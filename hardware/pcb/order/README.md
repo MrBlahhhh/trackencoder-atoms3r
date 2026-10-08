@@ -29,7 +29,7 @@ BOM and placement file here are the CAN build.
 
 | | CAN (default, any AtomS3R) | CAN + K-line (AtomS3R Ext) |
 |---|---|---|
-| Fit | U2 SN65HVD230, C7, R1, D4 | the same, plus U3 L9637D (C153038), C10 100 nF, R2 10k, R3 20k, R4 4.7k (0805), R5 1k 1 W 2512 (C54315) |
+| Fit | U2 SN65HVD230, C7, R1, D4 | the same, plus U3 L9637D (C153038), C10 100 nF, R2 33k (C17633), R3 68k (C17801), R4 1k (C17513), all 0805, R5 1k 1 W 2512 (C54315) |
 | Leave empty | U3, C10, R2, R3, R4, R5 | nothing |
 | J1 | `+12V GND CANH CANL`, `K` unused | `+12V GND CANH CANL K` |
 | Wires | none | Ext proto G17 to `KTX`, G21 to `KRX` |

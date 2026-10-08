@@ -523,10 +523,12 @@ GENERIC_LCSC = {
     ("100nF50V", "0805"): "C49678",      # CC0805KRX7R9BB104, Basic
     ("100nF16V", "0805"): "C49678",      # the same 50 V part
     ("4.7nF50V", "0805"): "C1744",
-    # The K-line option's parts, the R53 K-line carrier's picks.
-    ("10k", "0805"): "C17414",
-    ("20k", "0805"): "C4328",            # 0805W8F2002T5E
-    ("4.7k", "0805"): "C17673",
+    # The K-line option's parts. The divider and TX pull-up were the R53
+    # K-line carrier's 10k / 20k / 4.7k until the review of 2026-10-08 (see
+    # the K-line block below); these three checked on jlcsearch that day.
+    ("33k", "0805"): "C17633",           # 0805W8F3302T5E, Basic
+    ("68k", "0805"): "C17801",           # 0805W8F6802T5E, Basic
+    ("1k", "0805"): "C17513",            # 0805W8F1001T5E, Basic
     ("1k", "2512"): "C54315",            # 25121WF1001T4E, 1 W
 }
 
@@ -874,10 +876,14 @@ part(gp, "J", "Connector_Generic:Conn_01x03", "Spare", TERM3,
 # Wired as the R53 K-line carrier wires it:
 #   - K is its own screw on J1 and its own net, K_LINE. The 1k pull-up across
 #     battery idles it high, 190 mW at 13.8 V, so a 1 W 2512.
-#   - Pin 4 TX is a TTL input with its own pull-up to VCC. The 4.7k holds KTX
-#     to 3V3, not 5 V: KTX is wired straight to the Ext's G17, and an ESP32-S3
-#     pin is not 5 V tolerant. The R53 K-line carrier pulls it to 5 V.
-#   - Pin 1 RX swings to 5 V; 10k / 20k bring it to 3.33 V at KRX.
+#   - Pin 4 TX is a TTL input (high from 2.5 V, ST's table) with its own
+#     10-40k pull-up to VCC, 5 V. KTX is wired straight to the Ext's G17,
+#     which is a 3V3 pin, so R4 is a 1k to 3V3: it outvotes that internal
+#     pull-up, holding KTX under about 3.45 V whenever G17 isn't driving it,
+#     and G17 sinks about 4 mA to pull it low.
+#   - Pin 1 RX's high is only an internal 5-20k pull-up to 5 V. The R53
+#     carrier's 10k / 20k divider loaded it down to 2.0-2.9 V at KRX, under
+#     the S3's 2.48 V VIH at the weak end; 33k / 68k gives 2.8-3.2 V.
 # Last in the tables, so no other designator moves.
 kl = pw
 
@@ -892,13 +898,15 @@ part(kl, "U", "AtomCarrier:L9637D", "L9637D", SOIC8,
 C(kl, "100nF 16V", "+5V", "GND",
   note="NOT FITTED. K-line option: at U3 pin 3, VCC")
 
-R(kl, "10k", "KL_RX_5V", "KL_RX",
+R(kl, "33k", "KL_RX_5V", "KL_RX",
   note="NOT FITTED. K-line option: RX divider upper leg, U3 pin 1 to KRX")
-R(kl, "20k", "KL_RX", "GND",
-  note="NOT FITTED. K-line option: RX divider lower leg, 5 V x 20/30 = 3.33 V at KRX")
-R(kl, "4.7k", "+3V3", "KL_TX",
-  note="NOT FITTED. K-line option: pull-up on U3 pin 4 TX to 3V3, not 5 V: "
-       "KTX goes straight to the Ext's G17")
+R(kl, "68k", "KL_RX", "GND",
+  note="NOT FITTED. K-line option: RX divider lower leg. Light, because RX's high "
+       "is only the L9637's 5-20k pull-up: 2.8-3.2 V at KRX")
+R(kl, "1k", "+3V3", "KL_TX",
+  note="NOT FITTED. K-line option: pull-up on U3 pin 4 TX to 3V3. Outvotes the "
+       "L9637's own 10-40k pull-up to 5 V, so KTX stays under 3.45 V for the "
+       "Ext's G17")
 R(kl, "1k", "VBAT_F", "K_LINE", fp=R2512,
   note="NOT FITTED. K-line option: K pull-up to the fused battery rail, 1 W")
 

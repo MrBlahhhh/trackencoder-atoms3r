@@ -235,11 +235,13 @@ PLACE = [
     # pull-up sits under it. The {+5V, GND} 100nF here is C10: the power
     # block's comes first in the table and takes C4.
     ("Carrier", "L9637D",      None,              (42.5, 30.5, 180)),
-    ("Carrier", "4.7k",        None,              (49.8, 27.0,   0)),
+    # R4 and R5 are both 1k since the review of 2026-10-08 (R4 was 4.7k), so
+    # both are keyed by their nets as well as their value.
+    ("Carrier", "1k",   {"+3V3", "KL_TX"},      (49.8, 27.0,   0)),
     ("Carrier", "100nF 16V", {"+5V", "GND"},      (49.8, 29.9,   0)),
-    ("Carrier", "10k",         None,              (49.8, 32.6,   0)),
-    ("Carrier", "20k",         None,              (49.8, 35.3, 180)),
-    ("Carrier", "1k",          None,              (42.5, 36.6, 180)),
+    ("Carrier", "33k",         None,              (49.8, 32.6,   0)),
+    ("Carrier", "68k",         None,              (49.8, 35.3, 180)),
+    ("Carrier", "1k",   {"VBAT_F", "K_LINE"},   (42.5, 36.6, 180)),
     # The two wire pads the Ext's flying leads land on, right of the Atom
     # under the probe row, the side its G17 / G21 leads come down.
     ("Carrier", "KTX",         None,              (49.5, 45.5,   0)),

@@ -5,10 +5,11 @@ Shopping list for building the boards yourself.
   python gen/export_order.py [--boards 5] [--spares-passive 20] [--spares-ic 1]
 
 `fab/bom.csv` is written for JLCPCB's assembly flow, where quantities are
-implicit and the through-hole connectors, the two supercapacitors and the
-dev board itself are deliberately absent. None of that is right for buying the
-parts loose and reflowing them at home, which needs the opposite: every part,
-an explicit count, and spares for the ones that will get lost or tombstoned.
+implicit and the through-hole parts -- the two terminal blocks, the buck module,
+the AtomS3R and GPS headers -- are deliberately absent. None of that is right
+for buying the parts loose and reflowing them at home, which needs the
+opposite: every part, an explicit count, and spares for the ones that will get
+lost or tombstoned.
 
 Writes three files to `fab/`:
 
@@ -36,54 +37,38 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
 FAB = os.path.join(PROJ, "fab")
 
-# Parts no assembly house here can supply, or that are through-hole and were
-# deliberately kept out of fab/. Buy these separately.
-#
-# The three electrolytics are the interesting ones: JLCPCB's SMD aluminium
-# electrolytic library stops at 47 uF once 100 V is needed, so there is no
-# part to order from them at all. Nichicon UCD / Rubycon MV are the reference
-# series. Check the can diameter before ordering -- the land patterns are
-# 10 mm and 16 mm, and an 18 mm part will not fit.
 # Parts JLC's SMT line will not place, so they are deliberately absent from
-# fab/bom.csv and have to be bought and fitted separately.
+# fab/bom.csv and have to be bought and fitted separately: everything
+# through-hole, which is five easy hand-solder jobs on an otherwise assembled
+# board. Matches order/README.md and the schematic BOM's notes.
 #
-# On this board that is everything through-hole. JLC does offer through-hole
-# assembly, but it is a separate and pricier service and these are five easy
-# hand-solder joints on a board that is otherwise fully assembled.
-#
-# This list used to describe the PARENT board -- two supercapacitors, three
-# JST harness headers, a pair of 1x22 sockets and an ESP32-S3-DevKitC-1, none
-# of which exist here. It was never read after the fork, and it would have
-# sent someone shopping for the wrong board's parts.
 # Checked against the board by check_elsewhere() below, because a list of
 # designators maintained by hand drifts the moment the board changes and says
-# nothing when it does. It has now done so twice: once at the fork, and again
-# when the microSD socket was added -- J5 became the card socket, the spare
-# header moved to J6, and this list still described J5 as a 1x08 spare that
-# does not exist on any version of this board.
+# nothing when it does. This one did: until 2026-10-08 it still described the
+# R53 K-line carrier this pipeline was copied from (a XIAO ESP32-S3, a microSD
+# module on J5, a spare header on J6, a 6-way J1), and the check flagged it the
+# first time anyone ran it.
+#
+# The K-line option's six parts are NOT FITTED and not listed here: for a
+# K-line board buy them from LCSC on top of this (order/README.md).
 ELSEWHERE = [
-    ("U1",  1, "D-SUN MP1584EN buck module, 22.3 x 16.9 mm, trim-pot output",
-     "AliExpress / Amazon, about a dollar. Set it to 5.0 V on the bench "
-     "before soldering it on through its eight corner holes"),
-    ("J1",  1, "Xinya XY308-2.54-6P screw terminal, 6-way, 2.54 mm pitch",
-     "Search LCSC for XY308-2.54-6P. The car harness. Screw clamp, not "
-     "pluggable: the wire goes under a screw and stays there"),
-    ("J2, J3", 1, "Seeed XIAO ESP32-S3",
-     "The MCU, soldered flat onto the two rows of oblong pads. Not on the "
-     "BOM because it is a module, not an assembled part. Any XIAO ESP32-S3 "
-     "variant fits -- 2 x 7 at 2.54 mm, 15.24 mm between rows"),
+    ("U1",  1, "D-SUN MP1584EN buck module, fixed 5 V output, no trim pot",
+     "AliExpress / Amazon. Lies flat, component side up, on header pins through "
+     "its eight corner holes (rows 19.0 mm, 14.04 / 8.96 across). Read 5.0 V on "
+     "the bench before an Atom goes on"),
+    ("J1",  1, "Xinya XY308-2.54-5P screw terminal, 5-way, 2.54 mm pitch",
+     "LCSC C915914. The car harness: +12V, GND, CANH, CANL, K. Screw clamp, not "
+     "pluggable; wire entries face the bottom edge"),
+    ("J2",  1, "M5Stack AtomS3R (C126), plus 2.54 mm male header: one 1x5, one 1x4",
+     "The AtomS3R Ext for a K-line board. The Atom plugs onto the headers screen "
+     "up, Grove end at the bottom edge; snap the headers off a 40-way strip"),
+    ("J3",  1, "MAX-M10S GPS breakout, GOOUUU style (MAX-M10S-00B-01), plus a "
+     "1x5 2.54 mm female socket",
+     "Header V G T R P, V square = pin 1. No two MAX-M10S breakouts share a pin "
+     "order, so buy this one. Module side down in the socket; antenna on its u.FL"),
     ("J4",  1, "Xinya XY308-2.54-3P screw terminal, 3-way, 2.54 mm pitch",
-     "Search LCSC for XY308-2.54-3P. Shift-light output: 5V / DIN / GND"),
-    ("J5",  1, "microSD SPI breakout module, 6-pin (3V3 CS MOSI CLK MISO GND)",
-     "The common 18 x 18 mm module with a straight header. Solder its "
-     "header straight into J5; no socket in rev B. The card slot overhangs "
-     "the board edge on purpose"),
-    ("J6",  1, "0.1\" pin header, 1x06 vertical",
-     "Snapped off a 40-way strip, LCSC C18078141. The spare pins: "
-     "+5V, EXT_3V3, two GND and the two XIAO GPIO this board does not use "
-     "(D4/D5, the I2C pair)"),
+     "Search LCSC for XY308-2.54-3P. The spare: 3V3 / G39 / GND"),
 ]
-
 
 
 # LCSC enforces a minimum order quantity and an order *multiple* per part, and
@@ -181,8 +166,9 @@ def check_elsewhere():
 
     on_board = refs_of(sch, "References")
     assembled = refs_of(fab_bom, "Designator")
-    # Test points and mounting holes are board features, not purchases, and
-    # a part marked NOT FITTED is deliberately absent from both lists.
+    # Test points, mounting holes and the silkscreen logo are board features,
+    # not purchases, and a part marked NOT FITTED is deliberately absent from
+    # both lists.
     try:
         sys.path.insert(0, HERE)
         import export_fab
@@ -190,7 +176,7 @@ def check_elsewhere():
     except Exception:
         dnp = set()
     to_buy = {r for r in on_board - assembled - dnp
-              if not r.startswith(("TP", "H"))}
+              if not r.startswith(("TP", "H", "LOGO"))}
 
     listed = set()
     for refs, _q, _what, _note in ELSEWHERE:
@@ -285,9 +271,8 @@ def main():
                 continue
             pn = m.group(1)
             qty = n * args.boards
-            fp = {"J1": "XY308-2.54-6P",
-                  "J4": "XY308-2.54-3P",
-                  "J6": "PinHeader_1x06"}.get(refs, "THT")
+            fp = {"J1": "XY308-2.54-5P",
+                  "J4": "XY308-2.54-3P"}.get(refs, "THT")
             w.writerow([what.split(",")[0][:40], refs.replace(" ", ""),
                         fp, pn, qty])
 

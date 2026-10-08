@@ -111,7 +111,7 @@ greyed and crossed, "leave empty".
 
 | | CAN (default, any AtomS3R) | CAN + K-line (AtomS3R Ext, two wires) |
 |---|---|---|
-| Fit | U2 SN65HVD230, C7 100 nF, R1 0R, D4 PESD1CAN | the same, plus U3 L9637D (E-L9637D013TR, C153038), C10 100 nF 0805, R2 10k 0805, R3 20k 0805, R4 4.7k 0805, R5 1k 1 W 2512 (C54315) |
+| Fit | U2 SN65HVD230, C7 100 nF, R1 0R, D4 PESD1CAN | the same, plus U3 L9637D (E-L9637D013TR, C153038), C10 100 nF 0805, R2 33k 0805 (C17633), R3 68k 0805 (C17801), R4 1k 0805 (C17513), R5 1k 1 W 2512 (C54315) |
 | Leave empty | U3, C10, R2, R3, R4, R5 | nothing |
 | J1 | `+12V GND CANH CANL`, `K` unused | `+12V GND CANH CANL K`, K from OBD pin 7 |
 | Atom G5 / G6 | CAN RX / TX | CAN RX / TX, unchanged |
@@ -127,9 +127,15 @@ right net.
 
 The K-line block is the R53 K-line carrier's, on its own nets: VS on the fused, reverse-blocked `VBAT_F`,
 VCC on the buck's `+5V`, K on its own screw (`K_LINE`) with R5 pulling it to `VBAT_F`, R4 pulling `KTX`
-to 3V3, R2 / R3 dividing its 5 V RX to 3.33 V at `KRX`. The R53 carrier pulls TX to 5 V; here `KTX` is wired
-straight to the Ext's G17, which is not 5 V tolerant, so R4 goes to 3V3 (review, 2026-10-08). The L9637's TX
-is a TTL input, so 3.3 V is a valid high: confirm VIH in ST's datasheet before the first K-line board.
+to 3V3, R2 / R3 dividing its 5 V RX down at `KRX`. Both changed from the R53 carrier's in the review of
+2026-10-08, from ST's electrical characteristics table:
+
+- TX is a TTL input, high from 2.5 V, so 3.3 V drives it. It also has its own 10-40k pull-up to VCC, 5 V, and
+  `KTX` goes straight to the Ext's G17, a 3V3 pin. R4 is a 1k to 3V3, which outvotes that pull-up: `KTX`
+  stays under about 3.45 V whenever G17 isn't driving it, and G17 sinks about 4 mA to pull it low. The R53
+  carrier's 4.7k to 5 V would have put 5 V on G17.
+- RX's high is only an internal 5-20k pull-up to 5 V. The R53 carrier's 10k / 20k loaded it to 2.0-2.9 V at
+  `KRX`, under the S3's 2.48 V VIH at the weak end. R2 / R3 are 33k / 68k: 2.8-3.2 V.
 
 The PESD1CAN covers CANH / CANL only.
 
@@ -198,13 +204,14 @@ carries both patterns; whichever one the module's holes line up with is the foot
 
 ## Before ordering
 
-**Review, 2026-10-08.** Rebuilt from these sources under KiCad 10: DRC 0 violations, 0 unconnected, every module pad on its net, and every audit passes. `audit_pcb` still lists `VBAT_F` at 0.60 mm; that is the stub into U3 pin 7 (the L9637's VS, milliamps, K-line build only), necked to the SO-8 pad. The 1.5 A path from D1 to U1 is 0.90 mm.
+**Review, 2026-10-08.** Rebuilt from these sources under KiCad 10: DRC 0 violations, 0 unconnected, every module pad on its net, and every audit passes. `audit_pcb` still lists `VBAT_F` at 0.60 mm; that is the K-line branch into U3 pin 7 (the L9637's VS, milliamps, not fitted on the CAN build), at the SO-8 pad's width. The 1.5 A path from D1 to U1 is 0.90 mm.
 
 - **F1 is now a 0.75 A, 33 V, 1812 polyfuse** (Jinrui JK-mSMD075-33, LCSC C369169), up from the 1206 0.5 A.
   The 0.5 A part holds about 0.31 A at 70 C, under the 0.39 A the board draws at 12 V with the strip
   white; 0.75 A holds about 0.47 A. Its 1.5 A trip current is what the harness-side copper now carries,
   so the `VBAT_*` nets have their own netclass, Battery, at 0.90 mm.
-- **R4 pulls `KTX` to 3V3, not 5 V** (K-line build only): see [Two builds](#two-builds-can-or-can--k-line).
+- **K-line values** (K-line build only, not fitted on the CAN build): R4 is 1k to 3V3, R2 / R3 are 33k / 68k.
+  See [Two builds](#two-builds-can-or-can--k-line) for why.
 - **Stock to check at order time**, not verified from here: SS34 C8678 (two a board) and 22 uF C12891.
 
 - ~~The fit test~~ **Done (Matt, 2026-10-01):** printed at 100 %, the MP1584's holes line up on
