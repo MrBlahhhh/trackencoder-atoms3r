@@ -4,13 +4,14 @@ Regenerate everything under plots/ from the current design.
 
   python gen/export_plots.py
 
-Three outputs, all committed so a reader of the repository sees the design
-without installing KiCad:
+Five outputs. plots/ is gitignored; run this to fill it:
 
   plots/schematic.pdf     every sheet, in hierarchy order
   plots/board-routed.png  raytraced render of the assembled board, top
   plots/board-back.png    the same board from below
   plots/board-iso.png     from an angle, where the tall parts have height
+  plots/assembly-top.png  the callout sheet, copied from fab/ (made by
+                          gen/export_assembly_sheet.py, which needs Pillow)
 
 These went stale once -- the committed render still showed the USB-C facing
 the wrong way two commits after it had been turned round -- so this exists to
@@ -31,6 +32,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
 PLOTS = os.path.join(PROJ, "plots")
+ASSEMBLY = os.path.join(PROJ, "fab", "assembly-top.png")
 SCH = os.path.join(PROJ, "atoms3r-carrier.kicad_sch")
 PCB = os.path.join(PROJ, "atoms3r-carrier.kicad_pcb")
 
@@ -105,8 +107,12 @@ def main():
               "--output", os.path.join(PLOTS, "board-iso.png")]
         + common + [PCB], "board-iso.png")
 
+    # The callout sheet is drawn by export_assembly_sheet.py and committed
+    # in fab/; a copy here keeps every picture of the board in one place.
+    shutil.copyfile(ASSEMBLY, os.path.join(PLOTS, "assembly-top.png"))
+
     for name in ("schematic.pdf", "board-routed.png", "board-back.png",
-                 "board-iso.png"):
+                 "board-iso.png", "assembly-top.png"):
         path = os.path.join(PLOTS, name)
         print("  %-18s %8.1f kB" % (name, os.path.getsize(path) / 1024.0))
     return 0
