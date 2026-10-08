@@ -198,7 +198,7 @@ carries both patterns; whichever one the module's holes line up with is the foot
 
 ## Before ordering
 
-**Review, 2026-10-08.** Changed in `gen/`, not yet rebuilt: run the whole build, then the export steps.
+**Review, 2026-10-08.** Rebuilt from these sources under KiCad 10: DRC 0 violations, 0 unconnected, every module pad on its net, and every audit passes. `audit_pcb` still lists `VBAT_F` at 0.60 mm; that is the stub into U3 pin 7 (the L9637's VS, milliamps, K-line build only), necked to the SO-8 pad. The 1.5 A path from D1 to U1 is 0.90 mm.
 
 - **F1 is now a 0.75 A, 33 V, 1812 polyfuse** (Jinrui JK-mSMD075-33, LCSC C369169), up from the 1206 0.5 A.
   The 0.5 A part holds about 0.31 A at 70 C, under the 0.39 A the board draws at 12 V with the strip
