@@ -451,6 +451,7 @@ R0805 = "Resistor_SMD:R_0805_2012Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 C1206 = "Capacitor_SMD:C_1206_3216Metric"
 R1206 = "Resistor_SMD:R_1206_3216Metric"
+F1812 = "Fuse:Fuse_1812_4532Metric"
 R2512 = "Resistor_SMD:R_2512_6332Metric"   # the K-line pull-up, 1 W
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
 SOIC8 = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -664,12 +665,17 @@ part(pw, "J", "Connector_Generic:Conn_01x05", "Car", TERM5,
           "XY308: the wire goes under a screw and stays there. 22-24 AWG "
           "harness wire")
 
-part(pw, "F", "Device:Polyfuse", "0.5A", R1206,
+# Hold is rated at 25 C and falls with heat: Jinrui's 1812 parts hold about
+# 62 % at 70 C. The board draws about 0.39 A at 12 V with the strip white on
+# the Atom's Grove port, which the 1206 0.5 A part (0.31 A at 70 C) would not
+# hold in a summer car. 0.75 A holds about 0.47 A at 70 C. Trip is 1.5 A, the
+# figure the harness-side copper is sized for (audit_pcb.py).
+part(pw, "F", "Device:Polyfuse", "0.75A", F1812,
      {"1": "VBAT_IN", "2": "VBAT_FUSED"},
-     mpn="JK-nSMD050-30",
-     note="Hold 0.5 A, trip 1 A, 30 V. Above the ~0.35 A the board draws at "
-          "14 V with the strip white on the Atom's Grove port, and below what "
-          "the clamp will pass", lcsc="C720075")
+     mpn="JK-mSMD075-33",
+     note="Hold 0.75 A, trip 1.5 A, 33 V, 1812. Holds about 0.47 A at 70 C, "
+          "above the ~0.39 A the board draws at 12 V with the strip white on "
+          "the Atom's Grove port", lcsc="C369169")
 
 # Reverse polarity, ahead of the clamp so reverse voltage never reaches it.
 # Red and black are one slip apart on a screw terminal in a footwell; without
@@ -698,9 +704,9 @@ part(pw, "U", "AtomCarrier:MP1584_Module", "MP1584 buck", MP1584,
      {"1": "VBAT_F", "2": "GND", "3": "+5V", "4": "GND"},
      mpn="D-SUN MP1584EN",
      note="Component side up on header pins through its eight corner holes. "
-          "Set 5.0 V on the trim pot before fitting the Atom. Rows 19.0 mm, "
-          "14.04 / 8.96 across: print gen/make_fit_test.py at 1:1 and lay the "
-          "module on it, solder side up, before ordering")
+          "Fixed 5 V, no trim pot: read 5.0 V on the bench before fitting the "
+          "Atom. Rows 19.0 mm, 14.04 / 8.96 across, checked on the 1:1 fit "
+          "test 2026-10-01")
 
 # Input side. The bulk cap is on the board so the loop from clamp to module
 # input stays short whichever module goes in.
@@ -816,7 +822,7 @@ part(at, "J", "AtomCarrier:AtomS3R", "AtomS3R", ATOM,
      note="Screen up, Grove end toward the board edge. 3V3 is the Atom's "
           "regulator OUTPUT and feeds the CAN transceiver and the GPS; 5V is "
           "an input, behind the diode. Rows 15.24 mm apart from M5Stack's "
-          "AtomS3R.stl -- check on the 1:1 fit test")
+          "AtomS3R.stl, checked on the 1:1 fit test 2026-10-01")
 
 part(at, "TP", "Connector:TestPoint", "G39", TP, {"1": "SPARE_G39"},
      note="The one unallocated Atom pin, brought out to a drilled pad")
@@ -868,8 +874,9 @@ part(gp, "J", "Connector_Generic:Conn_01x03", "Spare", TERM3,
 # Wired as the R53 K-line carrier wires it:
 #   - K is its own screw on J1 and its own net, K_LINE. The 1k pull-up across
 #     battery idles it high, 190 mW at 13.8 V, so a 1 W 2512.
-#   - Pin 4 TX is an open-drain input with no internal pull-up, so KTX gets a
-#     4.7k to 5 V, as the K-line carrier's TX does.
+#   - Pin 4 TX is a TTL input with its own pull-up to VCC. The 4.7k holds KTX
+#     to 3V3, not 5 V: KTX is wired straight to the Ext's G17, and an ESP32-S3
+#     pin is not 5 V tolerant. The R53 K-line carrier pulls it to 5 V.
 #   - Pin 1 RX swings to 5 V; 10k / 20k bring it to 3.33 V at KRX.
 # Last in the tables, so no other designator moves.
 kl = pw
@@ -889,8 +896,9 @@ R(kl, "10k", "KL_RX_5V", "KL_RX",
   note="NOT FITTED. K-line option: RX divider upper leg, U3 pin 1 to KRX")
 R(kl, "20k", "KL_RX", "GND",
   note="NOT FITTED. K-line option: RX divider lower leg, 5 V x 20/30 = 3.33 V at KRX")
-R(kl, "4.7k", "+5V", "KL_TX",
-  note="NOT FITTED. K-line option: pull-up on U3 pin 4 TX, an open-drain input")
+R(kl, "4.7k", "+3V3", "KL_TX",
+  note="NOT FITTED. K-line option: pull-up on U3 pin 4 TX to 3V3, not 5 V: "
+       "KTX goes straight to the Ext's G17")
 R(kl, "1k", "VBAT_F", "K_LINE", fp=R2512,
   note="NOT FITTED. K-line option: K pull-up to the fused battery rail, 1 W")
 
@@ -2030,6 +2038,10 @@ def emit_root(sheet_uuids):
 # power net quietly went back to routing at 0.2 mm. Nothing failed -- narrow
 # track is legal track -- and the only symptom was audit_pcb's ampacity note.
 # Do not put comments in the JSON.
+#
+# Battery is Power at 0.90 mm, for the VBAT_* nets alone. They carry F1's
+# 1.5 A trip current, not the 1.05 A load, and audit_pcb.py wants 0.90 mm for
+# that. The rest of Power stays 0.60 so the sockets keep their clearances.
 # NOTE: everything below is emitted VERBATIM. It is a JSON string, not a
 # Python literal, so a `#` line written inside it lands in the .kicad_pro and
 # KiCad gets a file it cannot parse. Explanations go here, above the quotes.
@@ -2055,6 +2067,10 @@ PRO_TEMPLATE = """{
        "diff_pair_width": 0.2, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1,
        "name": "Power", "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)",
        "track_width": 0.60, "via_diameter": 0.85, "via_drill": 0.4, "wire_width": 6},
+      {"bus_width": 12, "clearance": 0.2, "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25,
+       "diff_pair_width": 0.2, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1,
+       "name": "Battery", "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)",
+       "track_width": 0.90, "via_diameter": 0.85, "via_drill": 0.4, "wire_width": 6},
       {"bus_width": 12, "clearance": 0.2, "diff_pair_gap": 0.2, "diff_pair_via_gap": 0.25,
        "diff_pair_width": 0.25, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1,
        "name": "CAN", "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)",
@@ -2077,7 +2093,7 @@ PRO_TEMPLATE = """{
       {"comment": "VBAT_* covers the harness input, the fused side and the",
        "comment2": "protected side: the fuse and the reverse diode split the",
        "comment3": "rail into three names that all carry the same current.",
-       "netclass": "Power", "pattern": "VBAT_*"},
+       "netclass": "Battery", "pattern": "VBAT_*"},
       {"netclass": "CAN", "pattern": "CANH"},
       {"netclass": "CAN", "pattern": "CANL"}
     ]

@@ -86,7 +86,7 @@ POWER = {
     "fields": {"ref": (0.0, -8.89), "value": (0.0, 8.89)},
     "parts": [
         # value          nets                          dx      dy   rot
-        ("0.5A",        {"VBAT_IN", "VBAT_FUSED"},   17.78,   5.08,  90, _BELOW),
+        ("0.75A",       {"VBAT_IN", "VBAT_FUSED"},   17.78,   5.08,  90, _BELOW),
         ("SS34",        {"VBAT_FUSED", "VBAT_F"},    30.48,   5.08, 180, _BELOW),  # anode left
         ("PWR_FLAG",    {"VBAT_F"},                  38.1,    5.08, 180, {"value": (1.27, 3.81)}),
         ("VBAT_F",      {"VBAT_F"},                  43.18,  0.0,   0, _TP_ABOVE),  # TP1
@@ -349,7 +349,7 @@ HOLES = {
 # ------------------------------------------------------ K-line option ----
 # The L9637D and its five parts, NOT FITTED on the CAN-only build, and the two
 # wire pads that are on every board. TX turns up and runs left to the KTX pad
-# with its 4.7k pull-up standing on it; RX runs left through the 10k to the
+# with its 4.7k pull-up to +3V3 standing on it; RX runs left through the 10k to the
 # KRX pad, the 20k hanging to ground. VCC rises to +5V with C10 lying across
 # the riser; VS rises to VBAT_F with the 1k K pull-up hanging from it onto the
 # K line, which leaves as K_LINE for J1's fifth screw.
@@ -363,7 +363,7 @@ KLINE = {
         # value   nets                     dx       dy     rot
         ("100nF", {"+5V", "GND"},         -6.35, -15.24, 270,
          {"ref": (0.0, 2.54), "value": (0.0, 5.08)}),                       # C10, pin 1 on the riser
-        ("4.7k",  {"+5V", "KL_TX"},      -33.02, -13.97,   0, _RIGHT_OF),
+        ("4.7k",  {"+3V3", "KL_TX"},     -33.02, -13.97,   0, _RIGHT_OF),
         ("10k",   {"KL_RX_5V", "KL_RX"}, -29.21,  -2.54, 270,
          {"ref": (0.0, 2.54), "value": (0.0, 5.08)}),                       # pin 1 right, at RX
         ("20k",   {"KL_RX", "GND"},      -40.64,   1.27,   0, _RIGHT_OF),
@@ -377,7 +377,7 @@ KLINE = {
         [(-10.16, -5.08), (-12.7, -5.08)],               # TX up and left, to KTX
         [(-12.7, -5.08), (-12.7, -10.16)],
         [(-12.7, -10.16), (-45.72, -10.16)],
-        [(-33.02, -17.78), (-33.02, -20.32)],            # 4.7k up to +5V
+        [(-33.02, -17.78), (-33.02, -20.32)],            # 4.7k up to +3V3
         [(-10.16, -2.54), (-25.4, -2.54)],               # RX to the 10k
         [(-33.02, -2.54), (-45.72, -2.54)],              # ...and on to KRX
         [(-40.64, 5.08), (-40.64, 7.62)],                # 20k ground
@@ -398,7 +398,7 @@ KLINE = {
     },
     "rails": [
         ("+5V", -2.54, -20.32, UP),
-        ("+5V", -33.02, -20.32, UP),
+        ("+3V3", -33.02, -20.32, UP),
         ("GND", -12.7, -15.24, LEFT),
         ("GND", -40.64, 7.62, DOWN),
         ("GND", 0.0, 12.7, DOWN),

@@ -187,7 +187,7 @@ PLACE = [
     # Five ways since the K-line option: 0.8 mm further left than the 4-way
     # sat, its courtyard 0.3 mm clear of both the hole and the Atom.
     ("Carrier", "Car",         None,              ( 9.26, TERM_Y,  0)),
-    ("Carrier", "0.5A",        None,              (14.0, 46.5,   0)),
+    ("Carrier", "0.75A",       None,              (14.0, 46.5,   0)),
     ("Carrier", "SS34", {"VBAT_FUSED", "VBAT_F"}, (14.0, 42.0,   0)),
     ("Carrier", "SMCJ26A",     None,              (15.5, 22.0,   0)),
     ("Carrier", "10uF 50V",    None,              ( 4.5, 21.5,  90)),

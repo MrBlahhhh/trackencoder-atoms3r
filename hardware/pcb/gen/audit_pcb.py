@@ -67,22 +67,22 @@ ESCAPE_LEN = 1.0
 # rail rating from the parent design, later rationalised in a comment as
 # "margin ... a future module in the same socket may be a 2 A part". Margin
 # against an imaginary part is not a budget. It also cannot happen -- F1 is a
-# 0.5 A polyfuse, so nothing downstream of it will ever see 2 A for longer
+# 0.75 A polyfuse, so nothing downstream of it will ever see 2 A for longer
 # than the fuse takes to notice.
 #
 # The consequence of made-up numbers was three NARROW verdicts on every run,
 # for copper that was always adequate for what this board's own protection
 # allows. A permanent failure is a check nobody reads.
 RAIL_CURRENT = {
-    # F1 is a JK-nSMD050-30: holds 0.5 A, trips at 1.0 A. The copper on the
+    # F1 is a JK-mSMD075-33: holds 0.75 A, trips at 1.5 A. The copper on the
     # harness side has to survive the trip current, because between hold and
     # trip a polyfuse may sit there indefinitely without clearing.
-    "VBAT_IN":    1.00,   # J1 pin 1 to F1 -- the segment ahead of the fuse
-    "VBAT_FUSED": 1.00,   # F1 to D1
-    "VBAT_F":     1.00,   # D1 to the buck and its clamp
-    # What F1's HOLD current can sustain through the buck: 0.5 A at 12 V, about
-    # 85 % efficient, is 1.02 A at 5 V. That is the ceiling on this rail no
-    # matter what is hung off it.
+    "VBAT_IN":    1.50,   # J1 pin 1 to F1 -- the segment ahead of the fuse
+    "VBAT_FUSED": 1.50,   # F1 to D1
+    "VBAT_F":     1.50,   # D1 to the buck and its clamp
+    # The load, not the fuse, sets this one since F1 went to 0.75 A (whose
+    # hold through the buck would be 1.5 A at 5 V): the Atom and the strip at
+    # full white, about 0.5 A each.
     "+5V":        1.05,
     # D3 to the Atom: all of +5V, including the shift light, which the Atom
     # passes through to its Grove port.
@@ -200,7 +200,7 @@ def check_rail_names(board):
     for net in sorted(on_board):
         for pat, name in patterns:
             if fnmatch.fnmatch(net, pat):
-                if name == "Power":
+                if name in ("Power", "Battery"):
                     power.add(net)
                 break
     for net in sorted(power - set(RAIL_CURRENT) - set(POWER_NOT_A_RAIL)):

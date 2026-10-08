@@ -72,7 +72,7 @@ LABEL = {
     "D2":  ("D2", "SMCJ26A TVS", "BAND LEFT"),
     "D3":  ("D3", "SS34 back-feed block", "BAND DOWN"),
     "D4":  ("D4", "PESD1CAN CAN clamp", "SINGLE LEG RIGHT"),
-    "F1":  ("F1", "0.5 A PTC, 1206", None),
+    "F1":  ("F1", "0.75 A PTC, 1812", None),
     "C1":  ("C1", "10 \u00b5F 50 V 1206", None),
     "C2":  ("C2", "100 nF 50 V 0805", None),
     "C3":  ("C3", "22 \u00b5F 1206", None),
@@ -87,7 +87,7 @@ LABEL = {
     "C10": ("C10", "100 nF 0805, U3 VCC", DNP_CUE),
     "R2":  ("R2", "10 k\u03a9 0805, RX divider to KRX", DNP_CUE),
     "R3":  ("R3", "20 k\u03a9 0805, RX divider to KRX", DNP_CUE),
-    "R4":  ("R4", "4.7 k\u03a9 0805, KTX pull-up", DNP_CUE),
+    "R4":  ("R4", "4.7 k\u03a9 0805, KTX pull-up to 3V3", DNP_CUE),
     "R5":  ("R5", "1 k\u03a9 2512 1 W, K pull-up", DNP_CUE),
     "KTX/KRX": ("KTX KRX", "Wire pads: KTX to Ext G17, KRX to G21", "EXT ONLY"),
 }

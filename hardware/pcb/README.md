@@ -127,7 +127,9 @@ right net.
 
 The K-line block is the R53 K-line carrier's, on its own nets: VS on the fused, reverse-blocked `VBAT_F`,
 VCC on the buck's `+5V`, K on its own screw (`K_LINE`) with R5 pulling it to `VBAT_F`, R4 pulling `KTX`
-to 5 V for the L9637's open-drain TX input, R2 / R3 dividing its 5 V RX to 3.33 V at `KRX`.
+to 3V3, R2 / R3 dividing its 5 V RX to 3.33 V at `KRX`. The R53 carrier pulls TX to 5 V; here `KTX` is wired
+straight to the Ext's G17, which is not 5 V tolerant, so R4 goes to 3V3 (review, 2026-10-08). The L9637's TX
+is a TTL input, so 3.3 V is a valid high: confirm VIH in ST's datasheet before the first K-line board.
 
 The PESD1CAN covers CANH / CANL only.
 
@@ -195,6 +197,15 @@ Print it at 100 %, check the 100 mm bar with calipers, and lay each part on its 
 carries both patterns; whichever one the module's holes line up with is the footprint.
 
 ## Before ordering
+
+**Review, 2026-10-08.** Changed in `gen/`, not yet rebuilt: run the whole build, then the export steps.
+
+- **F1 is now a 0.75 A, 33 V, 1812 polyfuse** (Jinrui JK-mSMD075-33, LCSC C369169), up from the 1206 0.5 A.
+  The 0.5 A part holds about 0.31 A at 70 C, under the 0.39 A the board draws at 12 V with the strip
+  white; 0.75 A holds about 0.47 A. Its 1.5 A trip current is what the harness-side copper now carries,
+  so the `VBAT_*` nets have their own netclass, Battery, at 0.90 mm.
+- **R4 pulls `KTX` to 3V3, not 5 V** (K-line build only): see [Two builds](#two-builds-can-or-can--k-line).
+- **Stock to check at order time**, not verified from here: SS34 C8678 (two a board) and 22 uF C12891.
 
 - ~~The fit test~~ **Done (Matt, 2026-10-01):** printed at 100 %, the MP1584's holes line up on
   pattern A (14.04 / 8.96) and the AtomS3R's on 15.24 mm rows. Both are what the board is drawn with.

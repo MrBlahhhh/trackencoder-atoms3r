@@ -37,8 +37,8 @@ R_VIA = 0.0005         # ohm per through via, generous
 # Charging a whole rail's rating to one branch flagged a 10 mA buffer for
 # a 100 mV drop it will never see; each path gets its consumer's draw.
 IR_CASES = [
-    ("VBAT_IN",  "Car",         "0.5A",        0.50),   # terminal -> fuse, at hold
-    ("VBAT_F",   "SS34",        "MP1584 buck", 0.50),   # reverse block -> buck IN+
+    ("VBAT_IN",  "Car",         "0.75A",       0.75),   # terminal -> fuse, at hold
+    ("VBAT_F",   "SS34",        "MP1584 buck", 0.75),   # reverse block -> buck IN+
     ("+5V",      "MP1584 buck", "SS34",        1.05),   # buck OUT+ -> back-feed diode
     ("+5V_ATOM", "SS34",        "AtomS3R",     1.05),   # D3 -> the Atom's 5V pin
     ("+3V3",     "AtomS3R",     "MAX-M10S",    0.03),   # Atom 3V3 -> GPS V

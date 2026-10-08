@@ -91,7 +91,8 @@
 // G17 and G21 sit side by side on the Ext's header and nothing else here
 // takes them. Only wired, and only meaningful, when the L9637D is fitted.
 // RX arrives at 3.3 V through the carrier's 10k / 20k divider; TX drives the
-// L9637's open-drain input against its 4.7k pull-up.
+// L9637's TTL input push-pull, with the carrier's 4.7k pull-up to 3V3 (not
+// 5 V: G17 is not 5 V tolerant) holding it idle while the pin is floating.
 
 #define PIN_KLINE_TX 17   // Ext proto G17 -> carrier KTX -> L9637D pin 4
 #define PIN_KLINE_RX 21   // Ext proto G21 <- carrier KRX <- L9637D pin 1 (divided)
