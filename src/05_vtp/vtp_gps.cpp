@@ -336,9 +336,13 @@ void build_and_queue(const uint8_t* p, uint64_t t_rx) {
   }
 
   f.fix_type = fixType;     // the UBX enum and VTP's agree value for value
-  f.num_sv   = numSV;
-  f.validity = VTP_GPS_VALIDITY_NUM_SV | VTP_GPS_VALIDITY_P_DOP;
-  f.p_dop    = u16(p, 76);
+  // §5.2 (VTP 57b08f7): num_sv counts the satellites in the solution fix_type
+  // names, so it rides on every solution, time-only included, and never on
+  // none. p_dop describes a position, so it goes on below with the position bit.
+  if (fixType != VTP_FIX_TYPE_NONE) {
+    f.num_sv    = numSV;
+    f.validity |= VTP_GPS_VALIDITY_NUM_SV;
+  }
 
   // 2D, 3D and GNSS+DR carry a position. 5 is time only (§5.2), and passing
   // `fixType >= 2` put the position and velocity bits on it.
@@ -354,6 +358,9 @@ void build_and_queue(const uint8_t* p, uint64_t t_rx) {
     f.lat = i32(p, 28);
     f.lon = i32(p, 24);
     f.validity |= VTP_GPS_VALIDITY_POSITION;
+
+    f.p_dop = u16(p, 76);
+    f.validity |= VTP_GPS_VALIDITY_P_DOP;
 
     f.vel_n = i32(p, 48);
     f.vel_e = i32(p, 52);

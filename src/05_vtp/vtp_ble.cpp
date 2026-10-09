@@ -76,6 +76,7 @@ struct Ctrl {
   volatile bool ind_enabled;    // client enabled indications on Control (§9.4)
   volatile bool owed;           // a response is owed: request accepted, not yet handed to the transport
   volatile bool ind_inflight;   // an indication is out and unconfirmed; the link carries one at a time
+  volatile bool held;           // the transport refused a pending response; every stream waits behind it (§9.4)
   uint64_t inflight_since;
   CtrlSlot main_slot;           // the response to the accepted request
   CtrlSlot busy_slot;           // the one `busy` refusal we can hold (§9)
@@ -100,6 +101,7 @@ void ctrl_reset() {
   g_ctrl.owed = false;
   g_ctrl.ind_enabled = false;
   g_ctrl.ind_inflight = false;
+  g_ctrl.held = false;
 }
 
 // Composes a response into a slot. Called inside g_ctrl_mux.
@@ -262,18 +264,33 @@ void ctrl_pump() {
   uint8_t  buf[sizeof g_ctrl.main_slot.buf];
   uint8_t  len = 0;
   bool     is_main = false;
-  uint64_t since = 0;
 
   portENTER_CRITICAL(&g_ctrl_mux);
   if (g_ctrl.main_slot.pending) {
     memcpy(buf, g_ctrl.main_slot.buf, g_ctrl.main_slot.len);
-    len = g_ctrl.main_slot.len; since = g_ctrl.main_slot.since; is_main = true;
+    len = g_ctrl.main_slot.len; is_main = true;
   } else if (g_ctrl.busy_slot.pending) {
     memcpy(buf, g_ctrl.busy_slot.buf, g_ctrl.busy_slot.len);
-    len = g_ctrl.busy_slot.len; since = g_ctrl.busy_slot.since; is_main = false;
+    len = g_ctrl.busy_slot.len; is_main = false;
   }
   portEXIT_CRITICAL(&g_ctrl_mux);
-  if (!len) return;
+  if (!len) {
+    g_ctrl.held = false;
+    return;
+  }
+
+  // A client that turned indications off after writing can never be answered;
+  // holding the streams for it would starve the subscriptions it kept.
+  if (!g_ctrl.ind_enabled) {
+    portENTER_CRITICAL(&g_ctrl_mux);
+    (is_main ? g_ctrl.main_slot : g_ctrl.busy_slot).pending = false;
+    portEXIT_CRITICAL(&g_ctrl_mux);
+    if (is_main) g_ctrl.owed = false;
+    g_ctrl.held = false;
+    g_ctrl.discarded++;
+    Serial.printf("[ble] control indications went off with a response pending; dropped it\n");
+    return;
+  }
 
   const bool ok = g_ctrl_chr->indicate(buf, len, g_dev.conn_handle);
   if (ok) {
@@ -283,14 +300,18 @@ void ctrl_pump() {
     g_ctrl.ind_inflight = true;
     g_ctrl.inflight_since = now;
     if (is_main) g_ctrl.owed = false;   // handed to the transport: the send, not the confirmation (§9)
+    g_ctrl.held = false;
     g_ctrl.sent++;
-  } else if (now - since > 2000000ULL) {
-    portENTER_CRITICAL(&g_ctrl_mux);
-    (is_main ? g_ctrl.main_slot : g_ctrl.busy_slot).pending = false;
-    portEXIT_CRITICAL(&g_ctrl_mux);
-    if (is_main) g_ctrl.owed = false;
-    g_ctrl.failed++;
-    Serial.printf("[ble] control indication gave up after 2 s\n");
+  } else {
+    // §9.4 (VTP 57b08f7): a hand-over the transport refuses is not delivery.
+    // Keep the response, offer it again on the next pump, and queue nothing on
+    // any stream ahead of it (vtp_stream_send). It used to be dropped after 2 s,
+    // and a client then timed out a request the device had accepted.
+    if (!g_ctrl.held) {
+      g_ctrl.failed++;
+      Serial.printf("[ble] control indication refused; streams held until it goes\n");
+    }
+    g_ctrl.held = true;
   }
 }
 
@@ -486,6 +507,9 @@ bool vtp_stream_send(VtpStream& s, const uint8_t* buf, size_t len) {
   NimBLECharacteristic* c =
       (&s == &g_dev.imu) ? g_imu_chr : (&s == &g_dev.can) ? g_can_chr : g_gps_chr;
   if (!c || !g_dev.connected || !s.subscribed) return false;
+  // A control response the transport refused goes first (§9.4). False keeps
+  // the sample with its sender, as a refused notify does.
+  if (g_ctrl.held) return false;
   const bool ok = c->notify(buf, len, g_dev.conn_handle);
   if (ok) {
     // A notification the transport took is the cheapest possible proof the
@@ -535,7 +559,7 @@ void vtp_ble_begin() {
   NimBLEService* dis = g_srv->createService(NimBLEUUID((uint16_t)0x180A));
   dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A29), NIMBLE_PROPERTY::READ)->setValue("mini-r53-logger");
   dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A24), NIMBLE_PROPERTY::READ)->setValue(g_dev.model);
-  dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A26), NIMBLE_PROPERTY::READ)->setValue(VTP_FW_BUILD " vtp1@6a67515");
+  dis->createCharacteristic(NimBLEUUID((uint16_t)0x2A26), NIMBLE_PROPERTY::READ)->setValue(VTP_FW_BUILD " vtp1@57b08f7");
   dis->start();
 
   info_refresh();

@@ -15,7 +15,7 @@ if not compiler:
 if not compiler:
     raise SystemExit("Set CXX to a C++17 compiler or put g++ on PATH")
 with tempfile.TemporaryDirectory(prefix="atoms3r-host-") as output:
-    for name in ("can_regression", "imu_regression"):
+    for name in ("can_regression", "imu_regression", "gps_regression"):
         executable = Path(output) / (name + (".exe" if os.name == "nt" else ""))
         command = [compiler, "-std=c++17"]
         if os.name == "nt":

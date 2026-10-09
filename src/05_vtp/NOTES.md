@@ -12,8 +12,8 @@ status screen and mounting guide described below. It is a different PCB from
 the Ext, so **redo the six-position sign check on it** before trusting the IMU axes; there is no axis
 remap in the streamed telemetry (the level page uses the board's display frame).
 
-Spec pinned to commit `6a67515254950592585965c80536b3c65378e136` (2026-09-01,
-v0.9 RC). The reference encoder from that commit is vendored in `lib/vtp1/`
+Spec pinned to commit `57b08f734007d5d6d0ded61198545cc8333c9c66` (2026-09-05,
+main), from b7; b1-b6 were on `6a67515`. The reference encoder from that commit is vendored in `lib/vtp1/`
 and the hash is `VTP_SCHEMA_COMMIT` in `vtp_device.h`. Bump both together.
 
 ```

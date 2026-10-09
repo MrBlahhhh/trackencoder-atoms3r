@@ -77,6 +77,26 @@ int vtp_encode_gps_fix(const vtp_gps_fix_t *f,
         if (rtk == (VTP_FIX_FLAGS_RTK_FLOAT | VTP_FIX_FLAGS_RTK_FIXED)) return -1;
         if (rtk && !(f->fix_flags & VTP_FIX_FLAGS_DIFFERENTIAL)) return -1;
     }
+    /* SPEC.md 5.2 -- num_sv counts the satellites used in the solution
+     * fix_type NAMES, and p_dop describes a position's geometry. So the two
+     * bits do not move together: a time-only solution is computed from real
+     * satellites and has no position for a dilution of precision to describe,
+     * and a fix_type of `none` reached no solution for a satellite to have
+     * been used in. Publishing either is a plausible wrong value -- a PDOP
+     * a client reads as evidence of a position, or a tracked count wearing
+     * the name of a used one. */
+    if ((f->validity & VTP_GPS_VALIDITY_P_DOP)
+        && (f->fix_type == VTP_FIX_TYPE_NONE
+            || f->fix_type == VTP_FIX_TYPE_TIME_ONLY
+            || !(f->validity & VTP_GPS_VALIDITY_POSITION))) return -1;
+    if ((f->validity & VTP_GPS_VALIDITY_NUM_SV)
+        && f->fix_type == VTP_FIX_TYPE_NONE) return -1;
+    /* ...and the premise of the rule above is itself a rule: a fix_type
+     * naming no position solution beside a valid position leaves a client
+     * choosing between the two halves of one record. */
+    if ((f->validity & VTP_GPS_VALIDITY_POSITION)
+        && (f->fix_type == VTP_FIX_TYPE_NONE
+            || f->fix_type == VTP_FIX_TYPE_TIME_ONLY)) return -1;
     /* SPEC.md §5.5 — the notification length MUST equal the base record plus
      * exactly the bytes accounted for by ext_count. An encoder that writes a
      * count disagreeing with its own payload emits something no conforming
@@ -534,13 +554,19 @@ int vtp_encode_obd_info(const vtp_obd_probe_t *p,
     /* SPEC.md 15.2's content rules, which the decoder deliberately accepts:
      * the refusals are the device-side half of each. `responded` set with no
      * entries says something answered and lists nothing that did; an entry
-     * behind a silent probe is the reverse; ISO 15765-4 caps the responders
-     * to a functional request at eight; and the entry list is strictly
-     * ascending over bits 0-29, so one ECU cannot appear to be two and two
-     * conforming devices probing one car produce identical bytes. */
+     * behind a silent probe is the reverse; the record names at most eight
+     * ECUs, and a probe more than eight answered reports the eight lowest
+     * with `truncated` set -- so `truncated` behind a silent probe, or
+     * beside fewer than eight entries, contradicts itself; and the entry
+     * list is strictly ascending over bits 0-29, so one ECU cannot appear to
+     * be two and two conforming devices probing one car produce identical
+     * bytes. */
     if (responded && p->count == 0) return -1;
     if (!responded && p->count != 0) return -1;
     if (p->count > 8) return -1;
+    if (v & VTP_OBD_VALIDITY_TRUNCATED) {
+        if (!responded || p->count != 8) return -1;
+    }
     /* SPEC.md 15.2 -- refused, never masked, for 6.4's reason: masking
      * produces a different identifier that looks entirely valid. Scoped to
      * a probe that answered: with `responded` clear the field is gated to

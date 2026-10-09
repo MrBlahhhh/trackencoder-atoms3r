@@ -1,15 +1,22 @@
 # Bugs & TODO — AtomS3R Ext VTP rig
 
-## VTP main after the pin - OPEN
+## VTP main after the pin - FIXED in b7 (2026-10-08), unbuilt and unflashed
 
-Firmware is still on VTP `6a67515` (1 Sep 2026), the contract named in the
+**b7 moves the pin to VTP `57b08f7` (main, 5 Sep 2026)** and fixes both gaps
+below. `lib/vtp1/` is re-copied verbatim, `VTP_SCHEMA_COMMIT` and the Device
+Information string say `57b08f7`, and the build is `05_vtp b7 vtp-main`. Host
+regressions pass, including the new `gps_regression` (V1), which fails against
+the old `vtp_gps.cpp`. V2 is in NimBLE code the harness cannot compile: Matt's
+`pio run -e vtp` is its first compile.
+
+Firmware was on VTP `6a67515` (1 Sep 2026), the contract named in the
 09-29 desk read and in the Device Information string `vtp1@6a67515`.
 `C:/Projects/VTP` is that same commit. Origin `main` moved through
 `57b08f73` (5 Sep 2026). §6.8 is already in `vtp_can_subscribe`. There is
 no OBD poller (`obd_poll_slots` is 0), so the §15 pending-frame rules and
 the `truncated` bit have nothing to port. Two gaps remain.
 
-- [ ] **V1 - A fix with no position still carries PDOP, and a no-fix still
+- [x] *(fixed b7)* **V1 - A fix with no position still carries PDOP, and a no-fix still
   carries num_sv.** `vtp_gps.cpp` `build_and_queue` sets
   `VTP_GPS_VALIDITY_NUM_SV | VTP_GPS_VALIDITY_P_DOP` on every NAV-PVT.
   The b3 fix (G2) stopped claiming position and velocity on time-only
@@ -33,7 +40,12 @@ the `truncated` bit have nothing to port. Two gaps remain.
   and set `p_dop` only with the position bit. Vendor the new encoder in
   the same change. Vendoring it first makes those fixes stop encoding.
 
-- [ ] **V2 - A control indication the stack will not take is dropped after
+  **Fixed:** `build_and_queue` sets `num_sv` on every fix type but none, and
+  `p_dop` beside the position bit only. `tests/host/gps_regression.cpp` runs
+  fix types 0-5, plus 3D without `gnssFixOK`, through the real function and
+  the new encoder, and checks all seven encode with the right bits.
+
+- [x] *(fixed b7, compile on the device build)* **V2 - A control indication the stack will not take is dropped after
   2 s, and streams keep notifying ahead of it.** `vtp_ble.cpp`
   `ctrl_pump` calls `indicate()`. On failure it keeps the slot and
   retries until `now - since > 2000000`, then clears `pending` and, for
@@ -54,6 +66,17 @@ the `truncated` bit have nothing to port. Two gaps remain.
   time out a request the device had already accepted. **Fix:** keep the
   response until `indicate()` accepts it, and do not call
   `vtp_stream_send` while a control response is held for that reason.
+
+  **Fixed:** `ctrl_pump` no longer gives up after 2 s. A refused indication sets
+  `g_ctrl.held`, and the response is offered again on every pump until the
+  transport takes it. `vtp_stream_send` returns false while `held` is set, and
+  the GPS, CAN and IMU senders all keep their data on false. One exception:
+  a client that turns Control indications off with a response pending can
+  never be answered, so the response is dropped and the streams released, as
+  requests are already discarded while indications are off. **Check on the
+  rig:** fill the notify pool (IMU at full rate) and send `TIME_SYNC`; the
+  response must arrive, and the serial line `streams held until it goes`
+  should appear at most once per refusal.
 
 ## Desk read 2026-10-06 - firmware ff6b729 - FIXED in b6
 
@@ -116,7 +139,7 @@ delaying advertising.
 - [x] **S1 — Raw 400 Hz IMU bounces on the video.** The Atom picks up a 53 Hz
   vibration in the R53, and TrackEncoder's 30 fps overlay folds it into a
   ~7 Hz bounce: cornering G 0.49 g frame to frame against RaceCapture's
-  0.08 g. Fixed 2026-10-04 (unbuilt, unflashed): a first-order low-pass on all
+  0.08 g. Fixed 2026-10-04 (since built and run as b4/b5 on 2026-10-05, NOTES.md): a first-order low-pass on all
   six axes in `vtp_imu.cpp` `push_frame`, after the gyro zero (the zero window
   still sees raw), re-seeded after a gap, a rate change or a new setting; kept
   in NVS as `vtpimu/lpms`. Set by device-extension opcode **0x22
@@ -128,7 +151,7 @@ delaying advertising.
 - [x] **S2 — CAN bus speed was fixed at build time.** The logger is moving from
   the R53 (500 kbit/s) to the red 135i's Haltech (1 Mbit/s); a listen-only node
   at the wrong speed hears nothing and raises no error. Fixed 2026-10-04
-  (unbuilt, unflashed): device-extension opcode **0x06 `CAN_SET_BITRATE`**
+  (since built and run as b4/b5 on 2026-10-05, NOTES.md): device-extension opcode **0x06 `CAN_SET_BITRATE`**
   beside the CAN opcodes (0x05 skipped, SPEC.md keeps it unassigned).
   `kbps:u16` of 125, 250, 500 or 1000 sets it, anything else is `bad_params`;
   `vtp_can.cpp`'s receive task stops and reinstalls the TWAI driver at the new
@@ -144,7 +167,7 @@ Documentation only: no firmware, test, dependency or configuration fixes applied
 This repository had no bugs file; entries follow the severity, unchecked ID,
 evidence and proposed-direction format used in the R53 logger/shift-light reviews.
 
-**Fixed in `05_vtp b3` (2026-09-30):** all thirteen, C1 partly by design (see its note). Checked with host harnesses compiled from the changed sources; not yet built with pio or run on the rig.
+**Fixed in `05_vtp b3` (2026-09-30):** all thirteen, C1 partly by design (see its note). Checked with host harnesses compiled from the changed sources. Since built and run as b4 and b5 on 2026-10-05 (NOTES.md).
 
 Scope: the implemented `05_vtp` firmware, its shared pins and vendored encoder,
 and the GPS bring-up code from which the runtime driver was lifted. References

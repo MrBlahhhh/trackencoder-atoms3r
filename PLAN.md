@@ -88,7 +88,7 @@ Hardware checks remain in [the verification note](docs/review-2026-10-06.md).
 | 0 | Pin the spec, run the vectors | **done** 163/163 locally. Synthetic peripheral and harness not yet run on this machine |
 | 2 | Skeleton + IMU: NimBLE server, fixed attribute table, Control by indicate, BMI270 FIFO at 1600 Hz | **runs.** 2026-09-02: connects first try, 15 ms interval, 2M PHY, 89 notifications/s with zero loss, IMU_SET_RATE proven, reconnects after a device reset on its own. **Harness run** (one real finding, fixed; two host artefacts, documented). **Soak done**: 2 h 46 min, `imu 0/0` |
 | 4 | CAN: TWAI listen-only, subscription table, masks, periodic mode, batching, the ring | **runs on synthetic frames**, 2026-09-02: subscriptions, ring, batching and the phone's decode all proven at 1450 and 3000 f/s with zero loss. TWAI itself has not seen a bus |
-| 3 | GPS: CFG-VALSET 25 Hz, UBX-NAV-PVT, PPS stamping, gps stream live, `GPS_SET_RATE` | **module proven, VTP side not written.** 2026-09-13: `02_gps` runs a real MAX-M10S (ROM SPG 5.10) at 25.0 epochs/s, zero checksum, framing or NMEA errors, no missed epochs. §5's key IDs verified by `CFG-VALGET` readback. PPS anchoring measured and chosen; the run is in `logs/gps-2026-09-13.md`, which is local, since `logs/` is ignored. The numbers the decision rests on are in **Decisions** above. `vtp_gps.cpp`, the caps bit and `GPS_SET_RATE` are still to do |
+| 3 | GPS: CFG-VALSET 25 Hz, UBX-NAV-PVT, PPS stamping, gps stream live, `GPS_SET_RATE` | **Done (2026-10-08 note):** `vtp_gps.cpp`, the caps bit and `GPS_SET_RATE` are written, and 25 Hz fixes went out over BLE with `caps=0x57` (NOTES.md). The rest of this cell is the 09-13 history. **Module proven, VTP side not written.** 2026-09-13: `02_gps` runs a real MAX-M10S (ROM SPG 5.10) at 25.0 epochs/s, zero checksum, framing or NMEA errors, no missed epochs. §5's key IDs verified by `CFG-VALGET` readback. PPS anchoring measured and chosen; the run is in `logs/gps-2026-09-13.md`, which is local, since `logs/` is ignored. The numbers the decision rests on are in **Decisions** above. `vtp_gps.cpp`, the caps bit and `GPS_SET_RATE` are still to do |
 | 5 | Bench verdict: everything at once against the real phone, an hour, numbers | **partly answered 2026-09-02 with synthetic CAN**: the whole Haltech bus plus IMU at 1600 Hz is carried with zero loss and a tenfold ring margin; the radio ceiling is ~580 notifications/s. The hour soak and a real bus remain |
 
 Phases 1 and 6 are the app's and are tracked in the app plan.
@@ -105,7 +105,7 @@ Phases 1 and 6 are the app's and are tracked in the app plan.
    nothing on this device can raise it.
 4. Fill in the numbers table in NOTES.md. `can_max_fps`, the TWAI stamp
    jitter and the ring high-water mark are the three the constants depend on.
-5. GPS: the module and the bring-up sketch are proven, so what is left is
+5. *(done, see Phase 3)* GPS: the module and the bring-up sketch are proven, so what is left is
    `src/05_vtp/vtp_gps.cpp`, the `VTP_CAPABILITIES_GPS` bit,
    `gps_rate_hz`/`gps_max_rate_hz` in Info, and making `GPS_SET_RATE` (0x10)
    real instead of the `BAD_PARAMS` stub. Lift the UBX parser out of
