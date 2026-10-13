@@ -1,5 +1,11 @@
 # VTP adoption, firmware side
 
+## Current to-do review — 2026-10-13
+
+Current firmware source is 05_vtp b7 at VTP 57b08f7 (BUGS.md); the old pin below is the September design history. GPS streaming is implemented and measured (Phase 3 / NOTES.md), not an unbuilt driver task. F1–F5/V1/V2 software fixes are marked complete; b7 still needs its target compile/flash and physical acceptance.
+
+Next: real-bus CAN census/rate/timestamp/ring measurements, a combined-stream soak, notification-pool/control-response behavior and a genuine GPS cold-start test. PCB ordering checks remain antenna placement/lead routing, clamp-to-buck margin, current supplier stock and factory polarity preview. No hardware result is inferred from the host regressions.
+
 The full plan lives in the app repo:
 [`trackencoder/docs/vtp-plan.md`](../trackencoder/docs/vtp-plan.md), with
 the reasoning in `vtp-evaluation.md` beside it. This file tracks only what
