@@ -25,7 +25,9 @@ The current `vtp` environment builds with the versions pinned in
 
 ## b9: one compressed log stream — 2026-11-27
 
-Built, not flashed, not tested on the device or with the phone.
+Flashed 2026-11-27 at VIR over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at `0x10000`, rebuilt from `847bdf5`, hash verified. Partition table read first, unchanged (factory 4 MB at `0x10000`): `captures/atoms3r-parttable-before-b9-20261127.bin`. The b8 app was read back first for a rollback: `captures/atoms3r-app-b8-before-b9-20261127.bin`, 1 MB from `0x10000`. Boots; a central connected within seconds (MTU 247, 2M PHY) and took plain VTP/1 IMU at 400 Hz (22 batches/s), heap flat at 172 KB. It never sent the `0x40` start, so the console showed no ` | log` field: the log stream itself is still untested. No GPS answered at boot and CAN read BUS-NOT-OK, so this was the Atom off the carrier or the car off.
+
+esptool's write progress bar dies on the cp1252 console (`UnicodeEncodeError` in colorama) and the write stops with it. Set `PYTHONIOENCODING=utf-8` before `write-flash`.
 
 CAN, IMU and GPS go out as records in one raw-deflate stream on one
 characteristic (`56544340-…`, a device extension beside VTP/1), in place of
