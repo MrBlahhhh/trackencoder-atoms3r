@@ -23,6 +23,39 @@ pio run -e vtp -t upload -t monitor
 The current `vtp` environment builds with the versions pinned in
 `platformio.ini`. Live bench results are recorded below.
 
+## b8: one mbuf block per notification — 2026-11-27
+
+Built, not flashed, not tested on the device.
+
+In the LS3 on 2026-11-27 (Moto, IMU 400 Hz, GPS 25 Hz, Haltech at 410
+subscribed frames/s) the phone got 20 % of the IMU samples and all of the CAN
+and GPS. The two rawtel files show why:
+
+- The link carried **one notification per 15 ms connection event**, 99.4 % of
+  23,845 events: 66 slots a second for 25 GPS, 22 IMU and 27 to 41 CAN. Why
+  it was one and not the 8.7 measured on 09-02 is not known. No console or
+  phone log of that drive survives.
+- `ble_hs_mbuf_from_flat` takes its first block from MSYS_1 whatever the
+  length (12 blocks of 256 in this core's sdkconfig; MSYS_2 is only used for
+  a chunk over 240 bytes). A first block holds 256 - 16 - 8 - 13 = 219 payload
+  bytes. An IMU batch of 18 is 236, so it always needed two blocks. GPS (74)
+  and a CAN batch up to 13 frames (211) need one.
+- With the pool full and one block freeing per event, GPS and CAN took it and
+  the IMU waited for two at once. The CAN batch sizes show the same step:
+  1,461 batches of 12, 1,307 of 13, 290 of 14.
+
+b8 sets `MYNEWT_VAL_MSYS_1_BLOCK_SIZE=292` (255 payload bytes a block), so
+every notification this firmware builds is one block. `CONFIG_BT_NIMBLE_MSYS_1_BLOCK_SIZE`
+on the command line does nothing: `sdkconfig.h` defines it after.
+
+That alone does not fit 74 notifications into 66 slots. The app side is
+TrackEncoder 0.1.14: a `gpsHz` setting that sends GPS_SET_RATE, and the car's
+`imuHz` at 200. A model of this send path, checked against the drive (IMU
+29 % against 20 % measured, CAN delay 164 ms against 182), gives 100 % of the
+IMU at 200 Hz with GPS at 10 Hz. **Still to do:** read the PHY, data length
+and packets per event with the logger powered and the phone on adb, and get
+the link back to more than one packet per event.
+
 ## Review fixes b6 — 2026-10-06
 
 `05_vtp b6 review` closes F1–F5 from the external review. A same-speed CAN
