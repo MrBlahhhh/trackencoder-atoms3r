@@ -22,6 +22,7 @@
 #include "vtp_can.h"
 #include "vtp_ble.h"
 #include "vtp_shift.h"
+#include "logstream.h"
 #include "pins.h"
 
 #include "driver/twai.h"
@@ -311,6 +312,18 @@ void accept_frame(uint64_t now, uint32_t id29, bool rtr, uint8_t len, const uint
   portEXIT_CRITICAL(&g_mux);
   if (shed) { g_dev.can.add_dropped(1); g_shed = true; }
   if (take) {
+    if (g_dev.connected && logStreamOn()) {
+      // The log stream (b9): the R53 carrier's CAN record, so one decoder reads both boards.
+      const uint8_t dlc = rtr ? 0 : (len > 8 ? 8 : len);
+      const uint32_t id = (id29 & 0x1FFFFFFFu) | (((id29 >> 29) & 1u) ? 0x80000000u : 0u);
+      uint8_t pay[13];
+      memcpy(pay, &id, 4);
+      pay[4] = dlc;
+      if (dlc) memcpy(pay + 5, data, dlc);
+      logStreamRecord(LOG_REC_CAN, (uint32_t)(now / 1000ULL), pay, uint16_t(5 + dlc));
+      g_st.fwd++;
+      return;
+    }
     ring_push(now, id29, rtr, len, data);
     g_st.fwd++;
   }

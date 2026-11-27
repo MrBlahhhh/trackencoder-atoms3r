@@ -17,6 +17,7 @@
 #include "vtp_shiftble.h"
 #include "sl_proto.h"
 #include "vtp_gps.h"
+#include "logstream.h"
 
 #include <NimBLEDevice.h>
 #include <string.h>
@@ -31,6 +32,11 @@ NimBLECharacteristic* g_imu_chr  = nullptr;
 NimBLECharacteristic* g_ctrl_chr = nullptr;
 NimBLECharacteristic* g_mon_chr  = nullptr;
 NimBLECharacteristic* g_aid_chr  = nullptr;
+NimBLECharacteristic* g_log_chr  = nullptr;
+volatile bool         g_log_subscribed = false;
+// Start and stop are carried out by log_task, the only task that compresses and sends, as the
+// carrier does them on the task that sends. 0xFF: nothing asked.
+volatile uint8_t      g_log_req = 0xFF;
 
 TaskHandle_t g_ctrl_task = nullptr;
 
@@ -231,6 +237,16 @@ uint8_t handle_request(uint8_t op, const uint8_t* prm, size_t n, uint64_t t_rx,
     return VTP_STATUS_OK;
   }
 
+  case VTP_OP_LOG_STREAM: {  // device extension: the one deflated stream (vtp_device.h)
+    if (n != 1) return VTP_STATUS_BAD_PARAMS;
+    if (prm[0] != VTP_LOG_START && prm[0] != VTP_LOG_STOP) return VTP_STATUS_BAD_PARAMS;
+    // Only fails when there was no memory for the ring at boot.
+    if (prm[0] == VTP_LOG_START && !logStreamBegin()) return VTP_STATUS_BUSY;
+    // Starting over is fine: a client that retries gets a fresh stream.
+    g_log_req = prm[0];
+    return VTP_STATUS_OK;
+  }
+
   case 0x30: {  // TIME_SYNC  (§9.5): no owning capability
     if (n != 0) return VTP_STATUS_BAD_PARAMS;   // likewise: the request is two bytes, opcode and tag
     vtp_time_sync_t ts;
@@ -370,6 +386,8 @@ class ServerCb : public NimBLEServerCallbacks {
     vtp_imu_begin_connection();     // smoothing is an explicit per-connection opt-in
     ctrl_reset();
     vtp_can_clear_table();          // §9.1: a client always finds an empty table
+    g_log_req = VTP_LOG_STOP;       // a client asks for the stream on every connection
+    g_log_subscribed = false;
     g_dev.connected = true;
     vtp_shiftble_on_connect(ci.getConnHandle());   // the other service on this link
     g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
@@ -383,6 +401,8 @@ class ServerCb : public NimBLEServerCallbacks {
     g_dev.gps.subscribed = false;
     g_dev.can.subscribed = false;
     g_dev.imu.subscribed = false;
+    g_log_subscribed = false;
+    g_log_req = VTP_LOG_STOP;
     ctrl_reset();
     vtp_imu_begin_connection();
     vtp_can_clear_table();
@@ -420,6 +440,14 @@ class StreamCb : public NimBLECharacteristicCallbacks {
     s.subscribed = (subValue & 0x0001) != 0;
     g_last_peer_us = vtp_now_us();   // the peer is demonstrably there
     Serial.printf("[ble] %s notifications %s\n", s.name, s.subscribed ? "on" : "off");
+  }
+};
+
+class LogCb : public NimBLECharacteristicCallbacks {
+  void onSubscribe(NimBLECharacteristic* c, NimBLEConnInfo& ci, uint16_t subValue) override {
+    g_log_subscribed = (subValue & 0x0001) != 0;
+    g_last_peer_us = vtp_now_us();
+    Serial.printf("[ble] log notifications %s\n", g_log_subscribed ? "on" : "off");
   }
 };
 
@@ -496,6 +524,63 @@ CtrlCb   g_ctrl_cb;
 StreamCb g_gps_cb(g_dev.gps);
 StreamCb g_can_cb(g_dev.can);
 StreamCb g_imu_cb(g_dev.imu);
+LogCb    g_log_cb;
+
+TaskHandle_t g_log_task = nullptr;
+volatile uint32_t g_log_packets = 0;
+
+// One notification of the log stream. The same gates as vtp_stream_send: a link, a
+// subscription, and no control response waiting ahead of it (§9.4).
+bool log_send(const uint8_t* buf, size_t len) {
+  if (!g_log_chr || !g_dev.connected || !g_log_subscribed || g_ctrl.held) return false;
+  const bool ok = g_log_chr->notify(buf, len, g_dev.conn_handle);
+  if (ok) g_last_peer_us = vtp_now_us();
+  return ok;
+}
+
+// Compresses what is due and sends it: the R53 carrier's slsvcPoll loop, on its own task so
+// the LCD's sprite pushes in loop() cannot hold it up. A few packets a pass while the link
+// takes them; one no buffer takes within VTP_LOG_GIVE_UP_MS is given up on, and the stream
+// restarts so the phone reads on from the next packet.
+void log_task(void*) {
+  static uint8_t pkt[244];
+  size_t   pktLen = 0;
+  uint32_t stuckSince = 0;
+  for (;;) {
+    const uint8_t req = g_log_req;
+    if (req != 0xFF) {
+      g_log_req = 0xFF;
+      const bool was = logStreamOn();
+      if (req == VTP_LOG_START) logStreamStart((uint32_t)(vtp_now_us() / 1000ULL));
+      else logStreamStop();
+      pktLen = 0; stuckSince = 0;
+      if (req == VTP_LOG_START) Serial.println(logStreamOn() ? "[log] stream started" : "[log] stream FAILED to start");
+      else if (was) Serial.println("[log] stream stopped");
+    }
+    if (!logStreamOn()) {
+      pktLen = 0; stuckSince = 0;
+      vTaskDelay(pdMS_TO_TICKS(20));
+      continue;
+    }
+    const uint32_t now = (uint32_t)(vtp_now_us() / 1000ULL);
+    size_t room = g_dev.att_mtu > 3 ? size_t(g_dev.att_mtu - 3) : 20;
+    if (room > sizeof pkt) room = sizeof pkt;
+    for (int k = 0; k < 8; k++) {
+      if (!pktLen) pktLen = logStreamPacket(pkt, room, now);
+      if (!pktLen) break;
+      if (!log_send(pkt, pktLen)) {
+        if (!stuckSince) stuckSince = now ? now : 1;
+        if (now - stuckSince >= VTP_LOG_GIVE_UP_MS) { logStreamLost(); pktLen = 0; stuckSince = 0; }
+        break;
+      }
+      stuckSince = 0;
+      logStreamSent(pktLen);
+      g_log_packets = g_log_packets + 1;
+      pktLen = 0;
+    }
+    vTaskDelay(pdMS_TO_TICKS(5));
+  }
+}
 
 }  // namespace
 
@@ -545,6 +630,7 @@ void vtp_ble_begin() {
   g_mon_chr  = svc->createCharacteristic(VTP_CHAR_MONITOR_VALUES_UUID,
                                          NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC, 128);
   g_aid_chr  = svc->createCharacteristic(VTP_CHAR_AIDING_UUID, NIMBLE_PROPERTY::WRITE_NR, 256);
+  g_log_chr  = svc->createCharacteristic(VTP_CHAR_LOG_UUID, NIMBLE_PROPERTY::NOTIFY, 256);
 
   g_info_chr->setCallbacks(&g_info_cb);
   g_gps_chr->setCallbacks(&g_gps_cb);
@@ -553,6 +639,7 @@ void vtp_ble_begin() {
   g_ctrl_chr->setCallbacks(&g_ctrl_cb);
   g_mon_chr->setCallbacks(&g_inert_cb);
   g_aid_chr->setCallbacks(&g_inert_cb);
+  g_log_chr->setCallbacks(&g_log_cb);
   svc->start();
 
   // §3.4 Device Information: what answers "which firmware is this" to generic tools.
@@ -603,6 +690,9 @@ void vtp_ble_begin() {
   adv->start();
 
   xTaskCreatePinnedToCore(ctrl_task, "vtp_ctrl", 4096, nullptr, 4, &g_ctrl_task, 0);
+  // PSRAM for the ring and the compressor, before anything can ask for the stream.
+  logStreamBegin();
+  xTaskCreatePinnedToCore(log_task, "vtp_log", 6144, nullptr, 3, &g_log_task, 0);
 
   Serial.printf("[ble] advertising %s: shift light %s (primary), VTP %s (scan rsp), caps 0x%08lx\n",
                 VTP_DEVICE_NAME, SL_SERVICE_UUID, VTP_SERVICE_UUID, (unsigned long)g_dev.caps);
@@ -637,7 +727,7 @@ void vtp_ble_tick() {
   if (g_dev.connected && g_last_peer_us != 0 &&
       vtp_now_us() - g_last_peer_us > VTP_BLE_DEAD_US) {
     const bool subscribed = g_dev.gps.subscribed || g_dev.can.subscribed || g_dev.imu.subscribed ||
-                            g_ctrl.ind_enabled || vtp_shiftble_subscribed();
+                            g_log_subscribed || g_ctrl.ind_enabled || vtp_shiftble_subscribed();
     int8_t rssi = 0;
     if (subscribed && ble_gap_conn_rssi(g_dev.conn_handle, &rssi) == 0) {
       g_last_peer_us = vtp_now_us();          // quiet, not gone: look again in 20 s
@@ -666,6 +756,8 @@ void vtp_ble_tick() {
 }
 
 void vtp_ble_note_peer() { g_last_peer_us = vtp_now_us(); }
+
+uint32_t vtp_log_packets() { return g_log_packets; }
 
 void vtp_ctrl_complete(uint32_t ticket, uint8_t status) {
   portENTER_CRITICAL(&g_ctrl_mux);

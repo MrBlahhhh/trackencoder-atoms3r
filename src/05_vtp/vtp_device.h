@@ -15,7 +15,7 @@
 #include "vtp1_encode.h"
 
 #define VTP_SCHEMA_COMMIT "57b08f734007d5d6d0ded61198545cc8333c9c66"
-#define VTP_FW_BUILD      "05_vtp b8 vtp-main"
+#define VTP_FW_BUILD      "05_vtp b9 vtp-main"
 #define VTP_DEVICE_NAME   "VTP-Atom"     // 8 chars: fits the advertisement beside a 128-bit UUID
 
 // ---------------------------------------------------------------------------
@@ -32,6 +32,20 @@
 // it is this old. Only matters at low rates: at 1600 Hz an 18-sample batch
 // fills in 11 ms.
 #define VTP_IMU_BATCH_MAX_AGE_US  40000
+
+// The log stream (b9, device extension, not in VTP/1): CAN, IMU and GPS as records in one
+// raw-deflate stream on one characteristic, the format the R53 and F56 boards use (logstream.h).
+// A client enables notify on it, sends VTP_OP_LOG_STREAM start, and leaves the three stream
+// CCCDs off. In the LS3 on 2026-11-27 the link carried one notification per connection event,
+// 66 a second, and three separate streams needed more than that; one deflated stream needs
+// about 43 to 55 at IMU 400 Hz and GPS 25 Hz (NOTES.md, b9).
+#define VTP_CHAR_LOG_UUID    "56544340-5f05-5b56-af87-dcab2baf2522"
+#define VTP_OP_LOG_STREAM    0x40   // [op:u8] 4 start, 0 stop (SL_CMD_LOG's values)
+#define VTP_LOG_START        4
+#define VTP_LOG_STOP         0
+// A packet no notify buffer takes for this long is given up on and the stream restarts,
+// so the client reads on from the next packet. The carrier's value.
+#define VTP_LOG_GIVE_UP_MS   250
 
 // How often the FIFO is drained. The BMI270 FIFO holds 170 frames (106 ms at
 // 1600 Hz); 8 ms keeps each drain to ~13 frames, about 4 ms of I2C at 400 kHz.

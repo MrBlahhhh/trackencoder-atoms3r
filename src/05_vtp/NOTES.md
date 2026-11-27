@@ -23,6 +23,41 @@ pio run -e vtp -t upload -t monitor
 The current `vtp` environment builds with the versions pinned in
 `platformio.ini`. Live bench results are recorded below.
 
+## b9: one compressed log stream — 2026-11-27
+
+Built, not flashed, not tested on the device or with the phone.
+
+CAN, IMU and GPS go out as records in one raw-deflate stream on one
+characteristic (`56544340-…`, a device extension beside VTP/1), in place of
+their three streams. It is the R53 carrier's log stream (`logstream.*`,
+copied from `R53_Mini_Kline_Canbus_Logger_Shiftlight` build 371) with three
+changes: `LOG_FLUSH_MS` set from the build, two record types, and a stats
+getter. Same packets and record header, so the R53 Logger's decoder reads it.
+
+- Records: CAN is the carrier's type 1 (`id u32`, bit 31 extended, `dlc`,
+  data). IMU (type 5) and GPS (type 6) are the VTP/1 notifications byte for
+  byte, seq and dropped included, so TrackEncoder decodes them with the code
+  it already has. Every record header carries `vtp_now_us() / 1000`, the
+  clock the VTP streams stamp in µs.
+- Control: opcode `0x40`, `op:u8` 4 start, 0 stop (SL_CMD_LOG's values).
+  Stopped on every connect and disconnect; start and stop are carried out on
+  the `vtp_log` task, the only one that compresses and sends, as the carrier
+  does them on its sender.
+- Flush every **40 ms**, not the carrier's 10. On the LS3 link (one
+  notification per 15 ms event, 66 a second) 10 ms would need 100 packets a
+  second. Simulated on the 2026-11-27 drive at IMU 400 Hz and GPS 25 Hz:
+  43 to 55 packets a second at 40 ms, 64 to 82 % of the link; deflate
+  1.5 to 2.3 times (the range is the undecoded CAN bytes as zero or random).
+- A packet no buffer takes for 250 ms is given up on and the stream restarts,
+  as on the carrier. The console's ` | log` field shows plain and sent kB/s,
+  packets/s, records dropped, packets lost and restarts.
+- TrackEncoder 0.1.15 uses the stream when the characteristic exists and its
+  "One compressed stream from the VTP logger" setting is on (the default),
+  and falls back to the three streams if the start is refused.
+
+Build: 1,025,867 bytes flash, 67,908 static RAM. The ring (16 KB) and the
+compressor (about 165 KB) are in PSRAM.
+
 ## b8: one mbuf block per notification — 2026-11-27
 
 Flashed 2026-11-27 over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at `0x10000`, hash verified. Partition table read first (factory 4 MB at `0x10000`, unchanged). The b7 app was read back first: `captures/atoms3r-app-b7-before-b8-20261127.bin`, 1 MB from `0x10000`, for a rollback. Boots and samples (IMU 1,592/s, heap flat at 181 KB); not yet run with the phone or in the car.

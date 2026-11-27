@@ -14,6 +14,7 @@
 #include "vtp_shift.h"
 #include "vtp_shiftble.h"
 #include "vtp_display.h"
+#include "logstream.h"
 
 VtpDevice g_dev;
 
@@ -37,6 +38,23 @@ const char* shift_field() {
            sh.car, sh.rpm, sh.sweeping ? "*" : (sh.fresh ? "" : "?"),
            sh.level, sh.slots, (unsigned long)sh.hits, (unsigned long)shows,
            (unsigned long)sh.sniff_dropped);
+  return s;
+}
+
+// The log stream, when it is on: plain and sent kB/s, packets/s, and the three ways it loses
+// data (records that found the ring full, packets given up on, deflate restarts are normal).
+const char* log_field(double win_s) {
+  static char s[160];
+  static uint32_t prev_plain = 0, prev_packed = 0, prev_pk = 0;
+  LogStats st; logStreamGetStats(&st);
+  const uint32_t pk = vtp_log_packets();
+  if (!logStreamOn()) { s[0] = '\0'; prev_plain = prev_packed = 0; prev_pk = pk; return s; }
+  const uint32_t plain = st.plainBytes - prev_plain, packed = st.packedBytes - prev_packed, pks = pk - prev_pk;
+  prev_plain = st.plainBytes; prev_packed = st.packedBytes; prev_pk = pk;
+  snprintf(s, sizeof s, " | log %s %.1fk>%.1fk/s pk=%lu/s drop=%lu lost=%lu ring<=%u restarts=%u",
+           logStreamCompressed() ? "deflate" : "stored",
+           plain / win_s / 1000.0, packed / win_s / 1000.0, (unsigned long)llround(pks / win_s),
+           (unsigned long)st.recordsDropped, (unsigned long)st.packetsLost, st.ringHighWater, st.restarts);
   return s;
 }
 
@@ -87,7 +105,7 @@ void status_line() {
   Serial.printf("[vtp] t=%lu.%01lus conn=%d mtu=%u"
                 " | imu %uHz smp=%lu/s per=%.2fus/%lus seq=%u tx=%lu/s q=%lu<=%lu drop=%lu fifo<=%lu i2cerr=%lu ovf=%lu"
                 " | can rx=%lu/s fwd=%lu/s tx=%lu/s drop=%lu ring=%u<=%lu subs=%u err=%lu pass=%lu off=%lu miss=%lu%s synth=%lu"
-                "%s%s"
+                "%s%s%s"
                 " | ctrl req=%lu busy=%lu sent=%lu fail=%lu inert=%lu"
                 " | heap %lu min %lu\n",
                 (unsigned long)(now / 1000000ULL), (unsigned long)((now / 100000ULL) % 10),
@@ -100,7 +118,7 @@ void status_line() {
                 c.subs_installed, (unsigned long)c.bus_errors, (unsigned long)c.err_passive,
                 (unsigned long)c.bus_off, (unsigned long)(c.rx_missed + c.rx_overrun),
                 c.bus_ok ? "" : " BUS-NOT-OK", (unsigned long)c.synth_fps,
-                gps_field(gp, win_s), shift_field(),
+                gps_field(gp, win_s), shift_field(), log_field(win_s),
                 (unsigned long)b.ctrl_requests, (unsigned long)b.ctrl_busy, (unsigned long)b.ctrl_sent,
                 (unsigned long)b.ctrl_failed, (unsigned long)b.inert_writes,
                 (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap());

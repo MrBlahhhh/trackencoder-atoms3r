@@ -23,6 +23,7 @@
 #include "vtp_imu.h"
 #include "vtp_ble.h"
 #include "vtp_gps.h"
+#include "logstream.h"
 
 #include <M5Unified.h>
 #include <Preferences.h>
@@ -417,10 +418,45 @@ void pump() {
 
 // Closes the batch being filled and queues it. Sends whatever the radio will
 // take right now; the rest waits.
+// The log stream (b9): the batch as the VTP/1 notification it would have been, seq and
+// dropped included, as one record. seq counts records here, as it counts notifications on the
+// IMU characteristic, so the client's gap check reads the same. The ring is the stream's:
+// a record that finds it full is counted there, in LogStats.recordsDropped.
+void log_batch(int n) {
+  VtpStream& s = g_dev.imu;
+  vtp_imu_header_t h;
+  memset(&h, 0, sizeof h);
+  h.seq = s.seq;
+  h.dropped = s.take_dropped();
+  h.t_base = sched_time_of(g_b.k_first);
+  h.period = (uint32_t)llround(g_period);
+  h.count = (uint8_t)n;
+  h.flags = VTP_IMU_FLAGS_ACCEL | VTP_IMU_FLAGS_GYRO | (g_b.saturated ? VTP_IMU_FLAGS_SATURATED : 0);
+  vtp_imu_sample_t smp[MAX_BATCH];
+  for (int i = 0; i < n; i++) {
+    smp[i].ax = g_b.v[i][0]; smp[i].ay = g_b.v[i][1]; smp[i].az = g_b.v[i][2];
+    smp[i].gx = g_b.v[i][3]; smp[i].gy = g_b.v[i][4]; smp[i].gz = g_b.v[i][5];
+    smp[i].t_device = 0;
+  }
+  static uint8_t buf[VTP_IMU_HEADER_SIZE + VTP_IMU_SAMPLE_SIZE * MAX_BATCH];
+  const int len = vtp_encode_imu_batch(&h, smp, buf, sizeof buf);
+  if (len < 0) {
+    s.add_dropped((uint32_t)n);
+    s.put_back_dropped(h.dropped);
+    return;
+  }
+  logStreamRecord(LOG_REC_VTP_IMU, (uint32_t)(vtp_now_us() / 1000ULL), buf, (uint16_t)len);
+  s.seq++;
+  s.total_tx++;
+  s.tx_window++;
+  g_st.batches++;
+}
+
 void end_batch() {
   const int n = g_b.n;
   if (n <= 0) return;
   g_b.n = 0;
+  if (g_dev.connected && logStreamOn()) { log_batch(n); return; }
   if (!g_dev.connected || !g_dev.imu.subscribed) return;   // nobody streaming: nothing was accepted for a link
 
   if (g_txr_held == TX_RING) {                     // full: the oldest goes, and it counts (§8.3)

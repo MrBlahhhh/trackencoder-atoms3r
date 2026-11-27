@@ -20,6 +20,7 @@
 
 #include "vtp_gps.h"
 #include "vtp_ble.h"
+#include "logstream.h"
 #include "pins.h"
 
 namespace {
@@ -399,6 +400,22 @@ void build_and_queue(const uint8_t* p, uint64_t t_rx) {
   // Rate 0 is stopped here, not only in the module: a module that refused
   // to turn NAV-PVT off still sends it, and none of it may go out (§9.6).
   VtpStream& s = g_dev.gps;
+  if (g_rate_hz != 0 && g_dev.connected && logStreamOn()) {
+    // The log stream (b9): the fix as its VTP/1 notification, seq and dropped stamped now,
+    // since a record goes in the order it was made.
+    f.seq = s.seq;
+    f.dropped = (uint16_t)s.take_dropped();
+    f.ext_count = 0;
+    uint8_t buf[sizeof g_ring[0].bytes];
+    const int n = vtp_encode_gps_fix(&f, nullptr, 0, buf, sizeof buf);
+    if (n < 0) { Serial.println("[gps] encoder refused a fix"); return; }
+    logStreamRecord(LOG_REC_VTP_GPS, (uint32_t)(vtp_now_us() / 1000ULL), buf, (uint16_t)n);
+    s.seq++;
+    s.total_tx++;
+    s.tx_window++;
+    g_st.sent++;
+    return;
+  }
   if (g_rate_hz == 0 || !g_dev.connected || !s.subscribed) return;
 
   f.seq     = s.seq;

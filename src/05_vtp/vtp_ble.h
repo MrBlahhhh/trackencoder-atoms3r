@@ -28,6 +28,9 @@ bool vtp_stream_send(VtpStream& s, const uint8_t* buf, size_t len);
 // before a disconnect is ignored: that response has nowhere to go.
 void vtp_ctrl_complete(uint32_t ticket, uint8_t status);
 
+// Log stream packets the transport took, since boot. For the console's log field.
+uint32_t vtp_log_packets();
+
 struct VtpBleStats {
   bool     connected;
   uint16_t mtu;
