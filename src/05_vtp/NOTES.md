@@ -37,6 +37,11 @@ would have left about 1 KB. The phone reports `STREAMING` and decodes records
 the planned fresh stream, not a fault. Not yet run with GPS or CAN traffic, or in
 the car.
 
+Reading the console from a pyserial script resets the Atom when the script closes
+COM13: twice on 11-27 the phone lost the link (status 8) a few seconds after a
+capture ended, and the uptime restarted at the close. Don't read the console
+while someone is testing with the phone.
+
 ## b9: one compressed log stream — 2026-11-27
 
 Flashed 2026-11-27 at VIR over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at `0x10000`, rebuilt from `847bdf5`, hash verified. Partition table read first, unchanged (factory 4 MB at `0x10000`): `captures/atoms3r-parttable-before-b9-20261127.bin`. The b8 app was read back first for a rollback: `captures/atoms3r-app-b8-before-b9-20261127.bin`, 1 MB from `0x10000`. Boots; a central connected within seconds (MTU 247, 2M PHY) and took plain VTP/1 IMU at 400 Hz (22 batches/s), heap flat at 172 KB. It never sent the `0x40` start, so the console showed no ` | log` field: the log stream itself is still untested. No GPS answered at boot and CAN read BUS-NOT-OK, so this was the Atom off the carrier or the car off.
