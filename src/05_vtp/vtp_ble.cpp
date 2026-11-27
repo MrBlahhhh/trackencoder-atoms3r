@@ -692,7 +692,10 @@ void vtp_ble_begin() {
   xTaskCreatePinnedToCore(ctrl_task, "vtp_ctrl", 4096, nullptr, 4, &g_ctrl_task, 0);
   // PSRAM for the ring and the compressor, before anything can ask for the stream.
   logStreamBegin();
-  xTaskCreatePinnedToCore(log_task, "vtp_log", 6144, nullptr, 3, &g_log_task, 0);
+  // 12 KB, not the 6 KB b9 had: ROM deflate takes about 5.6 KB in one frame (tdefl's Huffman
+  // tables on the stack), and b9 hit the canary on every stream start. The carrier runs the same
+  // compressor on Arduino's 8 KB loop task. The console's log field prints what is left (stk=).
+  xTaskCreatePinnedToCore(log_task, "vtp_log", 12288, nullptr, 3, &g_log_task, 0);
 
   Serial.printf("[ble] advertising %s: shift light %s (primary), VTP %s (scan rsp), caps 0x%08lx\n",
                 VTP_DEVICE_NAME, SL_SERVICE_UUID, VTP_SERVICE_UUID, (unsigned long)g_dev.caps);
@@ -758,6 +761,8 @@ void vtp_ble_tick() {
 void vtp_ble_note_peer() { g_last_peer_us = vtp_now_us(); }
 
 uint32_t vtp_log_packets() { return g_log_packets; }
+
+uint32_t vtp_log_stack_free() { return g_log_task ? uxTaskGetStackHighWaterMark(g_log_task) : 0; }
 
 void vtp_ctrl_complete(uint32_t ticket, uint8_t status) {
   portENTER_CRITICAL(&g_ctrl_mux);

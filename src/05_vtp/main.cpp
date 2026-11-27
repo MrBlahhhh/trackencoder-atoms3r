@@ -51,10 +51,11 @@ const char* log_field(double win_s) {
   if (!logStreamOn()) { s[0] = '\0'; prev_plain = prev_packed = 0; prev_pk = pk; return s; }
   const uint32_t plain = st.plainBytes - prev_plain, packed = st.packedBytes - prev_packed, pks = pk - prev_pk;
   prev_plain = st.plainBytes; prev_packed = st.packedBytes; prev_pk = pk;
-  snprintf(s, sizeof s, " | log %s %.1fk>%.1fk/s pk=%lu/s drop=%lu lost=%lu ring<=%u restarts=%u",
+  snprintf(s, sizeof s, " | log %s %.1fk>%.1fk/s pk=%lu/s drop=%lu lost=%lu ring<=%u restarts=%u stk=%lu",
            logStreamCompressed() ? "deflate" : "stored",
            plain / win_s / 1000.0, packed / win_s / 1000.0, (unsigned long)llround(pks / win_s),
-           (unsigned long)st.recordsDropped, (unsigned long)st.packetsLost, st.ringHighWater, st.restarts);
+           (unsigned long)st.recordsDropped, (unsigned long)st.packetsLost, st.ringHighWater, st.restarts,
+           (unsigned long)vtp_log_stack_free());
   return s;
 }
 

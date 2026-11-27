@@ -31,6 +31,9 @@ void vtp_ctrl_complete(uint32_t ticket, uint8_t status);
 // Log stream packets the transport took, since boot. For the console's log field.
 uint32_t vtp_log_packets();
 
+// Fewest bytes the vtp_log task's stack has had free since boot (FreeRTOS high-water mark).
+uint32_t vtp_log_stack_free();
+
 struct VtpBleStats {
   bool     connected;
   uint16_t mtu;

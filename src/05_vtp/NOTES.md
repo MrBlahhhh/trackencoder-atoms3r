@@ -23,13 +23,27 @@ pio run -e vtp -t upload -t monitor
 The current `vtp` environment builds with the versions pinned in
 `platformio.ini`. Live bench results are recorded below.
 
+## b10: vtp_log stack 12 KB — 2026-11-27
+
+b9 with the `vtp_log` task at 12,288 bytes in place of 6,144, plus `stk=` at the end
+of the console's ` | log` field: the task's stack high-water mark, in bytes free.
+
+Flashed 2026-11-27 at VIR over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at
+`0x10000`, hash verified. Bench, Moto on TrackEncoder 0.1.17, no GPS, no CAN bus:
+no panics in 60 s, `stk=5096`, so the compressor's peak is about 7.2 KB. 8 KB
+would have left about 1 KB. The phone reports `STREAMING` and decodes records
+(15 ms median latency). Packets 22 to 24 a second, deflate 5.5 kB/s to 1.1 kB/s,
+`drop=0 lost=0`. `restarts` goes up by one every 2 s: that's `LOG_RESTART_MS`,
+the planned fresh stream, not a fault. Not yet run with GPS or CAN traffic, or in
+the car.
+
 ## b9: one compressed log stream — 2026-11-27
 
 Flashed 2026-11-27 at VIR over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at `0x10000`, rebuilt from `847bdf5`, hash verified. Partition table read first, unchanged (factory 4 MB at `0x10000`): `captures/atoms3r-parttable-before-b9-20261127.bin`. The b8 app was read back first for a rollback: `captures/atoms3r-app-b8-before-b9-20261127.bin`, 1 MB from `0x10000`. Boots; a central connected within seconds (MTU 247, 2M PHY) and took plain VTP/1 IMU at 400 Hz (22 batches/s), heap flat at 172 KB. It never sent the `0x40` start, so the console showed no ` | log` field: the log stream itself is still untested. No GPS answered at boot and CAN read BUS-NOT-OK, so this was the Atom off the carrier or the car off.
 
 esptool's write progress bar dies on the cp1252 console (`UnicodeEncodeError` in colorama) and the write stops with it. Set `PYTHONIOENCODING=utf-8` before `write-flash`.
 
-**b9 reboot-loops once the stream starts (bench, 2026-11-27, TrackEncoder 0.1.17).** The phone gets `LOG_STREAM start: ok`, then the Atom panics a few seconds later and the link drops (status 8). In 45 s, 4 of 5 panics were `Stack canary watchpoint triggered (vtp_log)`. The backtrace runs from `log_task` (`vtp_ble.cpp:569`) into `logStreamPacket` (`logstream.cpp:159`), then into ROM deflate, and one ROM frame takes about 5.6 KB (SP `0x3fcc7340` to `0x3fcc8910`). `vtp_log` is created with 6,144 bytes (`vtp_ble.cpp:695`). The carrier runs the same compressor from `slsvcPoll()` on Arduino's 8 KB loop task. The fifth panic was `ipc0` during BLE controller interrupt allocation at boot (`btdm_intr_alloc` → `heap_caps_malloc`), before any connection. It's not the log stream, and it's not known whether b8 does it too. Proposed fix, not applied: `vtp_log` to 12,288 bytes. Workaround until then: turn off "One compressed stream from the VTP logger" in TrackEncoder.
+**b9 reboot-loops once the stream starts (bench, 2026-11-27, TrackEncoder 0.1.17).** The phone gets `LOG_STREAM start: ok`, then the Atom panics a few seconds later and the link drops (status 8). In 45 s, 4 of 5 panics were `Stack canary watchpoint triggered (vtp_log)`. The backtrace runs from `log_task` (`vtp_ble.cpp:569`) into `logStreamPacket` (`logstream.cpp:159`), then into ROM deflate, and one ROM frame takes about 5.6 KB (SP `0x3fcc7340` to `0x3fcc8910`). `vtp_log` is created with 6,144 bytes (`vtp_ble.cpp:695`). The carrier runs the same compressor from `slsvcPoll()` on Arduino's 8 KB loop task. The fifth panic was `ipc0` during BLE controller interrupt allocation at boot (`btdm_intr_alloc` → `heap_caps_malloc`), before any connection. It's not the log stream, and it's not known whether b8 does it too. Fixed in b10: `vtp_log` at 12,288 bytes.
 
 CAN, IMU and GPS go out as records in one raw-deflate stream on one
 characteristic (`56544340-…`, a device extension beside VTP/1), in place of
