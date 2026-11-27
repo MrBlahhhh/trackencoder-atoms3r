@@ -29,6 +29,8 @@ Flashed 2026-11-27 at VIR over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at
 
 esptool's write progress bar dies on the cp1252 console (`UnicodeEncodeError` in colorama) and the write stops with it. Set `PYTHONIOENCODING=utf-8` before `write-flash`.
 
+**b9 reboot-loops once the stream starts (bench, 2026-11-27, TrackEncoder 0.1.17).** The phone gets `LOG_STREAM start: ok`, then the Atom panics a few seconds later and the link drops (status 8). In 45 s, 4 of 5 panics were `Stack canary watchpoint triggered (vtp_log)`. The backtrace runs from `log_task` (`vtp_ble.cpp:569`) into `logStreamPacket` (`logstream.cpp:159`), then into ROM deflate, and one ROM frame takes about 5.6 KB (SP `0x3fcc7340` to `0x3fcc8910`). `vtp_log` is created with 6,144 bytes (`vtp_ble.cpp:695`). The carrier runs the same compressor from `slsvcPoll()` on Arduino's 8 KB loop task. The fifth panic was `ipc0` during BLE controller interrupt allocation at boot (`btdm_intr_alloc` → `heap_caps_malloc`), before any connection. It's not the log stream, and it's not known whether b8 does it too. Proposed fix, not applied: `vtp_log` to 12,288 bytes. Workaround until then: turn off "One compressed stream from the VTP logger" in TrackEncoder.
+
 CAN, IMU and GPS go out as records in one raw-deflate stream on one
 characteristic (`56544340-…`, a device extension beside VTP/1), in place of
 their three streams. It is the R53 carrier's log stream (`logstream.*`,
