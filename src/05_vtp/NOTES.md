@@ -25,7 +25,7 @@ The current `vtp` environment builds with the versions pinned in
 
 ## b8: one mbuf block per notification — 2026-11-27
 
-Built, not flashed, not tested on the device.
+Flashed 2026-11-27 over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at `0x10000`, hash verified. Partition table read first (factory 4 MB at `0x10000`, unchanged). The b7 app was read back first: `captures/atoms3r-app-b7-before-b8-20261127.bin`, 1 MB from `0x10000`, for a rollback. Boots and samples (IMU 1,592/s, heap flat at 181 KB); not yet run with the phone or in the car.
 
 In the LS3 on 2026-11-27 (Moto, IMU 400 Hz, GPS 25 Hz, Haltech at 410
 subscribed frames/s) the phone got 20 % of the IMU samples and all of the CAN
