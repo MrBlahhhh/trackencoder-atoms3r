@@ -479,6 +479,7 @@ void pump() {
 // ---------------------------------------------------------------------------
 
 const uint32_t kBauds[] = { 115200, 38400, 9600 };
+const uint32_t kGpsProbeUntilMs = 12000;   // boot probe keeps trying until this uptime
 
 bool mon_ver(char* sw, size_t cap) {
   ubx_send(0x0A, 0x04, nullptr, 0);
@@ -591,15 +592,25 @@ void vtp_gps_begin() {
   pinMode(PIN_GPS_PPS, INPUT_PULLDOWN);
   attachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS), pps_isr, RISING);
 
+  // Keep asking until 12 s after boot, not one pass (BUG-278 in TrackEncoder): at VIR on
+  // 2026-11-28 the Atom rebooted as the car cranked, one pass (about 4 s over the three
+  // bauds) found nothing, and a whole session ran without GPS. The module shares the
+  // supply, so after a dip it can still be starting. This runs before vtp_ble_begin(),
+  // so a rig with no module at all advertises about 8 s later than it used to.
   char sw[40] = { 0 };
-  const uint32_t baud = probe(sw, sizeof sw);
+  uint32_t baud = 0;
+  int pass = 0;
+  do {
+    pass++;
+    baud = probe(sw, sizeof sw);
+  } while (!baud && millis() < kGpsProbeUntilMs);
   if (!baud) {
-    Serial.printf("[gps] nothing answered UBX on G%d/G%d. The characteristic stays inert.\n",
-                  PIN_GPS_TX, PIN_GPS_RX);
+    Serial.printf("[gps] nothing answered UBX on G%d/G%d in %d passes (%lu ms). The characteristic stays inert.\n",
+                  PIN_GPS_TX, PIN_GPS_RX, pass, (unsigned long)millis());
     detachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS));
     return;
   }
-  Serial.printf("[gps] %s at %lu\n", sw, (unsigned long)baud);
+  Serial.printf("[gps] %s at %lu, pass %d at %lu ms\n", sw, (unsigned long)baud, pass, (unsigned long)millis());
   if (!strstr(sw, "SPG")) {
     Serial.println("[gps] WARNING: not an SPG build. A real M10 reports SPG 5.x.");
   }

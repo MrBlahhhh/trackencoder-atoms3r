@@ -23,6 +23,22 @@ pio run -e vtp -t upload -t monitor
 The current `vtp` environment builds with the versions pinned in
 `platformio.ini`. Live bench results are recorded below.
 
+## b11: GPS probe until 12 s after boot — 2026-11-28
+
+Built, not flashed yet. The boot probe repeats its pass over 115200, 38400 and
+9600 (about 4 s a pass) until 12 s of uptime, in place of one pass. The console
+line says which pass found the module and when: `[gps] <ver> at <baud>, pass N
+at T ms`, or `nothing answered ... in N passes`. A rig with no GPS advertises
+about 8 s later than b10, because the probe runs before `vtp_ble_begin()`.
+
+Why: VIR session 1 on 2026-11-28 (TrackEncoder BUG-278). The Atom rebooted as
+the car cranked at about 09:00:47, and after that boot it reported `can,imu`
+and no GPS; after the 08:56 reboot it had reported `gps,can,imu`. The whole
+13-minute session ran without GPS, which also kept the app's mount calibration
+from ever running. That boot's console wasn't captured, so a module still
+starting after the dip is the likely cause, not a proven one. The `pass N`
+figure will show it.
+
 ## b10: vtp_log stack 12 KB — 2026-11-27
 
 b9 with the `vtp_log` task at 12,288 bytes in place of 6,144, plus `stk=` at the end
