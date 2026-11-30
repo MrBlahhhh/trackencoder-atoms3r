@@ -1,0 +1,15 @@
+Net connectivity for TrackEncoder USB carrier, modules: CAN + GPS on an AtomS3R rev A
+(12 nets)
+
++3V3           C1.1 C2.1 C3.1 J2.1 J3.1 J4.1 TP1.1 U1.3
++5V            J2.8 TP2.1
+CANH           D1.1 J1.1 TP5.1 U1.7
+CANL           D1.2 J1.2 TP6.1 U1.6
+CAN_RS         R1.1 U1.8
+CAN_RXD        J2.2 U1.4
+CAN_TXD        J2.3 U1.1
+GND            #FLG1.1 C1.2 C2.2 C3.2 D1.3 J1.3 J2.9 J3.2 J4.3 R1.2 TP3.1 TP4.1 U1.2
+GPS_PPS        J2.4 J3.5 TP8.1
+GPS_RXD        J2.7 J3.4
+GPS_TXD        J2.5 J3.3
+SPARE_G39      J2.6 J4.2 TP7.1

@@ -1,0 +1,15 @@
+(version 1)
+# Package-internal and connector-designed exceptions only. Everything else obeys
+# the board minimums in the project file (track 0.2, clearance 0.2, edge 0.5).
+(rule "USB-C shell stakes and pads reach the edge as the footprint is designed"
+ (condition "A.memberOfFootprint('J2')")
+ (constraint edge_clearance (min 0.3mm)))
+(rule "SMA edge-launch lands end 0.3 mm from the edge (LCSC land pattern)"
+ (condition "A.memberOfFootprint('J3')")
+ (constraint edge_clearance (min 0.25mm)))
+(rule "USB-C locating peg to package land"
+ (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('J2') && B.memberOfFootprint('J2')")
+ (constraint hole_clearance (min 0.19mm)))
+(rule "TLV767 WSON lands to its thermal pad"
+ (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U3') && B.memberOfFootprint('U3')")
+ (constraint clearance (min 0.15mm)))

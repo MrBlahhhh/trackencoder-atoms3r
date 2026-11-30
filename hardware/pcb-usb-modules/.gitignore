@@ -1,0 +1,11 @@
+plots/
+_prl
+*-backups/
+fp-info-cache
+__pycache__/
+freerouting.jar
+fab/board.dsn
+fab/board.ses
+fab/gerbers/
+*.kicad_prl
+logs/

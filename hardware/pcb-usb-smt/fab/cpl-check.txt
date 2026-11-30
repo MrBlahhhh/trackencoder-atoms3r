@@ -1,0 +1,43 @@
+CPL origin: bottom-left board corner, Y up. Angles counter-clockwise seen from the top.
+
+C1    C14663     CC0603KRX7R9BB104          KiCad   180  CPL   180  two-terminal or symmetric part: KiCad angle and origin
+C10   C14663     CC0603KRX7R9BB104          KiCad   180  CPL   180  two-terminal or symmetric part: KiCad angle and origin
+C11   C14663     CC0603KRX7R9BB104          KiCad   180  CPL   180  two-terminal or symmetric part: KiCad angle and origin
+C12   C14663     CC0603KRX7R9BB104          KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+C13   C14663     CC0603KRX7R9BB104          KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+C2    C45783     CL21A226MAQNNNE            KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+C3    C15849     CL10A105KB8NNNC            KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+C4    C15850     CL21A106KAYNNNE            KiCad    90  CPL    90  two-terminal or symmetric part: KiCad angle and origin
+C5    C45783     CL21A226MAQNNNE            KiCad   270  CPL   270  two-terminal or symmetric part: KiCad angle and origin
+C6    C14663     CC0603KRX7R9BB104          KiCad    90  CPL    90  two-terminal or symmetric part: KiCad angle and origin
+C7    C14663     CC0603KRX7R9BB104          KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+C8    C15850     CL21A106KAYNNNE            KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+C9    C57112     0603B103K500NT             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+D1    C2687121   PESD1CAN                   KiCad     0  CPL   270  fitted to EasyEDA footprint "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BL-2": 3 pad numbers land on ours within 0.06 mm rms at +270 deg, its origin 0.02 mm from ours
+D2    C52917434  WS2812B-2020-V6            KiCad     0  CPL     0  fitted to EasyEDA footprint "LED-SMD_4P-L2.2-W2.0-P1.00_WS2815C-2020-4P": 4 pad numbers land on ours within 0.05 mm rms at +0 deg, its origin 0.00 mm from ours
+F1    C720075    JK-nSMD050-30              KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+J1    C557686    XY308-2.54-3P              KiCad     0  CPL     0  fitted to EasyEDA footprint "CONN-TH_XY308-2.54-3P": 3 pad numbers land on ours within 0.00 mm rms at +0 deg, its origin 2.54 mm from ours
+J2    C165948    TYPE-C-31-M-12             KiCad     0  CPL     0  EasyEDA pad names differ from ours, so not fitted: angle +0, point (+0.00, -1.57) mm in the footprint frame, from pressure-can-node gen/exports.py (CPL_OFFSET, measured on the OBD dongle's JLC preview). CHECK IN THE JLC PREVIEW
+J3    C496550    BWSMA-KE-P001              KiCad     0  CPL   270  fitted to EasyEDA footprint "SMA-SMD_BWSMA-KE-P001": 5 pad numbers land on ours within 0.00 mm rms at +270 deg, its origin 2.70 mm from ours
+J4    C557686    XY308-2.54-3P              KiCad     0  CPL     0  fitted to EasyEDA footprint "CONN-TH_XY308-2.54-3P": 3 pad numbers land on ours within 0.00 mm rms at +0 deg, its origin 2.54 mm from ours
+L1    C98072     LQW18AN27NJ00D             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+Q1    C20917     AO3400A                    KiCad     0  CPL   180  fitted to EasyEDA footprint "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR": 3 pad numbers land on ours within 0.06 mm rms at +180 deg, its origin 0.02 mm from ours
+R1    C25804     0603WAF1002T5E             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+R10   C25804     0603WAF1002T5E             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+R2    C23186     0603WAF5101T5E             KiCad    90  CPL    90  two-terminal or symmetric part: KiCad angle and origin
+R3    C23186     0603WAF5101T5E             KiCad    90  CPL    90  two-terminal or symmetric part: KiCad angle and origin
+R4    C21189     0603WAF0000T5E             KiCad    90  CPL    90  two-terminal or symmetric part: KiCad angle and origin
+R5    C22859     0603WAF100JT5E             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+R6    C23162     0603WAF4701T5E             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+R7    C23162     0603WAF4701T5E             KiCad   180  CPL   180  two-terminal or symmetric part: KiCad angle and origin
+R8    C23138     0603WAF3300T5E             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+R9    C22775     0603WAF1000T5E             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+SW1   C318884    TS-1187A-B-A-B             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+SW2   C318884    TS-1187A-B-A-B             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+SW3   C318884    TS-1187A-B-A-B             KiCad     0  CPL     0  two-terminal or symmetric part: KiCad angle and origin
+U1    C2913201   ESP32-S3-WROOM-1-N8R8      KiCad     0  CPL     0  fitted to EasyEDA footprint "WIRELM-SMD_ESP32-S3-WROOM-1": 40 pad numbers land on ours within 0.01 mm rms at +0 deg, its origin 3.63 mm from ours
+U2    C12084     SN65HVD230DR               KiCad   270  CPL   180  fitted to EasyEDA footprint "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL": 8 pad numbers land on ours within 0.12 mm rms at +270 deg, its origin 0.00 mm from ours
+U3    C2848334   TLV76733DRVR               KiCad     0  CPL     0  fitted to EasyEDA footprint "WSON-6_L2.0-W2.0-P0.65-TL-EP": 7 pad numbers land on ours within 0.13 mm rms at +0 deg, its origin 0.00 mm from ours
+U4    C4153167   MAX-M10S-00B               KiCad   270  CPL   270  fitted to EasyEDA footprint "SMD-18_L10.1-W9.7-P1.10-TL_SKG09F": 18 pad numbers land on ours within 0.05 mm rms at +0 deg, its origin 0.00 mm from ours
+U5    C7519      USBLC6-2SC6                KiCad     0  CPL   270  fitted to EasyEDA footprint "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL": 6 pad numbers land on ours within 0.01 mm rms at +270 deg, its origin 0.00 mm from ours
+U6    C2836813   BMI270                     KiCad     0  CPL   180  fitted to EasyEDA footprint "LGA-14_L3.0-W2.5-P0.50-BR": 14 pad numbers land on ours within 0.09 mm rms at +180 deg, its origin 0.00 mm from ours

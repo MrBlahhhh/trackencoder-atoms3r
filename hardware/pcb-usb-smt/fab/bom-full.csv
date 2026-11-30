@@ -1,0 +1,29 @@
+Qty,Designator,Value,MPN,Footprint,LCSC Part #,JLC class,JLC stock,LCSC stock,Unit price USD (qty 1 break),Line USD,Fitted by,Notes,stock checked 2026-11-30
+7,"C1,C6,C7,C10,C11,C12,C13",100nF,CC0603KRX7R9BB104,C_0603_1608Metric,C14663,basic,no figure,0,0.0083,0.0581,JLC SMT,BMI270 VDD; BMI270 VDDIO; at U1 pin 2; at U2 pin 3; at U4 VCC / V_IO; at the WS2812B; panel VDD
+2,"C2,C5",22uF,CL21A226MAQNNNE,C_0805_2012Metric,C45783,basic,no figure,3995,0.1839,0.3678,JLC SMT,"LDO output; module bulk, at U1 pin 2"
+1,C3,1uF,CL10A105KB8NNNC,C_0603_1608Metric,C15849,basic,no figure,50,0.0145,0.0145,JLC SMT,"EN delay, with the 10k: 10 ms"
+2,"C4,C8",10uF,CL21A106KAYNNNE,C_0805_2012Metric,C15850,basic,no figure,66260,0.0422,0.0844,JLC SMT,GPS supply bulk; LDO input
+1,C9,10nF,0603B103K500NT,C_0603_1608Metric,C57112,basic,no figure,3950,0.0097,0.0097,JLC SMT,bias-T RF bypass (u-blox C14)
+1,D1,PESD1CAN,PESD1CAN,SOT-23,C2687121,extended,no figure,no figure,0.0385,0.0385,JLC SMT,"pins 1 and 2 are the bus lines, pin 3 the common node (Nexperia table 2)"
+1,D2,WS2812B-2020,WS2812B-2020-V6,LED_WS2812B-2020_PLCC4_2.0x2.0mm,C52917434,extended,624687,no figure,0.0987,0.0987,JLC SMT,"status LED on +5V, 3.3 V data through 330R"
+1,F1,0.5A,JK-nSMD050-30,Fuse_1206_3216Metric,C720075,extended,423927,6090,0.0334,0.0334,JLC SMT,"resettable, 0.5 A hold, 1 A trip, 30 V"
+2,"J1,J4",CAN,XY308-2.54-3P,TerminalBlock_Xinya_XY308-2.54-3P_1x03_P2.54mm_Horizontal,C557686,extended,no figure,296,0.3790,0.7580,JLC through-hole hand soldering,THROUGH-HOLE screw terminal: JLC hand-solder (THT) line; THROUGH-HOLE screw terminal: JLC hand-solder (THT) line. G39 is a 3.3 V GPIO
+1,J2,USB-C,TYPE-C-31-M-12,USB_C_Receptacle_HRO_TYPE-C-31-M-12-edge,C165948,extended,no figure,3121,0.1873,0.1873,JLC SMT,"four through-hole shell stakes in plated slots, on GND"
+1,J3,SMA,BWSMA-KE-P001,SMA_EdgeLaunch_BWSMA-KE-P001,C496550,extended,no figure,1047,0.4101,0.4101,"JLC, hand soldered on both faces (edge launch)","edge-launch SMA jack, legs soldered on BOTH faces of the 1.6 mm board (pads 3, 4 are on the back): JLC hand-solder line"
+1,L1,27nH,LQW18AN27NJ00D,L_0603_1608Metric,C98072,extended,11405,32420,0.0467,0.0467,JLC SMT,"bias-T inductor (u-blox L3), pad 1 sits on the RF track"
+1,LCD1,N085-1212TBWIG41-H12,N085-1212TBWIG41-H12,LCD_N085-1212TBWIG41-H12,C5123573,extended,0,no figure,3.7239,3.7239,BY HAND after assembly (not placed by JLC),"HAND-FITTED: 0.85 in 128x128 IPS, GC9107. Solder its 12-way 0.7 mm FPC tail to these pads, then fold the panel up over them onto foam tape"
+1,Q1,AO3400A,AO3400A,SOT-23,C20917,basic,1244586,120980,0.0846,0.0846,JLC SMT,"backlight low-side switch, PWM from GPIO16"
+2,"R1,R10",10k,0603WAF1002T5E,R_0603_1608Metric,C25804,basic,no figure,8999650,0.0024,0.0048,JLC SMT,EN pull-up; gate pull-down: backlight off through reset
+2,"R2,R3",5.1k,0603WAF5101T5E,R_0603_1608Metric,C23186,basic,no figure,897098,0.0015,0.0030,JLC SMT,
+1,R4,0R,0603WAF0000T5E,R_0603_1608Metric,C21189,basic,no figure,1782778,0.0022,0.0022,JLC SMT,Rs = 0 ohm: high-speed mode. 10k here slew-limits
+1,R5,10R,0603WAF100JT5E,R_0603_1608Metric,C22859,basic,no figure,467800,0.0021,0.0021,JLC SMT,antenna supply limiter (u-blox R8)
+2,"R6,R7",4.7k,0603WAF4701T5E,R_0603_1608Metric,C23162,basic,no figure,3107600,0.0028,0.0056,JLC SMT,I2C pull-up
+1,R8,330R,0603WAF3300T5E,R_0603_1608Metric,C23138,basic,no figure,470600,0.0020,0.0020,JLC SMT,series resistor at the MCU end of DIN
+1,R9,100R,0603WAF1000T5E,R_0603_1608Metric,C22775,basic,no figure,2431298,0.0023,0.0023,JLC SMT,backlight: (5 V - 3.0 V) / 100R = 20 mA
+3,"SW1,SW2,SW3",RESET,TS-1187A-B-A-B,SW_Push_1P1T_XKB_TS-1187A,C318884,basic,603492,32480,0.0197,0.0591,JLC SMT,
+1,U1,ESP32-S3-WROOM-1-N8R8,ESP32-S3-WROOM-1-N8R8,ESP32-S3-WROOM-1,C2913201,extended,10344,no figure,4.9831,4.9831,JLC SMT,"8 MB flash, 8 MB octal PSRAM (GPIO35-37 left open). Antenna end on the top board edge"
+1,U2,SN65HVD230DR,SN65HVD230DR,SOIC-8_3.9x4.9mm_P1.27mm,C12084,extended (preferred),133612,17337,0.6898,0.6898,JLC SMT,listen-only is set in firmware (TWAI); Rs to ground = high speed
+1,U3,TLV76733DRVR,TLV76733DRVR,WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm,C2848334,extended,3473,no figure,0.2812,0.2812,JLC SMT,"1 A LDO; SNS to OUT, EN to IN"
+1,U4,MAX-M10S-00B,MAX-M10S-00B,ublox_MAX,C4153167,extended,958,no figure,10.7813,10.7813,JLC SMT,"VIO_SEL open = 3.3 V I/O. V_BCKP open (no backup supply fitted), on a test pad"
+1,U5,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,C7519,extended,no figure,28668,0.1800,0.1800,JLC SMT,flow-through: pins 1/6 and 3/4 are joined inside the part
+1,U6,BMI270,BMI270,Bosch_LGA-14_3x2.5mm_P0.5mm,C2836813,extended,16607,no figure,3.6345,3.6345,JLC SMT,"I2C 0x68: SDO to GND, CSB to VDDIO. ASDx, ASCx, OCSB, OSDO, INT2 open (datasheet table 22)"
