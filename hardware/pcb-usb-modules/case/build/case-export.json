@@ -1,0 +1,100 @@
+{
+ "commands": [
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-assembly.step"
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-base.step",
+    "bodies": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-base.stl",
+    "bodies": [
+     "case base"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/build/thickness-base.stl",
+    "bodies": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "case lid"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "180 deg",
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "translate": [
+     0,
+     0,
+     25.4
+    ],
+    "name": "Lid to print orientation"
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-lid.step",
+    "bodies": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-lid.stl",
+    "bodies": [
+     "case lid"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/build/thickness-lid.stl",
+    "bodies": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "bodies": [
+     "case base",
+     "case lid"
+    ]
+   }
+  }
+ ]
+}

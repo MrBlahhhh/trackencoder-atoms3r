@@ -74,7 +74,10 @@ def emit():
                '(effects (font (size 0.8 0.8) (thickness 0.12))))' % (ux - 3.6, uy))
     # Near the far end, by the u.FL, so the middle of the outline stays free
     # for the GPS's own bypass caps under the board.
-    out.append('  (fp_text user "module side down" (at %.3f %.3f) (layer "F.SilkS") '
+    # On F.Fab since rev B of the USB carrier: parts stand under the GPS
+    # board there, and silk across their pads is clipped at the fab. The
+    # u.FL circle and the V G T R P letters still say which way round.
+    out.append('  (fp_text user "module side down" (at %.3f %.3f) (layer "F.Fab") '
                '(effects (font (size 0.8 0.8) (thickness 0.12))))' % ((x0 + x1) / 2, y1 - 5.0))
 
     # Courtyard: the socket body only. The GPS board stands about 11 mm up.

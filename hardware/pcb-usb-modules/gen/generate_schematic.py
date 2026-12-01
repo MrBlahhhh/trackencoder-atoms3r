@@ -482,7 +482,7 @@ def det_uuid(key):
 
 PROJECT = "trackencoder-usb-modules"
 TITLE = "TrackEncoder USB carrier, modules: CAN + GPS on an AtomS3R"
-REV = "A"
+REV = "B"
 DATE = "2026-11-30"   # the date of the last electrical change, not of the
                       # last regeneration -- update it when the netlist moves
 COMPANY = "geekopolis"
@@ -502,11 +502,10 @@ TERM3 = ("TerminalBlock:TerminalBlock_Xinya_XY308-2.54-3P_1x03_P2.54mm"
 # gen/make_fit_test.py's sheet at 1:1 before ordering.
 ATOM = "AtomCarrier:AtomS3R_Header"      # 1x5 + 1x4 male, rows 15.24 apart
 GPS = "AtomCarrier:MAX-M10S_Socket"      # 1x5 female, board outline module-down
-LOGO = "AtomCarrier:Logo_Ryan"
+LOGO = "AtomCarrier:Logo_Ryan_Small"   # the shield at 12.5 mm, gen/make_logo_small.py
 # One kind of test point, drilled: it takes a probe tip, a hook or a wire.
 TP = "TestPoint:TestPoint_THTPad_1.5x1.5mm_Drill0.7mm"
 # Solder-a-wire power taps. 1.0 mm drill takes a stripped lead.
-TAP = "TestPoint:TestPoint_THTPad_2.0x2.0mm_Drill1.0mm"
 MH = "MountingHole:MountingHole_3.2mm_M3"
 
 # Each entry: (lib_id, value, footprint, {pin: net}, mpn, note)
@@ -695,7 +694,7 @@ pw = sheet(
 # No LCSC number for the 3-way part, here or on J4: the AtomS3R carrier's J4
 # carried none either. Looked for on 2026-11-30: jlcsearch lists the family's
 # 4-way to 7-way (C915913 .. C915916, the 5-way being rev A's C915914) but no
-# 3-way, and C915912 is not an LCSC part. Left blank rather than guessed.
+# 3-way, and C915912 is not an LCSC part. (J4 itself went in rev B.) Left blank rather than guessed.
 part(pw, "J", "Connector_Generic:Conn_01x03", "CAN bus", TERM3,
      {"1": "CANH", "2": "CANL", "3": "GND"},
      mpn="XY308-2.54-3P",
@@ -707,21 +706,25 @@ part(pw, "J", "Connector_Generic:Conn_01x03", "CAN bus", TERM3,
 # Atom's own pins (power outputs in its symbol), so they need no flag.
 flag(pw, "GND")
 
-# Drilled, solderable taps on the rails, for whatever gets added later.
+# Drilled pads on the rails, the same 1.5 mm probe pad as the signal ones
+# since rev B (Matt, 2026-11-30): they take a probe, a hook or a thin wire.
+# With G39's pad they are also what is left of rev A's spare terminal J4:
+# 3V3, G39 and GND are still there to solder to.
 # NOTE the 3V3 budget: that rail is the Atom's own regulator, reached back
 # through its header, already carrying the ESP32-S3, the CAN transceiver and
-# the GPS. A sensor is fine; anything hungry wants the 5 V tap -- which is the
+# the GPS. A sensor is fine; anything hungry wants the 5 V pad -- which is the
 # Atom's USB VBUS, so it is only as strong as the USB source.
-part(pw, "TP", "Connector:TestPoint", "3V3 tap", TAP, {"1": "+3V3"},
-     note="Solder tap, 1.0 mm drill. The Atom's own regulator -- see budget")
-part(pw, "TP", "Connector:TestPoint", "5V tap", TAP, {"1": "+5V"},
-     note="Solder tap, 1.0 mm drill. The Atom's 5V pin: USB VBUS OUT of the "
+part(pw, "TP", "Connector:TestPoint", "3V3 tap", TP, {"1": "+3V3"},
+     note="Drilled pad, 0.7 mm. The Atom's own regulator -- see budget")
+part(pw, "TP", "Connector:TestPoint", "5V tap", TP, {"1": "+5V"},
+     note="Drilled pad, 0.7 mm. The Atom's 5V pin: USB VBUS OUT of the "
           "Atom. Nothing on the board is fed from it and nothing feeds it")
-for _n in range(2):
-    part(pw, "TP", "Connector:TestPoint", "GND tap", TAP, {"1": "GND"},
-         note="Solder tap, 1.0 mm drill")
+part(pw, "TP", "Connector:TestPoint", "GND tap", TP, {"1": "GND"},
+     note="Drilled pad, 0.7 mm")
 
-for _n in range(4):
+# Three holes since rev B: the case locates the board on 2.8 mm pegs through
+# them and clamps it between 6.5 mm standoffs and 6 mm lid posts.
+for _n in range(3):
     part(pw, "H", "Mechanical:MountingHole", "M3", MH, {})
 
 part(pw, "LOGO", "Graphic:Logo_Open_Hardware_Small", "RYAN logo", LOGO, {},
@@ -817,18 +820,6 @@ C(gp, "100nF 16V", "+3V3", "GND", note="Sit it at the socket's V pin")
 
 part(gp, "TP", "Connector:TestPoint", "GPS_PPS", TP, {"1": "GPS_PPS"},
      note="The 1 Hz edge the firmware anchors iTOW to")
-
-
-# ---------------------------------------------------------- spare terminal ----
-# G39 is the one Atom header pin the carrier does not use. It goes out to a
-# screw terminal with 3V3 and GND beside it, so a switch or a sensor can be
-# wired on later without touching the board (Matt, 2026-10-01). Last in the
-# tables so it takes J4 and the other connectors keep their designators.
-part(gp, "J", "Connector_Generic:Conn_01x03", "Spare", TERM3,
-     {"1": "+3V3", "2": "SPARE_G39", "3": "GND"},
-     mpn="XY308-2.54-3P",
-     note="1 3V3 / 2 G39 / 3 GND. Same screw clamp as the harness terminal. "
-          "G39 is a 3.3 V GPIO: no 5 V or 12 V on it")
 
 
 # --------------------------------------------------------------------------

@@ -1,0 +1,199 @@
+[
+  {
+    "bytes": 2346272,
+    "format": "Step",
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-assembly.step"
+  },
+  {
+    "bytes": 340551,
+    "format": "Step",
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-base.step"
+  },
+  {
+    "bytes": 4883684,
+    "format": "StlBinary",
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-base.stl"
+  },
+  {
+    "bytes": 1421484,
+    "format": "StlBinary",
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/build/thickness-base.stl"
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead",
+      "REF pigtail coil",
+      "C_1206_3216Metric_box",
+      "R_0805_2012Metric_box",
+      "SOIC-8_3p9x4p9mm_P1p27mm_box",
+      "MAX-M10S_box",
+      "MAX-M10S_box (2)",
+      "MAX-M10S_box (3)",
+      "MAX-M10S_box (4)",
+      "MAX-M10S_box (5)",
+      "SOT-23_box",
+      "XY308_3P_box",
+      "XY308_3P_box (2)",
+      "XY308_3P_box (3)",
+      "XY308_3P_box (4)",
+      "AtomS3R_box",
+      "AtomS3R_box (2)",
+      "AtomS3R_box (3)",
+      "C_0805_2012Metric_box",
+      "C_0805_2012Metric_box (2)",
+      "board-mech_PCB"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 101,
+    "ms": 5.819706,
+    "name": "Lid to print orientation",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bytes": 1740546,
+    "format": "Step",
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-lid.step"
+  },
+  {
+    "bytes": 5652884,
+    "format": "StlBinary",
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-lid.stl",
+    "warnings": [
+      "case lid: face 4: smallest angle 1.28°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 5: smallest angle 1.28°, short of the 25° asked (stopped by: Corner, Narrow)",
+      "case lid: face 23: smallest angle 0.97°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 80: smallest angle 0.67°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 121: smallest angle 1.28°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 125: smallest angle 1.28°, short of the 25° asked (stopped by: Corner, Narrow)",
+      "case lid: face 136: smallest angle 1.28°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 141: smallest angle 1.28°, short of the 25° asked (stopped by: Corner, Narrow)",
+      "case lid: face 154: smallest angle 1.28°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 159: smallest angle 1.28°, short of the 25° asked (stopped by: Corner, Narrow)"
+    ]
+  },
+  {
+    "bytes": 1783484,
+    "format": "StlBinary",
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/build/thickness-lid.stl",
+    "warnings": [
+      "case lid: face 4: smallest angle 2.58°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 5: smallest angle 2.58°, short of the 25° asked (stopped by: Corner, Narrow)",
+      "case lid: face 23: smallest angle 1.94°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 34: smallest angle 24.23°, short of the 25° asked (stopped by: Corner)",
+      "case lid: face 79: smallest angle 11.98°, short of the 25° asked (stopped by: Narrow)",
+      "case lid: face 80: smallest angle 2.65°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 109: smallest angle 24.23°, short of the 25° asked (stopped by: Corner)",
+      "case lid: face 121: smallest angle 2.58°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 125: smallest angle 2.58°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 136: smallest angle 5.24°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 141: smallest angle 2.58°, short of the 25° asked (stopped by: Corner, Narrow)",
+      "case lid: face 154: smallest angle 2.58°, short of the 25° asked (stopped by: Narrow, Corner)",
+      "case lid: face 159: smallest angle 2.58°, short of the 25° asked (stopped by: Corner, Narrow)"
+    ]
+  },
+  {
+    "bodies": [
+      {
+        "area_mm2": 13260.283619588372,
+        "bbox": {
+          "max": [
+            53.64999999999999,
+            13.40000000001207,
+            23.40000000000026
+          ],
+          "min": [
+            -14.649999999999997,
+            -46.1,
+            -3.108910560500907e-15
+          ]
+        },
+        "center_of_mass": [
+          19.701688872122066,
+          -11.59646381115443,
+          7.64871626779659
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 361,
+        "face_types": {
+          "cone": 15,
+          "cylinder": 34,
+          "plane": 92
+        },
+        "faces": 141,
+        "kernel": {
+          "edges": 361,
+          "faces": 141,
+          "shells": 1,
+          "vertices": 232
+        },
+        "mass_g": 18.535722540539645,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "case base",
+        "notes": [],
+        "vertices": 232,
+        "volume_mm3": 14368.777163209026
+      },
+      {
+        "area_mm2": 6890.390745593023,
+        "bbox": {
+          "max": [
+            41.90000000001205,
+            36.600000000012045,
+            21.4
+          ],
+          "min": [
+            -2.90000000001205,
+            -13.400000000012076,
+            -4.636127478374316e-14
+          ]
+        },
+        "center_of_mass": [
+          20.956627942033457,
+          11.06561825796168,
+          4.2971551538273305
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 942,
+        "face_types": {
+          "cone": 18,
+          "cylinder": 24,
+          "other": 89,
+          "plane": 225
+        },
+        "faces": 356,
+        "kernel": {
+          "edges": 944,
+          "faces": 357,
+          "shells": 1,
+          "vertices": 617
+        },
+        "mass_g": 7.952797822042221,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "case lid",
+        "notes": [],
+        "vertices": 616,
+        "volume_mm3": 6164.959551970714
+      }
+    ],
+    "body_count": 2,
+    "total": {
+      "area_mm2": 20150.674365181396,
+      "edges": 1303,
+      "faces": 497,
+      "mass_g": 26.488520362581866,
+      "open_bodies_skipped": 0,
+      "vertices": 848,
+      "volume_mm3": 20533.73671517974
+    }
+  }
+]

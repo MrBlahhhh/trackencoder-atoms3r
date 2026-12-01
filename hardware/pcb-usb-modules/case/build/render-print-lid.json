@@ -1,0 +1,63 @@
+{
+ "commands": [
+  {
+   "command": "occurrence.move",
+   "params": {
+    "occurrence": "board:1",
+    "translate": [
+     0,
+     0,
+     500
+    ],
+    "move_grounded": true
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "case base",
+     "REF SMA bulkhead",
+     "REF pigtail coil"
+    ],
+    "translate": [
+     0,
+     0,
+     500
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "case lid"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "180 deg",
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "translate": [
+     0,
+     0,
+     25.4
+    ],
+    "name": "Lid to print orientation"
+   }
+  },
+  {
+   "command": "browser.visibility",
+   "params": {
+    "visible": false,
+    "folder": "sketches"
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "commands": [
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}

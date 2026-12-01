@@ -1,0 +1,610 @@
+{
+ "board": "TrackEncoder USB carrier, modules, rev B (trackencoder-usb-modules)",
+ "generated_by": "gen/export_mech.py from the placed board and gen/mech_data.py",
+ "units": "mm",
+ "frame": {
+  "origin": "the board's top-left corner, seen from the component side with the cable edge at the bottom",
+  "x": "right",
+  "y": "down (toward the cable edge)",
+  "z": "up from the board's TOP face (z = 0 is the component-side surface; the underside is at z = -thickness)",
+  "step_and_stl_frame": "the STEP and STL use KiCad's export frame instead: same origin corner and x, but y is NEGATED (y_file = -y here) and z = 0 is the board's UNDERSIDE (z_file = z here + thickness)"
+ },
+ "sources": "every block has a 'src' saying where its numbers came from: 'measured' (Matt's calipers), 'footprint' (the KiCad footprint and the placement), 'stl' (M5Stack's AtomS3R shell model), 'datasheet' (maker's drawing or package standard, quoted from memory, not re-read), 'estimate' (photo, typical value or guess). x / y positions of everything are 'footprint': read off the placed board.",
+ "outline": {
+  "width": 39.0,
+  "height": 31.7,
+  "corner_radius": 1.0,
+  "shape": "rectangle, four rounded corners",
+  "thickness": 1.6,
+  "src": "footprint: Edge.Cuts of the board file; thickness is the fab order's 1.6 mm"
+ },
+ "cable_edge": {
+  "edge": "bottom",
+  "y": 31.7,
+  "what": "the only edge anything plugs into or wires leave from: the Atom's USB-C and Grove port, and the CAN terminal's three wires",
+  "src": "footprint"
+ },
+ "holes": {
+  "list": [
+   {
+    "ref": "H1",
+    "x": 3.3,
+    "y": 3.25,
+    "diameter": 3.2,
+    "keep_clear_diameter": 6.5
+   },
+   {
+    "ref": "H2",
+    "x": 21.7,
+    "y": 3.25,
+    "diameter": 3.2,
+    "keep_clear_diameter": 6.5
+   },
+   {
+    "ref": "H3",
+    "x": 35.7,
+    "y": 20.05,
+    "diameter": 3.2,
+    "keep_clear_diameter": 6.5
+   }
+  ],
+  "plating": "not plated, no copper land",
+  "keep_clear": "inside keep_clear_diameter there is no part, pad or pin on either face (gen/audit_house_rules.py tests it); tracks under solder mask may cross it",
+  "src": "footprint: MountingHole_3.2mm_M3; the owner's rule: a 6.5 mm circle clear of parts, pads and pins on both faces, for a 6.5 mm standoff below and a 6 mm lid post above"
+ },
+ "atoms3r": {
+  "ref": "J2",
+  "outline": {
+   "x0": 0.4,
+   "y0": 7.1,
+   "x1": 24.4,
+   "y1": 31.1
+  },
+  "corner_radius": 2.5,
+  "z_bottom": 2.5,
+  "z_top": 15.4,
+  "src": "stl: 24.0 x 24.0 mm (M5Stack state 24 x 24 x 12.9). stl: Grove-end pins 4.28 mm from the Grove edge, checked on the 1:1 fit test 2026-10-01. Height stl: z -9.51 to +3.39. It stands on: datasheet: the spacer of a standard 2.54 mm male pin header (2.5 or 2.54 by maker). It is the Atom's standoff and part of the GPS's",
+  "inset_from_cable_edge": 0.6,
+  "header_strips": {
+   "five_pin": {
+    "x0": 18.75,
+    "y0": 15.39,
+    "x1": 21.29,
+    "y1": 28.09
+   },
+   "four_pin": {
+    "x0": 3.51,
+    "y0": 17.93,
+    "x1": 6.05,
+    "y1": 28.09
+   },
+   "z_bottom": 0,
+   "z_top": 2.5,
+   "src": "footprint for the rows; datasheet for the 2.54 mm strip width and plastic height"
+  },
+  "screen_window": {
+   "rect": {
+    "x0": 4.15,
+    "y0": 10.85,
+    "x1": 20.65,
+    "y1": 27.35
+   },
+   "centre": [
+    12.4,
+    19.1
+   ],
+   "z": 15.4,
+   "note": "the screen is also the button: leave it free to be pressed. Pressing it loads the board about 10 mm from the nearest line between two mounting holes; see 'support'",
+   "src": "stl: the shell's top opening, 16.5 x 16.5 mm, x 3.75..20.25 from the body's left edge, y 3.75..20.25 from the Grove edge. The lit area of the 0.85 inch screen inside it is smaller and was not measured"
+  },
+  "usb_c_opening": {
+   "face": "the Atom's cable-end face, the plane y = 31.10",
+   "centre_x": 12.4,
+   "y": 31.1,
+   "width": 9.25,
+   "z_low": 7.75,
+   "z_high": 12.0,
+   "centre_z": 9.875,
+   "height": 4.25,
+   "note": "the cut-out in the shell, taller than a USB-C receptacle (about 3.3 mm). A USB-C plug's overmould is typically 12 x 6.5 mm: size the case opening for the plug, not for this",
+   "src": "stl: shell cut-out, x 7.4..16.6 of 24, centred; stl: 5.25 mm above the header face to stl: 9.50 mm above the header face; plus the 2.5 mm header plastic it stands on"
+  },
+  "grove_opening": {
+   "face": "the Atom's cable-end face, the plane y = 31.10",
+   "centre_x": 12.4,
+   "y": 31.1,
+   "width": 12.5,
+   "z_low": 2.5,
+   "z_high": 7.6,
+   "centre_z": 5.05,
+   "height": 5.1,
+   "note": "an HY2.0-4P socket. Its plug is about 10 x 5 mm",
+   "src": "stl: shell cut-out, x 5.75..18.25 of 24, centred; 10.5 mm wide in its lowest 2.2 mm; stl: open to the header face to stl: 5.13 mm above the header face; plus the 2.5 mm header plastic it stands on"
+  },
+  "top_slot_note": "stl: the shell also has an 18 x 2.25 mm slot across the Grove-end face just under its top rim (9.5 to 11.75 mm above the header face). Assumed to be closed by the screen / button cover on the assembled unit; not checked on a part",
+  "nothing_under_it": "no part and no pad is placed under the Atom; 2.5 mm between the board and its underside"
+ },
+ "gps_board": {
+  "ref": "J3",
+  "outline": {
+   "x0": 25.2,
+   "y0": 0.6,
+   "x1": 38.57,
+   "y1": 16.22
+  },
+  "z_bottom": 11.0,
+  "z_top": 12.0,
+  "lowest_point": {
+   "z": 8.6,
+   "what": "the MAX-M10S module, hanging under the board (module side down)",
+   "rect": {
+    "x0": 27.04,
+    "y0": 1.62,
+    "x1": 36.74,
+    "y1": 11.72
+   },
+   "src": "datasheet: u-blox MAX-M10S is 2.5 mm tall (max); it hangs under the board, module side down; its position under the board is an estimate"
+  },
+  "highest_point": {
+   "z": 14.0,
+   "src": "estimate: the regulator, LED and backup cell on the side that faces up; the cell was not measured"
+  },
+  "socket": {
+   "rect": {
+    "x0": 25.74,
+    "y0": 13.45,
+    "x1": 38.44,
+    "y1": 15.99
+   },
+   "z_bottom": 0,
+   "z_top": 8.5,
+   "src": "datasheet: a standard 2.54 mm single-row female socket body"
+  },
+  "src": "outline: 13.37 x 15.62 (measured: Matt's calipers 2026-10-01); its position on the socket: estimate: header row to the board's near edge, off a photo; estimate: pin V to the board's side edge, off a photo; two photos disagreed by 0.3 mm. Heights: datasheet: a standard 2.54 mm single-row female socket body + datasheet: the spacer of a standard 2.54 mm male pin header (2.5 or 2.54 by maker). It is the Atom's standoff and part of the GPS's; board thickness estimate: not measured",
+  "u_fl": {
+   "x": 27.73,
+   "y": 2.04,
+   "faces": "up",
+   "z_seat": 12.0,
+   "z_top": 13.25,
+   "z_top_with_plug": 14.5,
+   "pigtail_leaves": "over the top edge, 2.04 mm from the connector's centre; nothing on the board is in its way",
+   "src": "position: estimate: u.FL centre from pin V, off a photo. Heights: datasheet: Hirose U.FL-R-SMT receptacle; datasheet: U.FL plug mated height, 2.5 mm max"
+  },
+  "parts_under_it": {
+   "tallest": {
+    "ref": "C2",
+    "height": 1.8
+   },
+   "clearance": 6.8,
+   "refs": [
+    "C1",
+    "C2",
+    "C3",
+    "D1",
+    "R1",
+    "U1"
+   ],
+   "src": "datasheet package heights (gen/mech_data.py SMT) against the lowest point above"
+  }
+ },
+ "can_terminal": {
+  "ref": "J1",
+  "part": "Xinya XY308-2.54-3P",
+  "outline": {
+   "x0": 25.45,
+   "y0": 24.1,
+   "x1": 33.57,
+   "y1": 30.6
+  },
+  "z_bottom": 0,
+  "z_top": 8.5,
+  "src": "footprint: KiCad's F.Fab outline; footprint: KiCad's F.Fab outline; +3.40 is the wire-entry face; height: datasheet: quoted in gen/make_models.py from Xinya's drawing; not re-read for this file",
+  "wire_entry_face": {
+   "y": 30.6,
+   "inset_from_cable_edge": 1.1
+  },
+  "wire_entries": [
+   {
+    "net": "CANH",
+    "x": 26.97,
+    "y": 30.6,
+    "z": 2.5
+   },
+   {
+    "net": "CANL",
+    "x": 29.51,
+    "y": 30.6,
+    "z": 2.5
+   },
+   {
+    "net": "GND",
+    "x": 32.05,
+    "y": 30.6,
+    "z": 2.5
+   }
+  ],
+  "wire_entries_src": "x from the footprint's pins (2.54 mm pitch); z: estimate: centre of the wire entry, from the pipeline's box model (entry drawn 1.2 to 3.8 mm up)",
+  "screws": [
+   {
+    "net": "CANH",
+    "x": 26.97,
+    "y": 26.6,
+    "z": 8.5
+   },
+   {
+    "net": "CANL",
+    "x": 29.51,
+    "y": 26.6,
+    "z": 8.5
+   },
+   {
+    "net": "GND",
+    "x": 32.05,
+    "y": 26.6,
+    "z": 8.5
+   }
+  ],
+  "screws_src": "x from the footprint's pins; y: estimate: screw centres behind the pin row, from the pipeline's box model. Driven from above: the lid needs an opening over them, or the wires go in before the lid"
+ },
+ "smt_parts": [
+  {
+   "ref": "C1",
+   "value": "100nF",
+   "package": "C_0805_2012Metric",
+   "outline": {
+    "x0": 25.745,
+    "y0": 5.2,
+    "x1": 26.995,
+    "y1": 7.2
+   },
+   "z_bottom": 0,
+   "z_top": 1.45,
+   "src": "datasheet: 0805 MLCC, 1.25 +/- 0.2 at the thickest"
+  },
+  {
+   "ref": "C2",
+   "value": "10uF",
+   "package": "C_1206_3216Metric",
+   "outline": {
+    "x0": 28.9,
+    "y0": 10.4,
+    "x1": 32.1,
+    "y1": 12.0
+   },
+   "z_bottom": 0,
+   "z_top": 1.8,
+   "src": "datasheet: 1206 MLCC 10 uF, 1.6 +/- 0.2"
+  },
+  {
+   "ref": "C3",
+   "value": "100nF",
+   "package": "C_0805_2012Metric",
+   "outline": {
+    "x0": 34.9,
+    "y0": 10.775,
+    "x1": 36.9,
+    "y1": 12.025
+   },
+   "z_bottom": 0,
+   "z_top": 1.45,
+   "src": "datasheet: 0805 MLCC, 1.25 +/- 0.2 at the thickest"
+  },
+  {
+   "ref": "D1",
+   "value": "PESD1CAN",
+   "package": "SOT-23",
+   "outline": {
+    "x0": 35.16,
+    "y0": 6.65,
+    "x1": 38.06,
+    "y1": 7.95
+   },
+   "z_bottom": 0,
+   "z_top": 1.12,
+   "src": "datasheet: JEDEC TO-236, 1.12 mm max"
+  },
+  {
+   "ref": "R1",
+   "value": "0R",
+   "package": "R_0805_2012Metric",
+   "outline": {
+    "x0": 34.0,
+    "y0": 1.375,
+    "x1": 36.0,
+    "y1": 2.625
+   },
+   "z_bottom": 0,
+   "z_top": 0.65,
+   "src": "datasheet: thick-film 0805, 0.55 +/- 0.1"
+  },
+  {
+   "ref": "U1",
+   "value": "SN65HVD230",
+   "package": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "outline": {
+    "x0": 29.18,
+    "y0": 3.75,
+    "x1": 33.08,
+    "y1": 8.65
+   },
+   "z_bottom": 0,
+   "z_top": 1.75,
+   "src": "datasheet: JEDEC MS-012 AA, 1.75 mm max"
+  }
+ ],
+ "tallest_smt_part": {
+  "ref": "C2",
+  "value": "10uF",
+  "package": "C_1206_3216Metric",
+  "outline": {
+   "x0": 28.9,
+   "y0": 10.4,
+   "x1": 32.1,
+   "y1": 12.0
+  },
+  "z_bottom": 0,
+  "z_top": 1.8,
+  "src": "datasheet: 1206 MLCC 10 uF, 1.6 +/- 0.2"
+ },
+ "probe_pads": {
+  "list": [
+   {
+    "ref": "TP1",
+    "net": "+3V3",
+    "x": 12.5,
+    "y": 2.5,
+    "pad": 1.5,
+    "drill": 0.7
+   },
+   {
+    "ref": "TP2",
+    "net": "+5V",
+    "x": 9.0,
+    "y": 2.5,
+    "pad": 1.5,
+    "drill": 0.7
+   },
+   {
+    "ref": "TP3",
+    "net": "GND",
+    "x": 16.0,
+    "y": 2.5,
+    "pad": 1.5,
+    "drill": 0.7
+   },
+   {
+    "ref": "TP4",
+    "net": "CANH",
+    "x": 36.6,
+    "y": 25.8,
+    "pad": 1.5,
+    "drill": 0.7
+   },
+   {
+    "ref": "TP5",
+    "net": "CANL",
+    "x": 36.6,
+    "y": 29.4,
+    "pad": 1.5,
+    "drill": 0.7
+   },
+   {
+    "ref": "TP6",
+    "net": "SPARE_G39",
+    "x": 8.0,
+    "y": 5.5,
+    "pad": 1.5,
+    "drill": 0.7
+   },
+   {
+    "ref": "TP7",
+    "net": "GPS_PPS",
+    "x": 13.2,
+    "y": 5.5,
+    "pad": 1.5,
+    "drill": 0.7
+   }
+  ],
+  "note": "bare drilled pads, nothing fitted; a wire soldered in one sticks out of the back",
+  "src": "footprint: TestPoint_THTPad_1.5x1.5mm_Drill0.7mm"
+ },
+ "below_the_board": {
+  "deepest": {
+   "z": -3.6,
+   "below_underside": 2.0,
+   "what": "the terminal's pins; header and socket pins about 1.4 mm"
+  },
+  "pins": [
+   {
+    "ref": "J1",
+    "pad": "1",
+    "net": "CANH",
+    "x": 26.97,
+    "y": 27.2,
+    "below_board": 2.0
+   },
+   {
+    "ref": "J1",
+    "pad": "2",
+    "net": "CANL",
+    "x": 29.51,
+    "y": 27.2,
+    "below_board": 2.0
+   },
+   {
+    "ref": "J1",
+    "pad": "3",
+    "net": "GND",
+    "x": 32.05,
+    "y": 27.2,
+    "below_board": 2.0
+   },
+   {
+    "ref": "J2",
+    "pad": "1",
+    "net": "+3V3",
+    "x": 20.02,
+    "y": 16.66,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J2",
+    "pad": "2",
+    "net": "CAN_RXD",
+    "x": 20.02,
+    "y": 19.2,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J2",
+    "pad": "3",
+    "net": "CAN_TXD",
+    "x": 20.02,
+    "y": 21.74,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J2",
+    "pad": "4",
+    "net": "GPS_PPS",
+    "x": 20.02,
+    "y": 24.28,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J2",
+    "pad": "5",
+    "net": "GPS_TXD",
+    "x": 20.02,
+    "y": 26.82,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J2",
+    "pad": "6",
+    "net": "SPARE_G39",
+    "x": 4.78,
+    "y": 19.2,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J2",
+    "pad": "7",
+    "net": "GPS_RXD",
+    "x": 4.78,
+    "y": 21.74,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J2",
+    "pad": "8",
+    "net": "+5V",
+    "x": 4.78,
+    "y": 24.28,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J2",
+    "pad": "9",
+    "net": "GND",
+    "x": 4.78,
+    "y": 26.82,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J3",
+    "pad": "1",
+    "net": "+3V3",
+    "x": 37.17,
+    "y": 14.72,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J3",
+    "pad": "2",
+    "net": "GND",
+    "x": 34.63,
+    "y": 14.72,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J3",
+    "pad": "3",
+    "net": "GPS_TXD",
+    "x": 32.09,
+    "y": 14.72,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J3",
+    "pad": "4",
+    "net": "GPS_RXD",
+    "x": 29.55,
+    "y": 14.72,
+    "below_board": 1.4
+   },
+   {
+    "ref": "J3",
+    "pad": "5",
+    "net": "GPS_PPS",
+    "x": 27.01,
+    "y": 14.72,
+    "below_board": 1.4
+   }
+  ],
+  "src": "estimate: a standard header's or socket's 3.0 mm solder tail through a 1.6 mm board. Terminal: estimate: tail length not looked up; assume up to 2 mm. Nothing else is on the back but silkscreen"
+ },
+ "logo_on_back": {
+  "rect": {
+   "x0": 6.15,
+   "y0": 15.028,
+   "x1": 18.65,
+   "y1": 28.452
+  },
+  "note": "silkscreen on the underside, flat; a standoff or rib over it hides it",
+  "src": "footprint"
+ },
+ "envelope": {
+  "above_board": {
+   "z": 15.4,
+   "what": "the AtomS3R's top (its screen)"
+  },
+  "gps_with_antenna_plug": 14.5,
+  "below_board": -3.6,
+  "src": "from the blocks above"
+ },
+ "support": {
+  "note": "three holes cannot bracket the Atom on this outline: the Atom fills the bottom-left of the board. The screen / button centre is 9.9 mm outside the line H1-H3. The back of the board under the Atom is free of parts (only the header pins listed in below_the_board, and the logo print), so a rib or pad from the case floor under the Atom's free corner will take the button press",
+  "button_centre": [
+   12.4,
+   19.1
+  ],
+  "src": "footprint; the suggestion is a judgement, not a measurement"
+ },
+ "files": {
+  "step": {
+   "file": "trackencoder-usb-modules.step",
+   "solids": 18
+  },
+  "stl": {
+   "file": "trackencoder-usb-modules.stl",
+   "triangles": 3040,
+   "bounds": {
+    "x": [
+     -0.0,
+     39.0
+    ],
+    "y": [
+     -31.7,
+     0.0
+    ],
+    "z": [
+     0.0,
+     16.995
+    ]
+   }
+  },
+  "note": "box models from gen/mech_data.py, not maker's CAD: KiCad has no 3D model for any part here. The AtomS3R is a plain 24 x 24 x 12.9 block (square corners, no openings cut); through-hole pins below the board are not modelled. Frame: see frame.step_and_stl_frame"
+ }
+}

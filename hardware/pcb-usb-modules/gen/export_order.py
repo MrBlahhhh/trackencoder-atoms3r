@@ -51,9 +51,9 @@ FAB = os.path.join(PROJ, "fab")
 #
 ELSEWHERE = [
     ("J1",  1, "Xinya XY308-2.54-3P screw terminal, 3-way, 2.54 mm pitch",
-     "Search LCSC for XY308-2.54-3P (no part number verified). The CAN "
-     "harness: CANH, CANL, GND. Screw clamp, not pluggable; wire entries face "
-     "the bottom edge"),
+     "LCSC C557686 (Ningbo Xinlaiya XY308-2.54-3P; 5,205 in stock at JLC on "
+     "2026-12-01). The CAN harness: CANH, CANL, GND. Screw clamp, not "
+     "pluggable; wire entries face the bottom edge"),
     ("J2",  1, "M5Stack AtomS3R (C126), plus 2.54 mm male header: one 1x5, one 1x4",
      "The Atom plugs onto the headers screen up, Grove end at the bottom edge; "
      "snap the headers off a 40-way strip. It is powered through its own "
@@ -62,8 +62,6 @@ ELSEWHERE = [
      "1x5 2.54 mm female socket",
      "Header V G T R P, V square = pin 1. No two MAX-M10S breakouts share a pin "
      "order, so buy this one. Module side down in the socket; antenna on its u.FL"),
-    ("J4",  1, "Xinya XY308-2.54-3P screw terminal, 3-way, 2.54 mm pitch",
-     "The same part as J1. The spare: 3V3 / G39 / GND"),
 ]
 
 # LCSC enforces a minimum order quantity and an order *multiple* per part, and
@@ -266,8 +264,7 @@ def main():
                 continue
             pn = m.group(1)
             qty = n * args.boards
-            fp = {"J1": "XY308-2.54-5P",
-                  "J4": "XY308-2.54-3P"}.get(refs, "THT")
+            fp = {"J1": "XY308-2.54-3P"}.get(refs, "THT")
             w.writerow([what.split(",")[0][:40], refs.replace(" ", ""),
                         fp, pn, qty])
 

@@ -74,7 +74,7 @@ RAIL_CURRENT = {
     # Power class's 0.6 mm track carries at a 20 C rise (1.12 A).
     "+5V":        1.00,
     # The Atom's own 3V3, out to the MAX-M10S (about 25 mA tracking), the
-    # SN65HVD230 (17 mA max, dominant), and the spare terminal and tap.
+    # SN65HVD230 (17 mA max, dominant), and whatever hangs on the 3V3 pad.
     # 0.2 A is double the first two together and all the Atom's regulator
     # has to spare.
     "+3V3":       0.20,

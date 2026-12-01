@@ -1,0 +1,412 @@
+{
+ "commands": [
+  {
+   "command": "inspect.measure",
+   "params": {
+    "bodies": [
+     "case base",
+     "case lid",
+     "REF SMA bulkhead",
+     "REF pigtail coil"
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "bodies": [
+     "C_1206_3216Metric_box",
+     "R_0805_2012Metric_box",
+     "SOIC-8_3p9x4p9mm_P1p27mm_box",
+     "MAX-M10S_box",
+     "MAX-M10S_box (2)",
+     "MAX-M10S_box (3)",
+     "MAX-M10S_box (4)",
+     "MAX-M10S_box (5)",
+     "SOT-23_box",
+     "XY308_3P_box",
+     "XY308_3P_box (2)",
+     "XY308_3P_box (3)",
+     "XY308_3P_box (4)",
+     "AtomS3R_box",
+     "AtomS3R_box (2)",
+     "AtomS3R_box (3)",
+     "C_0805_2012Metric_box",
+     "C_0805_2012Metric_box (2)",
+     "board-mech_PCB"
+    ]
+   }
+  },
+  {
+   "command": "inspect.interference",
+   "params": {}
+  },
+  {
+   "command": "inspect.clearance",
+   "params": {
+    "bodies": [
+     "case base"
+    ],
+    "against": [
+     "C_1206_3216Metric_box",
+     "R_0805_2012Metric_box",
+     "SOIC-8_3p9x4p9mm_P1p27mm_box",
+     "MAX-M10S_box",
+     "MAX-M10S_box (2)",
+     "MAX-M10S_box (3)",
+     "MAX-M10S_box (4)",
+     "MAX-M10S_box (5)",
+     "SOT-23_box",
+     "XY308_3P_box",
+     "XY308_3P_box (2)",
+     "XY308_3P_box (3)",
+     "XY308_3P_box (4)",
+     "AtomS3R_box",
+     "AtomS3R_box (2)",
+     "AtomS3R_box (3)",
+     "C_0805_2012Metric_box",
+     "C_0805_2012Metric_box (2)",
+     "board-mech_PCB"
+    ],
+    "clearance": 3.0
+   }
+  },
+  {
+   "command": "inspect.clearance",
+   "params": {
+    "bodies": [
+     "case lid"
+    ],
+    "against": [
+     "C_1206_3216Metric_box",
+     "R_0805_2012Metric_box",
+     "SOIC-8_3p9x4p9mm_P1p27mm_box",
+     "MAX-M10S_box",
+     "MAX-M10S_box (2)",
+     "MAX-M10S_box (3)",
+     "MAX-M10S_box (4)",
+     "MAX-M10S_box (5)",
+     "SOT-23_box",
+     "XY308_3P_box",
+     "XY308_3P_box (2)",
+     "XY308_3P_box (3)",
+     "XY308_3P_box (4)",
+     "AtomS3R_box",
+     "AtomS3R_box (2)",
+     "AtomS3R_box (3)",
+     "C_0805_2012Metric_box",
+     "C_0805_2012Metric_box (2)",
+     "board-mech_PCB"
+    ],
+    "clearance": 3.0
+   }
+  },
+  {
+   "command": "inspect.clearance",
+   "params": {
+    "bodies": [
+     "case base"
+    ],
+    "against": [
+     "case lid"
+    ],
+    "clearance": 1.0
+   }
+  },
+  {
+   "command": "inspect.clearance",
+   "params": {
+    "bodies": [
+     "REF SMA bulkhead",
+     "REF pigtail coil"
+    ],
+    "against": [
+     "case base",
+     "case lid",
+     "C_1206_3216Metric_box",
+     "R_0805_2012Metric_box",
+     "SOIC-8_3p9x4p9mm_P1p27mm_box",
+     "MAX-M10S_box",
+     "MAX-M10S_box (2)",
+     "MAX-M10S_box (3)",
+     "MAX-M10S_box (4)",
+     "MAX-M10S_box (5)",
+     "SOT-23_box",
+     "XY308_3P_box",
+     "XY308_3P_box (2)",
+     "XY308_3P_box (3)",
+     "XY308_3P_box (4)",
+     "AtomS3R_box",
+     "AtomS3R_box (2)",
+     "AtomS3R_box (3)",
+     "C_0805_2012Metric_box",
+     "C_0805_2012Metric_box (2)",
+     "board-mech_PCB"
+    ],
+    "clearance": 30.0
+   }
+  },
+  {
+   "command": "document.inspect",
+   "params": {
+    "measure": false
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       4.699999999999999,
+       -3.25,
+       7.1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case lid",
+      "point": [
+       5.0,
+       -3.25,
+       8.799999999999999
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       6.55,
+       -3.25,
+       4.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case lid",
+      "point": [
+       3.3,
+       -6.25,
+       15.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       23.099999999999998,
+       -3.25,
+       7.1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case lid",
+      "point": [
+       23.4,
+       -3.25,
+       8.799999999999999
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       24.95,
+       -3.25,
+       4.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case lid",
+      "point": [
+       21.7,
+       -6.25,
+       15.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       37.1,
+       -20.05,
+       7.1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case lid",
+      "point": [
+       37.400000000000006,
+       -20.05,
+       8.799999999999999
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       38.95,
+       -20.05,
+       4.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case lid",
+      "point": [
+       35.7,
+       -23.05,
+       15.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       16.4,
+       -19.1,
+       4.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       8.0,
+       12.200000000000001,
+       10.75
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       -6.4,
+       -11.6,
+       1.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {
+    "items": [
+     {
+      "type": "face",
+      "body": "case base",
+      "point": [
+       49.9,
+       -11.6,
+       1.5
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

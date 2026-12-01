@@ -2,11 +2,10 @@ Qty (1 board),Qty (10 boards),References,Value,Voltage,Tolerance,Footprint,Manuf
 2,20,C1 C3,100nF,16V,,Capacitor_SMD:C_0805_2012Metric,,C49678,Sit it at pin 3
 1,10,C2,10uF,16V,,Capacitor_SMD:C_1206_3216Metric,,C13585,
 1,10,D1,PESD1CAN,,,Package_TO_SOT_SMD:SOT-23,PESD1CAN,C2687121,"Two TVS with a common ground, sized for CAN's common-mode range so it clamps transients without loading the bus"
-4,40,H1 H2 H3 H4,M3,,,MountingHole:MountingHole_3.2mm_M3,,,
+3,30,H1 H2 H3,M3,,,MountingHole:MountingHole_3.2mm_M3,,,
 1,10,J1,CAN bus,,,TerminalBlock:TerminalBlock_Xinya_XY308-2.54-3P_1x03_P2.54mm_Horizontal,XY308-2.54-3P,,"1 CAN H / 2 CAN L / 3 GND. No +12 V and no K-line on this board. Screw clamp, 2.54 mm Xinya XY308: the wire goes under a screw and stays there. 22-24 AWG harness wire"
 1,10,J2,AtomS3R,,,AtomCarrier:AtomS3R_Header,M5Stack AtomS3R (C126) on 1x5 + 1x4 male headers,,"Screen up, Grove end toward the board edge. Powered through its own USB-C. 3V3 is the Atom's regulator OUTPUT and feeds the CAN transceiver and the GPS; 5V is USB VBUS coming OUT of the Atom, to the 5V tap only. Rows 15.24 mm apart from M5Stack's AtomS3R.stl, checked on the 1:1 fit test 2026-10-01"
 1,10,J3,MAX-M10S,,,AtomCarrier:MAX-M10S_Socket,"1x5 female socket, 2.54 mm",,"V G T R P, as printed on the GOOUUU MAX-M10S board; V is its square pad. TX/RX are the MODULE's names: GPS_TXD is what it sends"
-1,10,J4,Spare,,,TerminalBlock:TerminalBlock_Xinya_XY308-2.54-3P_1x03_P2.54mm_Horizontal,XY308-2.54-3P,,1 3V3 / 2 G39 / 3 GND. Same screw clamp as the harness terminal. G39 is a 3.3 V GPIO: no 5 V or 12 V on it
-1,10,LOGO1,RYAN logo,,,AtomCarrier:Logo_Ryan,,,"RYAN 3D Printing & Design shield, traced from trackencoder/design/logo-v6.png by gen/make_logo_fp.py"
+1,10,LOGO1,RYAN logo,,,AtomCarrier:Logo_Ryan_Small,,,"RYAN 3D Printing & Design shield, traced from trackencoder/design/logo-v6.png by gen/make_logo_fp.py"
 1,10,R1,0R,,,Resistor_SMD:R_0805_2012Metric,,C17477,Rs = 0 ohm is high-speed mode. Fit 10k here instead to slew-limit
 1,10,U1,SN65HVD230,,,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SN65HVD230DR,C12084,"3.3 V part, supplied from the Atom's own regulator. TXD is an input the ESP drives and RXD an output back to it -- straight across, not crossed: G6 to D, R to G5"

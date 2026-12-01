@@ -1,0 +1,99 @@
+[
+  {
+    "bodies": [
+      {
+        "definition": "case base",
+        "name": "case base"
+      },
+      {
+        "definition": "case lid",
+        "name": "case lid"
+      },
+      {
+        "definition": "REF SMA bulkhead",
+        "name": "REF SMA bulkhead"
+      },
+      {
+        "definition": "REF pigtail coil",
+        "name": "REF pigtail coil"
+      },
+      {
+        "definition": "C_1206_3216Metric_box",
+        "name": "C_1206_3216Metric_box"
+      },
+      {
+        "definition": "R_0805_2012Metric_box",
+        "name": "R_0805_2012Metric_box"
+      },
+      {
+        "definition": "SOIC-8_3p9x4p9mm_P1p27mm_box",
+        "name": "SOIC-8_3p9x4p9mm_P1p27mm_box"
+      },
+      {
+        "definition": "MAX-M10S_box",
+        "name": "MAX-M10S_box"
+      },
+      {
+        "definition": "MAX-M10S_box (2)",
+        "name": "MAX-M10S_box (2)"
+      },
+      {
+        "definition": "MAX-M10S_box (3)",
+        "name": "MAX-M10S_box (3)"
+      },
+      {
+        "definition": "MAX-M10S_box (4)",
+        "name": "MAX-M10S_box (4)"
+      },
+      {
+        "definition": "MAX-M10S_box (5)",
+        "name": "MAX-M10S_box (5)"
+      },
+      {
+        "definition": "SOT-23_box",
+        "name": "SOT-23_box"
+      },
+      {
+        "definition": "XY308_3P_box",
+        "name": "XY308_3P_box"
+      },
+      {
+        "definition": "XY308_3P_box (2)",
+        "name": "XY308_3P_box (2)"
+      },
+      {
+        "definition": "XY308_3P_box (3)",
+        "name": "XY308_3P_box (3)"
+      },
+      {
+        "definition": "XY308_3P_box (4)",
+        "name": "XY308_3P_box (4)"
+      },
+      {
+        "definition": "AtomS3R_box",
+        "name": "AtomS3R_box"
+      },
+      {
+        "definition": "AtomS3R_box (2)",
+        "name": "AtomS3R_box (2)"
+      },
+      {
+        "definition": "AtomS3R_box (3)",
+        "name": "AtomS3R_box (3)"
+      },
+      {
+        "definition": "C_0805_2012Metric_box",
+        "name": "C_0805_2012Metric_box"
+      },
+      {
+        "definition": "C_0805_2012Metric_box (2)",
+        "name": "C_0805_2012Metric_box (2)"
+      },
+      {
+        "definition": "board-mech_PCB",
+        "name": "board-mech_PCB"
+      }
+    ],
+    "body_count": 23
+  }
+]

@@ -1,0 +1,38 @@
+{
+ "commands": [
+  {
+   "command": "occurrence.move",
+   "params": {
+    "occurrence": "board:1",
+    "translate": [
+     0,
+     0,
+     500
+    ],
+    "move_grounded": true
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "case lid",
+     "REF SMA bulkhead",
+     "REF pigtail coil"
+    ],
+    "translate": [
+     0,
+     0,
+     500
+    ]
+   }
+  },
+  {
+   "command": "browser.visibility",
+   "params": {
+    "visible": false,
+    "folder": "sketches"
+   }
+  }
+ ]
+}

@@ -82,7 +82,7 @@ OFF_BOARD = 10 ** 6   # sentinel cost: this spot is not a spot
 UNLABELLED = ("H", "J", "TP", "LOGO")
 # Refs printed inside the part's own outline rather than beside it: the
 # buck module, whose outline is big enough to read as a box with a name.
-INSIDE = ()
+INSIDE = ("SN65HVD230",)   # U1: between its pin rows, under the GPS board where room is short
 
 
 def mm(v):

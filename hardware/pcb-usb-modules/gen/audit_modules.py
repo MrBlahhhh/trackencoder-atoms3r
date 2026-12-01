@@ -21,7 +21,8 @@ SOIC and SOT-23 below).
 Also checked, the other two places a swap hides:
   - the footprint's silk name nearest each pad is that pad's name
   - include/pins.h drives the same Atom pins the copper reaches
-  - the two screw terminals' pads, left to right as the wires go in
+  - the screw terminal's pads, left to right as the wires go in
+  - the seven drilled pads: one per net, each with its name printed beside it
   - +5V, the Atom's USB VBUS coming out of its 5V pin, reaches a test pad and
     nothing else (this board has no power input and feeds nothing from 5 V)
 
@@ -77,7 +78,6 @@ GPS_NETS = {"V": "+3V3", "G": "GND", "T": "GPS_TXD", "R": "GPS_RXD", "P": "GPS_P
 # entries toward the bottom edge: what the silk beside each screw says.
 TERMINALS = {
     "CAN bus": ["CANH", "CANL", "GND"],
-    "Spare":   ["+3V3", "SPARE_G39", "GND"],
 }
 
 # Parts whose pad numbers are the physical pins, from their datasheets.
@@ -240,6 +240,38 @@ def audit_5v(rep, board):
         rep.fail("nets the USB board should not have: %s" % ", ".join(stale))
 
 
+# The drilled pads, and the name printed at each. 3V3, GND and G39 are what is
+# left of rev A's spare terminal J4, so all three must be there to solder to.
+PADS = {"+5V": "5V", "+3V3": "3V3", "GND": "GND", "CANH": "CANH", "CANL": "CANL",
+        "SPARE_G39": "G39", "GPS_PPS": "PPS"}
+
+
+def audit_pads(rep, board):
+    print("\nDrilled pads  (one per net, the nearest silk text is its name)")
+    texts = [(ToMM(d.GetPosition().x), ToMM(d.GetPosition().y), d.GetText())
+             for d in board.GetDrawings()
+             if isinstance(d, pcbnew.PCB_TEXT) and d.GetLayer() == pcbnew.F_SilkS]
+    pads = {}
+    for fp in board.GetFootprints():
+        if fp.GetReference().startswith("TP"):
+            for pad in fp.Pads():
+                pads.setdefault(pad.GetNetname(), []).append((fp.GetReference(), pad))
+    for net, name in PADS.items():
+        got = pads.get(net, [])
+        if len(got) != 1:
+            rep.fail("%d drilled pads on %s, want 1" % (len(got), net))
+            continue
+        ref, pad = got[0]
+        x, y = ToMM(pad.GetPosition().x), ToMM(pad.GetPosition().y)
+        near = min(texts, key=lambda t: math.hypot(t[0] - x, t[1] - y))
+        dist = math.hypot(near[0] - x, near[1] - y)
+        rep.check("%s on %s, drill %.1f, label %.1f mm away" % (ref, net, ToMM(pad.GetDrillSize().x), dist),
+                  near[2] if dist < 3.0 else "no label", name)
+    extra = sorted(set(pads) - set(PADS))
+    if extra:
+        rep.fail("drilled pads on nets with no entry in PADS: %s" % ", ".join(extra))
+
+
 def audit_datasheet(rep, fp, value):
     ref = fp.GetReference()
     print("\n%s %s  (pad number = pin, datasheet)" % (ref, value))
@@ -314,6 +346,7 @@ def main():
             rep.fail("%s is not on the board" % want)
     audit_firmware(rep, atom_nets)
     audit_5v(rep, board)
+    audit_pads(rep, board)
 
     print("\n%d checks failed" % len(rep.failures))
     for f in rep.failures:

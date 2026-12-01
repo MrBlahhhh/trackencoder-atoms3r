@@ -1,0 +1,7253 @@
+[
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Base outline",
+    "projected": null,
+    "sketch": 1,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "a3"
+      ],
+      "dimensions": [],
+      "points": [
+        "a3.center",
+        "a3.start",
+        "a3.end"
+      ]
+    },
+    "curves": [
+      "a3"
+    ],
+    "sketch": {
+      "dof": 15,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5"
+    ],
+    "created": {
+      "constraints": [
+        "k5"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 17,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k6"
+      ],
+      "curves": [
+        "a4"
+      ],
+      "dimensions": [],
+      "points": [
+        "a4.center",
+        "a4.start",
+        "a4.end"
+      ]
+    },
+    "curves": [
+      "a4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k7",
+      "k8"
+    ],
+    "created": {
+      "constraints": [
+        "k7",
+        "k8"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 8,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 1
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "case base"
+    ],
+    "feature": 2,
+    "ms": 85.714037,
+    "name": "Base block",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 3,
+    "ms": 773.864436,
+    "name": "Base foot chamfer",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 4,
+    "ms": 1030.641928,
+    "name": "Base rim chamfer outside",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Cavity outline",
+    "projected": null,
+    "sketch": 5,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "a3"
+      ],
+      "dimensions": [],
+      "points": [
+        "a3.center",
+        "a3.start",
+        "a3.end"
+      ]
+    },
+    "curves": [
+      "a3"
+    ],
+    "sketch": {
+      "dof": 15,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5"
+    ],
+    "created": {
+      "constraints": [
+        "k5"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 17,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k6"
+      ],
+      "curves": [
+        "a4"
+      ],
+      "dimensions": [],
+      "points": [
+        "a4.center",
+        "a4.start",
+        "a4.end"
+      ]
+    },
+    "curves": [
+      "a4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k7",
+      "k8"
+    ],
+    "created": {
+      "constraints": [
+        "k7",
+        "k8"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 8,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 5
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 6,
+    "ms": 326.14988900000003,
+    "name": "Cavity",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 7,
+    "ms": 1770.73374,
+    "name": "Base rim chamfer inside",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 8,
+    "ms": 150.319644,
+    "name": "Standoff H1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 9,
+    "ms": 144.417122,
+    "name": "Peg H1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 10,
+    "ms": 646.2846119999999,
+    "name": "Peg chamfer H1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 11,
+    "ms": 249.789552,
+    "name": "Standoff H2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 12,
+    "ms": 533.943299,
+    "name": "Peg H2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 13,
+    "ms": 857.5280779999999,
+    "name": "Peg chamfer H2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 14,
+    "ms": 259.393588,
+    "name": "Standoff H3",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 15,
+    "ms": 254.483205,
+    "name": "Peg H3",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 16,
+    "ms": 385.311823,
+    "name": "Peg chamfer H3",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 17,
+    "ms": 211.106788,
+    "name": "Atom support pad",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Ear left outline",
+    "projected": null,
+    "sketch": 18,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 9,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3",
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k3",
+        "k4"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 9,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5"
+    ],
+    "created": {
+      "constraints": [
+        "k5"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k6",
+      "k7",
+      "k8"
+    ],
+    "created": {
+      "constraints": [
+        "k6",
+        "k7",
+        "k8"
+      ],
+      "curves": [
+        "a3"
+      ],
+      "dimensions": [],
+      "points": [
+        "a3.center",
+        "a3.start",
+        "a3.end"
+      ]
+    },
+    "curves": [
+      "a3"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 6,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 2,
+    "sketch": 18
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 19,
+    "ms": 287.73800700000004,
+    "name": "Ear left",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Ear right outline",
+    "projected": null,
+    "sketch": 20,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 9,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3",
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k3",
+        "k4"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 9,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5"
+    ],
+    "created": {
+      "constraints": [
+        "k5"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k6",
+      "k7",
+      "k8"
+    ],
+    "created": {
+      "constraints": [
+        "k6",
+        "k7",
+        "k8"
+      ],
+      "curves": [
+        "a3"
+      ],
+      "dimensions": [],
+      "points": [
+        "a3.center",
+        "a3.start",
+        "a3.end"
+      ]
+    },
+    "curves": [
+      "a3"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 6,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 2,
+    "sketch": 20
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 21,
+    "ms": 366.68779,
+    "name": "Ear right",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Tie tab outline",
+    "projected": null,
+    "sketch": 22,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 14,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5",
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k5",
+        "k6"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 14,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a3"
+      ],
+      "dimensions": [],
+      "points": [
+        "a3.center",
+        "a3.start",
+        "a3.end"
+      ]
+    },
+    "curves": [
+      "a3"
+    ],
+    "sketch": {
+      "dof": 19,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k7"
+    ],
+    "created": {
+      "constraints": [
+        "k7"
+      ],
+      "curves": [
+        "l5"
+      ],
+      "dimensions": [],
+      "points": [
+        "l5.start",
+        "l5.end"
+      ]
+    },
+    "curves": [
+      "l5"
+    ],
+    "sketch": {
+      "dof": 21,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k8"
+    ],
+    "created": {
+      "constraints": [
+        "k8"
+      ],
+      "curves": [
+        "a4"
+      ],
+      "dimensions": [],
+      "points": [
+        "a4.center",
+        "a4.start",
+        "a4.end"
+      ]
+    },
+    "curves": [
+      "a4"
+    ],
+    "sketch": {
+      "dof": 24,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k9"
+    ],
+    "created": {
+      "constraints": [
+        "k9"
+      ],
+      "curves": [
+        "l6"
+      ],
+      "dimensions": [],
+      "points": [
+        "l6.start",
+        "l6.end"
+      ]
+    },
+    "curves": [
+      "l6"
+    ],
+    "sketch": {
+      "dof": 26,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k10"
+    ],
+    "created": {
+      "constraints": [
+        "k10"
+      ],
+      "curves": [
+        "a5"
+      ],
+      "dimensions": [],
+      "points": [
+        "a5.center",
+        "a5.start",
+        "a5.end"
+      ]
+    },
+    "curves": [
+      "a5"
+    ],
+    "sketch": {
+      "dof": 29,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k11"
+    ],
+    "created": {
+      "constraints": [
+        "k11"
+      ],
+      "curves": [
+        "l7"
+      ],
+      "dimensions": [],
+      "points": [
+        "l7.start",
+        "l7.end"
+      ]
+    },
+    "curves": [
+      "l7"
+    ],
+    "sketch": {
+      "dof": 31,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k12"
+    ],
+    "created": {
+      "constraints": [
+        "k12"
+      ],
+      "curves": [
+        "a6"
+      ],
+      "dimensions": [],
+      "points": [
+        "a6.center",
+        "a6.start",
+        "a6.end"
+      ]
+    },
+    "curves": [
+      "a6"
+    ],
+    "sketch": {
+      "dof": 34,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k13",
+      "k14"
+    ],
+    "created": {
+      "constraints": [
+        "k13",
+        "k14"
+      ],
+      "curves": [
+        "l8"
+      ],
+      "dimensions": [],
+      "points": [
+        "l8.start",
+        "l8.end"
+      ]
+    },
+    "curves": [
+      "l8"
+    ],
+    "sketch": {
+      "dof": 34,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a7"
+      ],
+      "dimensions": [],
+      "points": [
+        "a7.center",
+        "a7.start",
+        "a7.end"
+      ]
+    },
+    "curves": [
+      "a7"
+    ],
+    "sketch": {
+      "dof": 39,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k15"
+    ],
+    "created": {
+      "constraints": [
+        "k15"
+      ],
+      "curves": [
+        "l9"
+      ],
+      "dimensions": [],
+      "points": [
+        "l9.start",
+        "l9.end"
+      ]
+    },
+    "curves": [
+      "l9"
+    ],
+    "sketch": {
+      "dof": 41,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k16"
+    ],
+    "created": {
+      "constraints": [
+        "k16"
+      ],
+      "curves": [
+        "a8"
+      ],
+      "dimensions": [],
+      "points": [
+        "a8.center",
+        "a8.start",
+        "a8.end"
+      ]
+    },
+    "curves": [
+      "a8"
+    ],
+    "sketch": {
+      "dof": 44,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k17"
+    ],
+    "created": {
+      "constraints": [
+        "k17"
+      ],
+      "curves": [
+        "l10"
+      ],
+      "dimensions": [],
+      "points": [
+        "l10.start",
+        "l10.end"
+      ]
+    },
+    "curves": [
+      "l10"
+    ],
+    "sketch": {
+      "dof": 46,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k18"
+    ],
+    "created": {
+      "constraints": [
+        "k18"
+      ],
+      "curves": [
+        "a9"
+      ],
+      "dimensions": [],
+      "points": [
+        "a9.center",
+        "a9.start",
+        "a9.end"
+      ]
+    },
+    "curves": [
+      "a9"
+    ],
+    "sketch": {
+      "dof": 49,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k19"
+    ],
+    "created": {
+      "constraints": [
+        "k19"
+      ],
+      "curves": [
+        "l11"
+      ],
+      "dimensions": [],
+      "points": [
+        "l11.start",
+        "l11.end"
+      ]
+    },
+    "curves": [
+      "l11"
+    ],
+    "sketch": {
+      "dof": 51,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k20"
+    ],
+    "created": {
+      "constraints": [
+        "k20"
+      ],
+      "curves": [
+        "a10"
+      ],
+      "dimensions": [],
+      "points": [
+        "a10.center",
+        "a10.start",
+        "a10.end"
+      ]
+    },
+    "curves": [
+      "a10"
+    ],
+    "sketch": {
+      "dof": 54,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k21",
+      "k22"
+    ],
+    "created": {
+      "constraints": [
+        "k21",
+        "k22"
+      ],
+      "curves": [
+        "l12"
+      ],
+      "dimensions": [],
+      "points": [
+        "l12.start",
+        "l12.end"
+      ]
+    },
+    "curves": [
+      "l12"
+    ],
+    "sketch": {
+      "dof": 54,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 22,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 3,
+    "sketch": 22
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 23,
+    "ms": 910.6294409999999,
+    "name": "Tie tab",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Notch USB outline",
+    "projected": null,
+    "sketch": 24,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 9,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 14,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5",
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k5",
+        "k6"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 14,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 6,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 24
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 25,
+    "ms": 630.219967,
+    "name": "Notch USB",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Notch CAN outline",
+    "projected": null,
+    "sketch": 26,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 9,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 14,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5",
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k5",
+        "k6"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 14,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 6,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 26
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 27,
+    "ms": 842.607181,
+    "name": "Notch CAN",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Groove C1 outline",
+    "projected": null,
+    "sketch": 28,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 6,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3",
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k3",
+        "k4"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 4,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 28
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 29,
+    "ms": 330.156229,
+    "name": "Groove C1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Groove C2 outline",
+    "projected": null,
+    "sketch": 30,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 6,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3",
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k3",
+        "k4"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 4,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 30
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 31,
+    "ms": 436.733242,
+    "name": "Groove C2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Groove T1 outline",
+    "projected": null,
+    "sketch": 32,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 6,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3",
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k3",
+        "k4"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 4,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 32
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 33,
+    "ms": 332.28424099999995,
+    "name": "Groove T1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Groove T2 outline",
+    "projected": null,
+    "sketch": 34,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 6,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3",
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k3",
+        "k4"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 4,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 34
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 35,
+    "ms": 203.542477,
+    "name": "Groove T2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 36,
+    "ms": 352.31005,
+    "name": "Pry slot left",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 37,
+    "ms": 444.701939,
+    "name": "Pry slot right",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "SMA D-hole outline",
+    "projected": null,
+    "sketch": 38,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1",
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k1",
+        "k2"
+      ],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 2,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 38
+  },
+  {
+    "bodies": [
+      "case base"
+    ],
+    "changed_bodies": [
+      "case base"
+    ],
+    "created_bodies": [],
+    "feature": 39,
+    "ms": 509.901962,
+    "name": "SMA D-hole",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Lid outline",
+    "projected": null,
+    "sketch": 40,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "a3"
+      ],
+      "dimensions": [],
+      "points": [
+        "a3.center",
+        "a3.start",
+        "a3.end"
+      ]
+    },
+    "curves": [
+      "a3"
+    ],
+    "sketch": {
+      "dof": 15,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5"
+    ],
+    "created": {
+      "constraints": [
+        "k5"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 17,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k6"
+      ],
+      "curves": [
+        "a4"
+      ],
+      "dimensions": [],
+      "points": [
+        "a4.center",
+        "a4.start",
+        "a4.end"
+      ]
+    },
+    "curves": [
+      "a4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k7",
+      "k8"
+    ],
+    "created": {
+      "constraints": [
+        "k7",
+        "k8"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 8,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 40
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "case lid"
+    ],
+    "feature": 41,
+    "ms": 117.333221,
+    "name": "Lid plate",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 42,
+    "ms": 693.932192,
+    "name": "Lid top chamfer",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 43,
+    "ms": 955.11526,
+    "name": "Lid seam chamfer",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Window outline",
+    "projected": null,
+    "sketch": 44,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "a3"
+      ],
+      "dimensions": [],
+      "points": [
+        "a3.center",
+        "a3.start",
+        "a3.end"
+      ]
+    },
+    "curves": [
+      "a3"
+    ],
+    "sketch": {
+      "dof": 15,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5"
+    ],
+    "created": {
+      "constraints": [
+        "k5"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 17,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k6"
+      ],
+      "curves": [
+        "a4"
+      ],
+      "dimensions": [],
+      "points": [
+        "a4.center",
+        "a4.start",
+        "a4.end"
+      ]
+    },
+    "curves": [
+      "a4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k7",
+      "k8"
+    ],
+    "created": {
+      "constraints": [
+        "k7",
+        "k8"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 8,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 44
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 45,
+    "ms": 990.510517,
+    "name": "Atom window",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 46,
+    "ms": 1220.6050369999998,
+    "name": "Window chamfer",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 47,
+    "ms": 241.037451,
+    "name": "Clamp post H1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 48,
+    "ms": 293.60365,
+    "name": "Post root round H1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 49,
+    "ms": 211.896514,
+    "name": "Peg socket H1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 50,
+    "ms": 586.13085,
+    "name": "Socket chamfer H1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 51,
+    "ms": 266.516082,
+    "name": "Clamp post H2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 52,
+    "ms": 279.71196100000003,
+    "name": "Post root round H2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 53,
+    "ms": 286.676596,
+    "name": "Peg socket H2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 54,
+    "ms": 737.899058,
+    "name": "Socket chamfer H2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 55,
+    "ms": 334.523603,
+    "name": "Clamp post H3",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 56,
+    "ms": 495.608983,
+    "name": "Post root round H3",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 57,
+    "ms": 731.3970509999999,
+    "name": "Peg socket H3",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 58,
+    "ms": 1027.9410209999999,
+    "name": "Socket chamfer H3",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Tongue outline",
+    "projected": null,
+    "sketch": 59,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a1"
+      ],
+      "dimensions": [],
+      "points": [
+        "a1.center",
+        "a1.start",
+        "a1.end"
+      ]
+    },
+    "curves": [
+      "a1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 7,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "a2"
+      ],
+      "dimensions": [],
+      "points": [
+        "a2.center",
+        "a2.start",
+        "a2.end"
+      ]
+    },
+    "curves": [
+      "a2"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "a3"
+      ],
+      "dimensions": [],
+      "points": [
+        "a3.center",
+        "a3.start",
+        "a3.end"
+      ]
+    },
+    "curves": [
+      "a3"
+    ],
+    "sketch": {
+      "dof": 15,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5"
+    ],
+    "created": {
+      "constraints": [
+        "k5"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 17,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k6"
+      ],
+      "curves": [
+        "a4"
+      ],
+      "dimensions": [],
+      "points": [
+        "a4.center",
+        "a4.start",
+        "a4.end"
+      ]
+    },
+    "curves": [
+      "a4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k7",
+      "k8"
+    ],
+    "created": {
+      "constraints": [
+        "k7",
+        "k8"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 20,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "a5"
+      ],
+      "dimensions": [],
+      "points": [
+        "a5.center",
+        "a5.start",
+        "a5.end"
+      ]
+    },
+    "curves": [
+      "a5"
+    ],
+    "sketch": {
+      "dof": 25,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k9"
+    ],
+    "created": {
+      "constraints": [
+        "k9"
+      ],
+      "curves": [
+        "l5"
+      ],
+      "dimensions": [],
+      "points": [
+        "l5.start",
+        "l5.end"
+      ]
+    },
+    "curves": [
+      "l5"
+    ],
+    "sketch": {
+      "dof": 27,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k10"
+    ],
+    "created": {
+      "constraints": [
+        "k10"
+      ],
+      "curves": [
+        "a6"
+      ],
+      "dimensions": [],
+      "points": [
+        "a6.center",
+        "a6.start",
+        "a6.end"
+      ]
+    },
+    "curves": [
+      "a6"
+    ],
+    "sketch": {
+      "dof": 30,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k11"
+    ],
+    "created": {
+      "constraints": [
+        "k11"
+      ],
+      "curves": [
+        "l6"
+      ],
+      "dimensions": [],
+      "points": [
+        "l6.start",
+        "l6.end"
+      ]
+    },
+    "curves": [
+      "l6"
+    ],
+    "sketch": {
+      "dof": 32,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k12"
+    ],
+    "created": {
+      "constraints": [
+        "k12"
+      ],
+      "curves": [
+        "a7"
+      ],
+      "dimensions": [],
+      "points": [
+        "a7.center",
+        "a7.start",
+        "a7.end"
+      ]
+    },
+    "curves": [
+      "a7"
+    ],
+    "sketch": {
+      "dof": 35,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k13"
+    ],
+    "created": {
+      "constraints": [
+        "k13"
+      ],
+      "curves": [
+        "l7"
+      ],
+      "dimensions": [],
+      "points": [
+        "l7.start",
+        "l7.end"
+      ]
+    },
+    "curves": [
+      "l7"
+    ],
+    "sketch": {
+      "dof": 37,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k14"
+    ],
+    "created": {
+      "constraints": [
+        "k14"
+      ],
+      "curves": [
+        "a8"
+      ],
+      "dimensions": [],
+      "points": [
+        "a8.center",
+        "a8.start",
+        "a8.end"
+      ]
+    },
+    "curves": [
+      "a8"
+    ],
+    "sketch": {
+      "dof": 40,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k15",
+      "k16"
+    ],
+    "created": {
+      "constraints": [
+        "k15",
+        "k16"
+      ],
+      "curves": [
+        "l8"
+      ],
+      "dimensions": [],
+      "points": [
+        "l8.start",
+        "l8.end"
+      ]
+    },
+    "curves": [
+      "l8"
+    ],
+    "sketch": {
+      "dof": 40,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 16,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 2,
+    "sketch": 59
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 60,
+    "ms": 1576.213536,
+    "name": "Tongue",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 61,
+    "ms": 1803.323803,
+    "name": "Tongue lead-in",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 62,
+    "ms": 691.4417430000001,
+    "name": "Tongue relief Atom",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 63,
+    "ms": 683.297775,
+    "name": "Tongue relief GPS",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 64,
+    "ms": 255.69102300000003,
+    "name": "Tongue relief USB",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 65,
+    "ms": 457.34828799999997,
+    "name": "Filler USB",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 66,
+    "ms": 418.59510900000004,
+    "name": "Filler CAN",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 67,
+    "ms": 699.9710230000001,
+    "name": "Arm gap C1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 68,
+    "ms": 405.86022199999996,
+    "name": "Arm C1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Hook C1 outline",
+    "projected": null,
+    "sketch": 69,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 6,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "l5"
+      ],
+      "dimensions": [],
+      "points": [
+        "l5.start",
+        "l5.end"
+      ]
+    },
+    "curves": [
+      "l5"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5",
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k5",
+        "k6"
+      ],
+      "curves": [
+        "l6"
+      ],
+      "dimensions": [],
+      "points": [
+        "l6.start",
+        "l6.end"
+      ]
+    },
+    "curves": [
+      "l6"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 6,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 69
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 70,
+    "ms": 505.72017000000005,
+    "name": "Hook C1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 71,
+    "ms": 540.83723,
+    "name": "Arm root round C1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 72,
+    "ms": 598.161261,
+    "name": "Arm gap C2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 73,
+    "ms": 583.308773,
+    "name": "Arm C2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Hook C2 outline",
+    "projected": null,
+    "sketch": 74,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 6,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "l5"
+      ],
+      "dimensions": [],
+      "points": [
+        "l5.start",
+        "l5.end"
+      ]
+    },
+    "curves": [
+      "l5"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5",
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k5",
+        "k6"
+      ],
+      "curves": [
+        "l6"
+      ],
+      "dimensions": [],
+      "points": [
+        "l6.start",
+        "l6.end"
+      ]
+    },
+    "curves": [
+      "l6"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 6,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 74
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 75,
+    "ms": 353.714972,
+    "name": "Hook C2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 76,
+    "ms": 1154.169403,
+    "name": "Arm root round C2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 77,
+    "ms": 590.341056,
+    "name": "Arm gap T1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 78,
+    "ms": 517.981559,
+    "name": "Arm T1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Hook T1 outline",
+    "projected": null,
+    "sketch": 79,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 6,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "l5"
+      ],
+      "dimensions": [],
+      "points": [
+        "l5.start",
+        "l5.end"
+      ]
+    },
+    "curves": [
+      "l5"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5",
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k5",
+        "k6"
+      ],
+      "curves": [
+        "l6"
+      ],
+      "dimensions": [],
+      "points": [
+        "l6.start",
+        "l6.end"
+      ]
+    },
+    "curves": [
+      "l6"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 6,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 79
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 80,
+    "ms": 600.897335,
+    "name": "Hook T1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 81,
+    "ms": 1078.4005269999998,
+    "name": "Arm root round T1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 82,
+    "ms": 465.39086499999996,
+    "name": "Arm gap T2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 83,
+    "ms": 617.562437,
+    "name": "Arm T2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Hook T2 outline",
+    "projected": null,
+    "sketch": 84,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1"
+      ],
+      "dimensions": [],
+      "points": [
+        "l1.start",
+        "l1.end"
+      ]
+    },
+    "curves": [
+      "l1"
+    ],
+    "sketch": {
+      "dof": 4,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k1"
+    ],
+    "created": {
+      "constraints": [
+        "k1"
+      ],
+      "curves": [
+        "l2"
+      ],
+      "dimensions": [],
+      "points": [
+        "l2.start",
+        "l2.end"
+      ]
+    },
+    "curves": [
+      "l2"
+    ],
+    "sketch": {
+      "dof": 6,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "l3"
+      ],
+      "dimensions": [],
+      "points": [
+        "l3.start",
+        "l3.end"
+      ]
+    },
+    "curves": [
+      "l3"
+    ],
+    "sketch": {
+      "dof": 8,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k3"
+    ],
+    "created": {
+      "constraints": [
+        "k3"
+      ],
+      "curves": [
+        "l4"
+      ],
+      "dimensions": [],
+      "points": [
+        "l4.start",
+        "l4.end"
+      ]
+    },
+    "curves": [
+      "l4"
+    ],
+    "sketch": {
+      "dof": 10,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k4"
+    ],
+    "created": {
+      "constraints": [
+        "k4"
+      ],
+      "curves": [
+        "l5"
+      ],
+      "dimensions": [],
+      "points": [
+        "l5.start",
+        "l5.end"
+      ]
+    },
+    "curves": [
+      "l5"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "constraints": [
+      "k5",
+      "k6"
+    ],
+    "created": {
+      "constraints": [
+        "k5",
+        "k6"
+      ],
+      "curves": [
+        "l6"
+      ],
+      "dimensions": [],
+      "points": [
+        "l6.start",
+        "l6.end"
+      ]
+    },
+    "curves": [
+      "l6"
+    ],
+    "sketch": {
+      "dof": 12,
+      "solved": true
+    }
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "result": {
+      "changed": 6,
+      "fixed": true
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 84
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 85,
+    "ms": 473.375752,
+    "name": "Hook T2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 86,
+    "ms": 1350.3569360000001,
+    "name": "Arm root round T2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "frame": "world",
+    "name": "Deboss text",
+    "projected": null,
+    "sketch": 87,
+    "sketching_view": 1
+  },
+  {
+    "created": {
+      "constraints": [],
+      "curves": [
+        "l1",
+        "l2",
+        "l3",
+        "l4",
+        "l5",
+        "l6",
+        "l7",
+        "l8",
+        "n1",
+        "n2",
+        "n3",
+        "n4",
+        "l9",
+        "l10",
+        "l11",
+        "l12",
+        "l13",
+        "l14",
+        "l15",
+        "n5",
+        "n6",
+        "n7",
+        "n8",
+        "n9",
+        "n10",
+        "l16",
+        "l17",
+        "l18",
+        "n11",
+        "n12",
+        "l19",
+        "l20",
+        "l21",
+        "l22",
+        "l23",
+        "l24",
+        "l25",
+        "l26",
+        "l27",
+        "l28",
+        "l29",
+        "l30",
+        "n13",
+        "n14",
+        "n15",
+        "n16",
+        "n17",
+        "n18",
+        "n19",
+        "n20",
+        "l31",
+        "n21",
+        "n22",
+        "n23",
+        "n24",
+        "n25",
+        "n26",
+        "n27",
+        "n28",
+        "l32",
+        "l33",
+        "l34",
+        "l35",
+        "l36",
+        "l37",
+        "l38",
+        "l39",
+        "l40",
+        "l41",
+        "l42",
+        "l43",
+        "l44",
+        "l45",
+        "l46",
+        "l47",
+        "l48",
+        "l49",
+        "l50",
+        "l51",
+        "l52",
+        "l53",
+        "l54",
+        "l55",
+        "l56",
+        "l57",
+        "l58",
+        "l59",
+        "l60",
+        "l61",
+        "l62",
+        "l63",
+        "l64",
+        "l65",
+        "n29",
+        "n30",
+        "n31",
+        "n32",
+        "n33",
+        "n34",
+        "n35",
+        "n36",
+        "l66",
+        "n37",
+        "n38",
+        "n39",
+        "n40",
+        "n41",
+        "n42",
+        "n43",
+        "n44",
+        "l67",
+        "n45",
+        "n46",
+        "n47",
+        "n48",
+        "n49",
+        "n50",
+        "n51",
+        "n52",
+        "n53",
+        "n54",
+        "n55",
+        "n56",
+        "n57",
+        "n58",
+        "n59",
+        "n60",
+        "l68",
+        "l69",
+        "n61",
+        "n62",
+        "n63",
+        "n64",
+        "l70",
+        "l71",
+        "n65",
+        "n66",
+        "n67",
+        "n68",
+        "n69",
+        "n70",
+        "n71",
+        "n72",
+        "l72",
+        "l73",
+        "l74",
+        "l75",
+        "l76",
+        "l77",
+        "l78",
+        "l79",
+        "l80",
+        "l81",
+        "l82",
+        "l83",
+        "l84",
+        "l85",
+        "n73",
+        "n74",
+        "n75",
+        "n76",
+        "l86",
+        "l87",
+        "l88",
+        "l89",
+        "l90",
+        "l91",
+        "l92",
+        "n77",
+        "n78",
+        "n79",
+        "n80",
+        "n81",
+        "n82",
+        "l93",
+        "l94",
+        "l95",
+        "n83",
+        "n84",
+        "l96"
+      ],
+      "dimensions": [],
+      "points": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p14",
+        "p15",
+        "p16",
+        "p17",
+        "p18",
+        "p19",
+        "p20",
+        "p21",
+        "p22",
+        "p23",
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34",
+        "p35",
+        "p36",
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42",
+        "p43",
+        "p44",
+        "p45",
+        "p46",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63",
+        "p64",
+        "p65",
+        "p66",
+        "p67",
+        "p68",
+        "p69",
+        "p70",
+        "p71",
+        "p72",
+        "p73",
+        "p74",
+        "p75",
+        "p76",
+        "p77",
+        "p78",
+        "p79",
+        "p80",
+        "p81",
+        "p82",
+        "p83",
+        "p84",
+        "p85",
+        "p86",
+        "p87",
+        "p88",
+        "p89",
+        "p90",
+        "p91",
+        "p92",
+        "p93",
+        "p94",
+        "p95",
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101",
+        "p102",
+        "p103",
+        "p104",
+        "p105",
+        "p106",
+        "p107",
+        "p108",
+        "p109",
+        "p110",
+        "p111",
+        "p112",
+        "p113",
+        "p114",
+        "p115",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120",
+        "p121",
+        "p122",
+        "p123",
+        "p124",
+        "p125",
+        "p126",
+        "p127",
+        "p128",
+        "p129",
+        "p130",
+        "p131",
+        "p132",
+        "p133",
+        "p134",
+        "p135",
+        "p136",
+        "p137",
+        "p138",
+        "p139",
+        "p140",
+        "p141",
+        "p142",
+        "p143",
+        "p144",
+        "p145",
+        "p146",
+        "p147",
+        "p148",
+        "p149",
+        "p150",
+        "p151",
+        "p152",
+        "p153",
+        "p154",
+        "p155",
+        "p156",
+        "p157",
+        "p158",
+        "p159",
+        "p160",
+        "p161",
+        "p162",
+        "p163",
+        "p164",
+        "p165",
+        "p166",
+        "p167",
+        "p168",
+        "p169",
+        "p170",
+        "p171",
+        "p172",
+        "p173",
+        "p174",
+        "p175",
+        "p176",
+        "p177",
+        "p178",
+        "p179",
+        "p180",
+        "p181",
+        "p182",
+        "p183",
+        "p184",
+        "p185",
+        "p186",
+        "p187",
+        "p188",
+        "p189",
+        "p190",
+        "p191",
+        "p192",
+        "p193",
+        "p194",
+        "p195",
+        "p196",
+        "p197",
+        "p198",
+        "p199",
+        "p200",
+        "p201",
+        "p202",
+        "p203",
+        "p204",
+        "p205",
+        "p206",
+        "p207",
+        "p208",
+        "p209",
+        "p210",
+        "p211",
+        "p212",
+        "p213",
+        "p214",
+        "p215",
+        "p216",
+        "p217",
+        "p218",
+        "p219",
+        "p220",
+        "p221",
+        "p222",
+        "p223",
+        "p224",
+        "p225",
+        "p226",
+        "p227",
+        "p228",
+        "p229",
+        "p230",
+        "p231",
+        "p232",
+        "p233",
+        "p234",
+        "p235",
+        "p236",
+        "p237",
+        "p238",
+        "p239",
+        "p240",
+        "p241",
+        "p242",
+        "p243",
+        "p244",
+        "p245",
+        "p246",
+        "p247",
+        "p248",
+        "p249",
+        "p250",
+        "p251",
+        "p252",
+        "p253",
+        "p254",
+        "p255",
+        "p256",
+        "p257",
+        "p258",
+        "p259",
+        "p260",
+        "p261",
+        "p262",
+        "p263",
+        "p264"
+      ]
+    },
+    "curves": [
+      "l1",
+      "l2",
+      "l3",
+      "l4",
+      "l5",
+      "l6",
+      "l7",
+      "l8",
+      "n1",
+      "n2",
+      "n3",
+      "n4",
+      "l9",
+      "l10",
+      "l11",
+      "l12",
+      "l13",
+      "l14",
+      "l15",
+      "n5",
+      "n6",
+      "n7",
+      "n8",
+      "n9",
+      "n10",
+      "l16",
+      "l17",
+      "l18",
+      "n11",
+      "n12",
+      "l19",
+      "l20",
+      "l21",
+      "l22",
+      "l23",
+      "l24",
+      "l25",
+      "l26",
+      "l27",
+      "l28",
+      "l29",
+      "l30",
+      "n13",
+      "n14",
+      "n15",
+      "n16",
+      "n17",
+      "n18",
+      "n19",
+      "n20",
+      "l31",
+      "n21",
+      "n22",
+      "n23",
+      "n24",
+      "n25",
+      "n26",
+      "n27",
+      "n28",
+      "l32",
+      "l33",
+      "l34",
+      "l35",
+      "l36",
+      "l37",
+      "l38",
+      "l39",
+      "l40",
+      "l41",
+      "l42",
+      "l43",
+      "l44",
+      "l45",
+      "l46",
+      "l47",
+      "l48",
+      "l49",
+      "l50",
+      "l51",
+      "l52",
+      "l53",
+      "l54",
+      "l55",
+      "l56",
+      "l57",
+      "l58",
+      "l59",
+      "l60",
+      "l61",
+      "l62",
+      "l63",
+      "l64",
+      "l65",
+      "n29",
+      "n30",
+      "n31",
+      "n32",
+      "n33",
+      "n34",
+      "n35",
+      "n36",
+      "l66",
+      "n37",
+      "n38",
+      "n39",
+      "n40",
+      "n41",
+      "n42",
+      "n43",
+      "n44",
+      "l67",
+      "n45",
+      "n46",
+      "n47",
+      "n48",
+      "n49",
+      "n50",
+      "n51",
+      "n52",
+      "n53",
+      "n54",
+      "n55",
+      "n56",
+      "n57",
+      "n58",
+      "n59",
+      "n60",
+      "l68",
+      "l69",
+      "n61",
+      "n62",
+      "n63",
+      "n64",
+      "l70",
+      "l71",
+      "n65",
+      "n66",
+      "n67",
+      "n68",
+      "n69",
+      "n70",
+      "n71",
+      "n72",
+      "l72",
+      "l73",
+      "l74",
+      "l75",
+      "l76",
+      "l77",
+      "l78",
+      "l79",
+      "l80",
+      "l81",
+      "l82",
+      "l83",
+      "l84",
+      "l85",
+      "n73",
+      "n74",
+      "n75",
+      "n76",
+      "l86",
+      "l87",
+      "l88",
+      "l89",
+      "l90",
+      "l91",
+      "l92",
+      "n77",
+      "n78",
+      "n79",
+      "n80",
+      "n81",
+      "n82",
+      "l93",
+      "l94",
+      "l95",
+      "n83",
+      "n84",
+      "l96"
+    ],
+    "guide": null,
+    "link": "j1"
+  },
+  {
+    "profiles": 17,
+    "sketch": 87
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid"
+    ],
+    "changed_bodies": [
+      "case lid"
+    ],
+    "created_bodies": [],
+    "feature": 88,
+    "ms": 9313.702856000002,
+    "name": "Deboss",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "appearance": {
+      "color": "#4a5560",
+      "name": "Custom",
+      "opacity": 1.0
+    },
+    "bodies": [
+      "case base"
+    ],
+    "components": [],
+    "faces": []
+  },
+  {
+    "appearance": {
+      "color": "#d9822b",
+      "name": "Custom",
+      "opacity": 1.0
+    },
+    "bodies": [
+      "case lid"
+    ],
+    "components": [],
+    "faces": []
+  },
+  {
+    "component": 89,
+    "grounded": true,
+    "name": "reference parts",
+    "occurrence": 90,
+    "parent": 0
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "REF SMA bulkhead"
+    ],
+    "feature": 91,
+    "ms": 21.123699,
+    "name": "REF SMA thread",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead"
+    ],
+    "changed_bodies": [
+      "REF SMA bulkhead"
+    ],
+    "created_bodies": [],
+    "feature": 92,
+    "ms": 78.860974,
+    "name": "REF SMA thread flat",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead"
+    ],
+    "changed_bodies": [
+      "REF SMA bulkhead"
+    ],
+    "created_bodies": [],
+    "feature": 93,
+    "ms": 133.260035,
+    "name": "REF SMA flange (hex envelope)",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead"
+    ],
+    "changed_bodies": [
+      "REF SMA bulkhead"
+    ],
+    "created_bodies": [],
+    "feature": 94,
+    "ms": 141.382643,
+    "name": "REF SMA body",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead"
+    ],
+    "changed_bodies": [
+      "REF SMA bulkhead"
+    ],
+    "created_bodies": [],
+    "feature": 95,
+    "ms": 109.148014,
+    "name": "REF SMA nut (hex envelope)",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead",
+      "REF pigtail coil"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "REF pigtail coil"
+    ],
+    "feature": 96,
+    "ms": 38.32111,
+    "name": "REF coil",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead",
+      "REF pigtail coil"
+    ],
+    "changed_bodies": [
+      "REF pigtail coil"
+    ],
+    "created_bodies": [],
+    "feature": 97,
+    "ms": 0.315728,
+    "name": "REF coil placement",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "appearance": {
+      "color": "#c8a030",
+      "name": "Custom",
+      "opacity": 1.0
+    },
+    "bodies": [
+      "REF SMA bulkhead"
+    ],
+    "components": [],
+    "faces": []
+  },
+  {
+    "appearance": {
+      "color": "#202020",
+      "name": "Custom",
+      "opacity": 1.0
+    },
+    "bodies": [
+      "REF pigtail coil"
+    ],
+    "components": [],
+    "faces": []
+  },
+  {
+    "active": 0
+  },
+  {
+    "bodies": [
+      "C_1206_3216Metric_box",
+      "R_0805_2012Metric_box",
+      "SOIC-8_3p9x4p9mm_P1p27mm_box",
+      "MAX-M10S_box",
+      "MAX-M10S_box (2)",
+      "MAX-M10S_box (3)",
+      "MAX-M10S_box (4)",
+      "MAX-M10S_box (5)",
+      "SOT-23_box",
+      "XY308_3P_box",
+      "XY308_3P_box (2)",
+      "XY308_3P_box (3)",
+      "XY308_3P_box (4)",
+      "AtomS3R_box",
+      "AtomS3R_box (2)",
+      "AtomS3R_box (3)",
+      "C_0805_2012Metric_box",
+      "C_0805_2012Metric_box (2)",
+      "board-mech_PCB"
+    ],
+    "component": 98,
+    "component_name": "board",
+    "content_sha256": "74759e1a8eba2939c565721c1bc57090946758b41d113b1015be3d9d6c476aa9",
+    "created_bodies": [
+      "C_1206_3216Metric_box",
+      "R_0805_2012Metric_box",
+      "SOIC-8_3p9x4p9mm_P1p27mm_box",
+      "MAX-M10S_box",
+      "MAX-M10S_box (2)",
+      "MAX-M10S_box (3)",
+      "MAX-M10S_box (4)",
+      "MAX-M10S_box (5)",
+      "SOT-23_box",
+      "XY308_3P_box",
+      "XY308_3P_box (2)",
+      "XY308_3P_box (3)",
+      "XY308_3P_box (4)",
+      "AtomS3R_box",
+      "AtomS3R_box (2)",
+      "AtomS3R_box (3)",
+      "C_0805_2012Metric_box",
+      "C_0805_2012Metric_box (2)",
+      "board-mech_PCB"
+    ],
+    "feature": 100,
+    "name": "board",
+    "occurrence": 99,
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/mech/trackencoder-usb-modules.step",
+    "system": "KiCad to STEP converter",
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        6.0,
+        1.0
+      ]
+    ],
+    "warnings": []
+  },
+  {
+    "active_sketch": null,
+    "bodies": [
+      {
+        "feature": 2,
+        "name": "case base",
+        "visible": true
+      },
+      {
+        "feature": 41,
+        "name": "case lid",
+        "visible": true
+      },
+      {
+        "feature": 91,
+        "name": "REF SMA bulkhead",
+        "visible": true
+      },
+      {
+        "feature": 96,
+        "name": "REF pigtail coil",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "C_1206_3216Metric_box",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "R_0805_2012Metric_box",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "SOIC-8_3p9x4p9mm_P1p27mm_box",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "MAX-M10S_box",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "MAX-M10S_box (2)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "MAX-M10S_box (3)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "MAX-M10S_box (4)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "MAX-M10S_box (5)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "SOT-23_box",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "XY308_3P_box",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "XY308_3P_box (2)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "XY308_3P_box (3)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "XY308_3P_box (4)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "AtomS3R_box",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "AtomS3R_box (2)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "AtomS3R_box (3)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "C_0805_2012Metric_box",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "C_0805_2012Metric_box (2)",
+        "visible": true
+      },
+      {
+        "feature": 100,
+        "name": "board-mech_PCB",
+        "visible": true
+      }
+    ],
+    "dirty": true,
+    "hidden_origin": [],
+    "marker": 96,
+    "metadata": {},
+    "name": "Untitled",
+    "params": [],
+    "path": null,
+    "redo": 0,
+    "revision": 356,
+    "selection": [],
+    "sketches": [
+      {
+        "curves": 8,
+        "dof": 0,
+        "id": 1,
+        "name": "Base outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 8,
+        "dof": 0,
+        "id": 5,
+        "name": "Cavity outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 6,
+        "dof": 0,
+        "id": 18,
+        "name": "Ear left outline",
+        "profiles": 2,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 6,
+        "dof": 0,
+        "id": 20,
+        "name": "Ear right outline",
+        "profiles": 2,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 22,
+        "dof": 0,
+        "id": 22,
+        "name": "Tie tab outline",
+        "profiles": 3,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 6,
+        "dof": 0,
+        "id": 24,
+        "name": "Notch USB outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 6,
+        "dof": 0,
+        "id": 26,
+        "name": "Notch CAN outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 4,
+        "dof": 0,
+        "id": 28,
+        "name": "Groove C1 outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 4,
+        "dof": 0,
+        "id": 30,
+        "name": "Groove C2 outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 4,
+        "dof": 0,
+        "id": 32,
+        "name": "Groove T1 outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 4,
+        "dof": 0,
+        "id": 34,
+        "name": "Groove T2 outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 2,
+        "dof": 0,
+        "id": 38,
+        "name": "SMA D-hole outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 8,
+        "dof": 0,
+        "id": 40,
+        "name": "Lid outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 8,
+        "dof": 0,
+        "id": 44,
+        "name": "Window outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 16,
+        "dof": 0,
+        "id": 59,
+        "name": "Tongue outline",
+        "profiles": 2,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 6,
+        "dof": 0,
+        "id": 69,
+        "name": "Hook C1 outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 6,
+        "dof": 0,
+        "id": 74,
+        "name": "Hook C2 outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 6,
+        "dof": 0,
+        "id": 79,
+        "name": "Hook T1 outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 6,
+        "dof": 0,
+        "id": 84,
+        "name": "Hook T2 outline",
+        "profiles": 1,
+        "status": "solved",
+        "visible": false,
+        "wires_ok": true
+      },
+      {
+        "curves": 180,
+        "dof": 0,
+        "id": 87,
+        "name": "Deboss text",
+        "profiles": 17,
+        "status": "solved",
+        "visible": true,
+        "wires_ok": true
+      }
+    ],
+    "timeline": [
+      {
+        "error": null,
+        "id": 1,
+        "ms": 0.113134,
+        "name": "Base outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 2,
+        "ms": 85.714037,
+        "name": "Base block",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 3,
+        "ms": 773.864436,
+        "name": "Base foot chamfer",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 4,
+        "ms": 1030.641928,
+        "name": "Base rim chamfer outside",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 5,
+        "ms": 0.067157,
+        "name": "Cavity outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 6,
+        "ms": 326.14988900000003,
+        "name": "Cavity",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 7,
+        "ms": 1770.73374,
+        "name": "Base rim chamfer inside",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 8,
+        "ms": 150.319644,
+        "name": "Standoff H1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 9,
+        "ms": 144.417122,
+        "name": "Peg H1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 10,
+        "ms": 646.2846119999999,
+        "name": "Peg chamfer H1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 11,
+        "ms": 249.789552,
+        "name": "Standoff H2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 12,
+        "ms": 533.943299,
+        "name": "Peg H2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 13,
+        "ms": 857.5280779999999,
+        "name": "Peg chamfer H2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 14,
+        "ms": 259.393588,
+        "name": "Standoff H3",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 15,
+        "ms": 254.483205,
+        "name": "Peg H3",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 16,
+        "ms": 385.311823,
+        "name": "Peg chamfer H3",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 17,
+        "ms": 211.106788,
+        "name": "Atom support pad",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 18,
+        "ms": 0.449401,
+        "name": "Ear left outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 19,
+        "ms": 287.73800700000004,
+        "name": "Ear left",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 20,
+        "ms": 0.078749,
+        "name": "Ear right outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 21,
+        "ms": 366.68779,
+        "name": "Ear right",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 22,
+        "ms": 0.166535,
+        "name": "Tie tab outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 23,
+        "ms": 910.6294409999999,
+        "name": "Tie tab",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 24,
+        "ms": 3.107507,
+        "name": "Notch USB outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 25,
+        "ms": 630.219967,
+        "name": "Notch USB",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 26,
+        "ms": 0.28716400000000003,
+        "name": "Notch CAN outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 27,
+        "ms": 842.607181,
+        "name": "Notch CAN",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 28,
+        "ms": 0.15906199999999998,
+        "name": "Groove C1 outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 29,
+        "ms": 330.156229,
+        "name": "Groove C1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 30,
+        "ms": 0.04702,
+        "name": "Groove C2 outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 31,
+        "ms": 436.733242,
+        "name": "Groove C2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 32,
+        "ms": 0.187625,
+        "name": "Groove T1 outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 33,
+        "ms": 332.28424099999995,
+        "name": "Groove T1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 34,
+        "ms": 0.047639999999999995,
+        "name": "Groove T2 outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 35,
+        "ms": 203.542477,
+        "name": "Groove T2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 36,
+        "ms": 352.31005,
+        "name": "Pry slot left",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 37,
+        "ms": 444.701939,
+        "name": "Pry slot right",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 38,
+        "ms": 0.082907,
+        "name": "SMA D-hole outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 39,
+        "ms": 509.901962,
+        "name": "SMA D-hole",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 40,
+        "ms": 0.38377700000000003,
+        "name": "Lid outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 41,
+        "ms": 117.333221,
+        "name": "Lid plate",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 42,
+        "ms": 693.932192,
+        "name": "Lid top chamfer",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 43,
+        "ms": 955.11526,
+        "name": "Lid seam chamfer",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 44,
+        "ms": 0.15829000000000001,
+        "name": "Window outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 45,
+        "ms": 990.510517,
+        "name": "Atom window",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 46,
+        "ms": 1220.6050369999998,
+        "name": "Window chamfer",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 47,
+        "ms": 241.037451,
+        "name": "Clamp post H1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 48,
+        "ms": 293.60365,
+        "name": "Post root round H1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "FilletFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 49,
+        "ms": 211.896514,
+        "name": "Peg socket H1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 50,
+        "ms": 586.13085,
+        "name": "Socket chamfer H1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 51,
+        "ms": 266.516082,
+        "name": "Clamp post H2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 52,
+        "ms": 279.71196100000003,
+        "name": "Post root round H2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "FilletFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 53,
+        "ms": 286.676596,
+        "name": "Peg socket H2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 54,
+        "ms": 737.899058,
+        "name": "Socket chamfer H2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 55,
+        "ms": 334.523603,
+        "name": "Clamp post H3",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 56,
+        "ms": 495.608983,
+        "name": "Post root round H3",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "FilletFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 57,
+        "ms": 731.3970509999999,
+        "name": "Peg socket H3",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 58,
+        "ms": 1027.9410209999999,
+        "name": "Socket chamfer H3",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 59,
+        "ms": 0.135767,
+        "name": "Tongue outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 60,
+        "ms": 1576.213536,
+        "name": "Tongue",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 61,
+        "ms": 1803.323803,
+        "name": "Tongue lead-in",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ChamferFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 62,
+        "ms": 691.4417430000001,
+        "name": "Tongue relief Atom",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 63,
+        "ms": 683.297775,
+        "name": "Tongue relief GPS",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 64,
+        "ms": 255.69102300000003,
+        "name": "Tongue relief USB",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 65,
+        "ms": 457.34828799999997,
+        "name": "Filler USB",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 66,
+        "ms": 418.59510900000004,
+        "name": "Filler CAN",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 67,
+        "ms": 699.9710230000001,
+        "name": "Arm gap C1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 68,
+        "ms": 405.86022199999996,
+        "name": "Arm C1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 69,
+        "ms": 0.09959900000000001,
+        "name": "Hook C1 outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 70,
+        "ms": 505.72017000000005,
+        "name": "Hook C1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 71,
+        "ms": 540.83723,
+        "name": "Arm root round C1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "FilletFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 72,
+        "ms": 598.161261,
+        "name": "Arm gap C2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 73,
+        "ms": 583.308773,
+        "name": "Arm C2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 74,
+        "ms": 0.209417,
+        "name": "Hook C2 outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 75,
+        "ms": 353.714972,
+        "name": "Hook C2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 76,
+        "ms": 1154.169403,
+        "name": "Arm root round C2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "FilletFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 77,
+        "ms": 590.341056,
+        "name": "Arm gap T1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 78,
+        "ms": 517.981559,
+        "name": "Arm T1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 79,
+        "ms": 0.059963,
+        "name": "Hook T1 outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 80,
+        "ms": 600.897335,
+        "name": "Hook T1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 81,
+        "ms": 1078.4005269999998,
+        "name": "Arm root round T1",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "FilletFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 82,
+        "ms": 465.39086499999996,
+        "name": "Arm gap T2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 83,
+        "ms": 617.562437,
+        "name": "Arm T2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 84,
+        "ms": 0.250404,
+        "name": "Hook T2 outline",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 85,
+        "ms": 473.375752,
+        "name": "Hook T2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "ExtrudeFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 86,
+        "ms": 1350.3569360000001,
+        "name": "Arm root round T2",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "FilletFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 87,
+        "ms": 22.782061,
+        "name": "Deboss text",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "Sketch",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 88,
+        "ms": 9313.702856000002,
+        "name": "Deboss",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "EmbossFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 91,
+        "ms": 21.123699,
+        "name": "REF SMA thread",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 92,
+        "ms": 78.860974,
+        "name": "REF SMA thread flat",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BoxFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 93,
+        "ms": 133.260035,
+        "name": "REF SMA flange (hex envelope)",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 94,
+        "ms": 141.382643,
+        "name": "REF SMA body",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 95,
+        "ms": 109.148014,
+        "name": "REF SMA nut (hex envelope)",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "CylinderFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 96,
+        "ms": 38.32111,
+        "name": "REF coil",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "TorusFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 97,
+        "ms": 0.315728,
+        "name": "REF coil placement",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "MoveFeature",
+        "warning": null
+      },
+      {
+        "error": null,
+        "id": 100,
+        "ms": 3.622163,
+        "name": "board",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "BaseFeature",
+        "warning": null
+      }
+    ],
+    "undo": 200,
+    "units": "mm"
+  }
+]

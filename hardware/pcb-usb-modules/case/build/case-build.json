@@ -1,0 +1,4210 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Base outline"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -2.9,
+     -32.6
+    ],
+    "end": [
+     1.1,
+     -36.6
+    ],
+    "through": [
+     -1.72843,
+     -35.42843
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      1.1,
+      -36.6
+     ],
+     [
+      37.9,
+      -36.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     37.9,
+     -36.6
+    ],
+    "end": [
+     41.9,
+     -32.6
+    ],
+    "through": [
+     40.72843,
+     -35.42843
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      41.9,
+      -32.6
+     ],
+     [
+      41.9,
+      9.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     41.9,
+     9.4
+    ],
+    "end": [
+     37.9,
+     13.4
+    ],
+    "through": [
+     40.72843,
+     12.22843
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9,
+      13.4
+     ],
+     [
+      1.1,
+      13.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     1.1,
+     13.4
+    ],
+    "end": [
+     -2.9,
+     9.4
+    ],
+    "through": [
+     -1.72843,
+     12.22843
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -2.9,
+      9.4
+     ],
+     [
+      -2.9,
+      -32.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "a1",
+     "a2",
+     "a3",
+     "a4"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 23.4,
+    "operation": "new",
+    "name": "Base block",
+    "body_name": "case base"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      19.5,
+      13.4,
+      0
+     ]
+    ],
+    "distance": 0.5,
+    "body": "case base",
+    "name": "Base foot chamfer"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      19.5,
+      13.4,
+      23.4
+     ]
+    ],
+    "distance": 0.4,
+    "body": "case base",
+    "name": "Base rim chamfer outside"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Cavity outline"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -0.5,
+     -32.6
+    ],
+    "end": [
+     1.1,
+     -34.2
+    ],
+    "through": [
+     -0.03137,
+     -33.73137
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      1.1,
+      -34.2
+     ],
+     [
+      37.9,
+      -34.2
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     37.9,
+     -34.2
+    ],
+    "end": [
+     39.5,
+     -32.6
+    ],
+    "through": [
+     39.03137,
+     -33.73137
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      -32.6
+     ],
+     [
+      39.5,
+      9.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     39.5,
+     9.4
+    ],
+    "end": [
+     37.9,
+     11.0
+    ],
+    "through": [
+     39.03137,
+     10.53137
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9,
+      11.0
+     ],
+     [
+      1.1,
+      11.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     1.1,
+     11.0
+    ],
+    "end": [
+     -0.5,
+     9.4
+    ],
+    "through": [
+     -0.03137,
+     10.53137
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -0.5,
+      9.4
+     ],
+     [
+      -0.5,
+      -32.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "a1",
+     "a2",
+     "a3",
+     "a4"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 22.4,
+    "operation": "cut",
+    "name": "Cavity",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      19.5,
+      11.0,
+      23.4
+     ]
+    ],
+    "distance": 0.6,
+    "body": "case base",
+    "name": "Base rim chamfer inside"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.5,
+    "height": 4.5,
+    "base": [
+     3.3,
+     -3.25,
+     1.5
+    ],
+    "operation": "join",
+    "name": "Standoff H1",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.8,
+    "height": 3.8,
+    "base": [
+     3.3,
+     -3.25,
+     5.0
+    ],
+    "operation": "join",
+    "name": "Peg H1",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      4.699999999999999,
+      -3.25,
+      8.799999999999999
+     ]
+    ],
+    "distance": 0.4,
+    "body": "case base",
+    "name": "Peg chamfer H1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.5,
+    "height": 4.5,
+    "base": [
+     21.7,
+     -3.25,
+     1.5
+    ],
+    "operation": "join",
+    "name": "Standoff H2",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.8,
+    "height": 3.8,
+    "base": [
+     21.7,
+     -3.25,
+     5.0
+    ],
+    "operation": "join",
+    "name": "Peg H2",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      23.099999999999998,
+      -3.25,
+      8.799999999999999
+     ]
+    ],
+    "distance": 0.4,
+    "body": "case base",
+    "name": "Peg chamfer H2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.5,
+    "height": 4.5,
+    "base": [
+     35.7,
+     -20.05,
+     1.5
+    ],
+    "operation": "join",
+    "name": "Standoff H3",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.8,
+    "height": 3.8,
+    "base": [
+     35.7,
+     -20.05,
+     5.0
+    ],
+    "operation": "join",
+    "name": "Peg H3",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      37.1,
+      -20.05,
+      8.799999999999999
+     ]
+    ],
+    "distance": 0.4,
+    "body": "case base",
+    "name": "Peg chamfer H3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.0,
+    "height": 4.5,
+    "base": [
+     12.4,
+     -19.1,
+     1.5
+    ],
+    "operation": "join",
+    "name": "Atom support pad",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Ear left outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -1.5,
+      -17.6
+     ],
+     [
+      -8.65,
+      -17.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -8.65,
+     -17.6
+    ],
+    "end": [
+     -8.65,
+     -5.6
+    ],
+    "through": [
+     -14.65,
+     -11.6
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -8.65,
+      -5.6
+     ],
+     [
+      -1.5,
+      -5.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -1.5,
+      -5.6
+     ],
+     [
+      -1.5,
+      -17.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -10.9,
+     -11.6
+    ],
+    "end": [
+     -6.4,
+     -11.6
+    ],
+    "through": [
+     -8.65,
+     -9.35
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -6.4,
+     -11.6
+    ],
+    "end": [
+     -10.9,
+     -11.6
+    ],
+    "through": [
+     -8.65,
+     -13.85
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "a1",
+     "a2",
+     "a3"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3.0,
+    "operation": "join",
+    "name": "Ear left",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Ear right outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      40.5,
+      -17.6
+     ],
+     [
+      47.65,
+      -17.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     47.65,
+     -17.6
+    ],
+    "end": [
+     47.65,
+     -5.6
+    ],
+    "through": [
+     53.65,
+     -11.6
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      47.65,
+      -5.6
+     ],
+     [
+      40.5,
+      -5.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      40.5,
+      -5.6
+     ],
+     [
+      40.5,
+      -17.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     45.4,
+     -11.6
+    ],
+    "end": [
+     49.9,
+     -11.6
+    ],
+    "through": [
+     47.65,
+     -9.35
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     49.9,
+     -11.6
+    ],
+    "end": [
+     45.4,
+     -11.6
+    ],
+    "through": [
+     47.65,
+     -13.85
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "a1",
+     "a2",
+     "a3"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3.0,
+    "operation": "join",
+    "name": "Ear right",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Tie tab outline"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     21.0,
+     -43.1
+    ],
+    "end": [
+     24.0,
+     -46.1
+    ],
+    "through": [
+     21.87868,
+     -45.22132
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      24.0,
+      -46.1
+     ],
+     [
+      35.0,
+      -46.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     35.0,
+     -46.1
+    ],
+    "end": [
+     38.0,
+     -43.1
+    ],
+    "through": [
+     37.12132,
+     -45.22132
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      38.0,
+      -43.1
+     ],
+     [
+      38.0,
+      -35.2
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      38.0,
+      -35.2
+     ],
+     [
+      21.0,
+      -35.2
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      21.0,
+      -35.2
+     ],
+     [
+      21.0,
+      -43.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     22.8,
+     -43.1
+    ],
+    "end": [
+     23.8,
+     -44.1
+    ],
+    "through": [
+     23.09289,
+     -43.80711
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      23.8,
+      -44.1
+     ],
+     [
+      24.2,
+      -44.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     24.2,
+     -44.1
+    ],
+    "end": [
+     25.2,
+     -43.1
+    ],
+    "through": [
+     24.90711,
+     -43.80711
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      25.2,
+      -43.1
+     ],
+     [
+      25.2,
+      -40.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     25.2,
+     -40.1
+    ],
+    "end": [
+     24.2,
+     -39.1
+    ],
+    "through": [
+     24.90711,
+     -39.39289
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      24.2,
+      -39.1
+     ],
+     [
+      23.8,
+      -39.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     23.8,
+     -39.1
+    ],
+    "end": [
+     22.8,
+     -40.1
+    ],
+    "through": [
+     23.09289,
+     -39.39289
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      22.8,
+      -40.1
+     ],
+     [
+      22.8,
+      -43.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     33.8,
+     -43.1
+    ],
+    "end": [
+     34.8,
+     -44.1
+    ],
+    "through": [
+     34.09289,
+     -43.80711
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      34.8,
+      -44.1
+     ],
+     [
+      35.2,
+      -44.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     35.2,
+     -44.1
+    ],
+    "end": [
+     36.2,
+     -43.1
+    ],
+    "through": [
+     35.90711,
+     -43.80711
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      36.2,
+      -43.1
+     ],
+     [
+      36.2,
+      -40.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     36.2,
+     -40.1
+    ],
+    "end": [
+     35.2,
+     -39.1
+    ],
+    "through": [
+     35.90711,
+     -39.39289
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      35.2,
+      -39.1
+     ],
+     [
+      34.8,
+      -39.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     34.8,
+     -39.1
+    ],
+    "end": [
+     33.8,
+     -40.1
+    ],
+    "through": [
+     34.09289,
+     -39.39289
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      33.8,
+      -40.1
+     ],
+     [
+      33.8,
+      -43.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12",
+     "a1",
+     "a2",
+     "a3",
+     "a4",
+     "a5",
+     "a6",
+     "a7",
+     "a8",
+     "a9",
+     "a10"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3.0,
+    "operation": "join",
+    "name": "Tie tab",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -33.7,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Notch USB outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      5.9,
+      24.4
+     ],
+     [
+      5.9,
+      15.225
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     5.9,
+     15.225
+    ],
+    "end": [
+     7.4,
+     13.725
+    ],
+    "through": [
+     6.33934,
+     14.16434
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      7.4,
+      13.725
+     ],
+     [
+      17.4,
+      13.725
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     17.4,
+     13.725
+    ],
+    "end": [
+     18.9,
+     15.225
+    ],
+    "through": [
+     18.46066,
+     14.16434
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      18.9,
+      15.225
+     ],
+     [
+      18.9,
+      24.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      18.9,
+      24.4
+     ],
+     [
+      5.9,
+      24.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "a1",
+     "a2"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3.9,
+    "operation": "cut",
+    "name": "Notch USB",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -33.7,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Notch CAN outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      25.25,
+      24.4
+     ],
+     [
+      25.25,
+      9.8
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     25.25,
+     9.8
+    ],
+    "end": [
+     26.75,
+     8.3
+    ],
+    "through": [
+     25.68934,
+     8.73934
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      26.75,
+      8.3
+     ],
+     [
+      32.27,
+      8.3
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     32.27,
+     8.3
+    ],
+    "end": [
+     33.77,
+     9.8
+    ],
+    "through": [
+     33.33066,
+     8.73934
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      33.77,
+      9.8
+     ],
+     [
+      33.77,
+      24.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      33.77,
+      24.4
+     ],
+     [
+      25.25,
+      24.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "a1",
+     "a2"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3.9,
+    "operation": "cut",
+    "name": "Notch CAN",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0.8,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Groove C1 outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.15,
+      3.9
+     ],
+     [
+      -35.1,
+      4.85
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -35.1,
+      4.85
+     ],
+     [
+      -35.1,
+      5.2
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -35.1,
+      5.2
+     ],
+     [
+      -34.15,
+      6.15
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.15,
+      6.15
+     ],
+     [
+      -34.15,
+      3.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 5.0,
+    "operation": "cut",
+    "name": "Groove C1",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      19.1,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Groove C2 outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.15,
+      3.9
+     ],
+     [
+      -35.1,
+      4.85
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -35.1,
+      4.85
+     ],
+     [
+      -35.1,
+      5.2
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -35.1,
+      5.2
+     ],
+     [
+      -34.15,
+      6.15
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.15,
+      6.15
+     ],
+     [
+      -34.15,
+      3.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6.0,
+    "operation": "cut",
+    "name": "Groove C2",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      13.5,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Groove T1 outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.95,
+      3.9
+     ],
+     [
+      11.9,
+      4.85
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.9,
+      4.85
+     ],
+     [
+      11.9,
+      5.2
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.9,
+      5.2
+     ],
+     [
+      10.95,
+      6.15
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.95,
+      6.15
+     ],
+     [
+      10.95,
+      3.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 7.0,
+    "operation": "cut",
+    "name": "Groove T1",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      30.5,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Groove T2 outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.95,
+      3.9
+     ],
+     [
+      11.9,
+      4.85
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.9,
+      4.85
+     ],
+     [
+      11.9,
+      5.2
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.9,
+      5.2
+     ],
+     [
+      10.95,
+      6.15
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.95,
+      6.15
+     ],
+     [
+      10.95,
+      3.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 7.0,
+    "operation": "cut",
+    "name": "Groove T2",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 2.2,
+    "width": 10.0,
+    "height": 2.2,
+    "corner": [
+     -3.9,
+     -16.6,
+     22.2
+    ],
+    "operation": "cut",
+    "name": "Pry slot left",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 2.2,
+    "width": 10.0,
+    "height": 2.2,
+    "corner": [
+     40.7,
+     -16.6,
+     22.2
+    ],
+    "operation": "cut",
+    "name": "Pry slot right",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      14.4,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "SMA D-hole outline"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     6.19099,
+     16.7
+    ],
+    "end": [
+     9.80901,
+     16.7
+    ],
+    "through": [
+     8.0,
+     10.75
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      9.80901,
+      16.7
+     ],
+     [
+      6.19099,
+      16.7
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "a1"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4.4,
+    "operation": "cut",
+    "name": "SMA D-hole",
+    "targets": [
+     "case base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      23.4
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Lid outline"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -2.9,
+     -32.6
+    ],
+    "end": [
+     1.1,
+     -36.6
+    ],
+    "through": [
+     -1.72843,
+     -35.42843
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      1.1,
+      -36.6
+     ],
+     [
+      37.9,
+      -36.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     37.9,
+     -36.6
+    ],
+    "end": [
+     41.9,
+     -32.6
+    ],
+    "through": [
+     40.72843,
+     -35.42843
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      41.9,
+      -32.6
+     ],
+     [
+      41.9,
+      9.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     41.9,
+     9.4
+    ],
+    "end": [
+     37.9,
+     13.4
+    ],
+    "through": [
+     40.72843,
+     12.22843
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9,
+      13.4
+     ],
+     [
+      1.1,
+      13.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     1.1,
+     13.4
+    ],
+    "end": [
+     -2.9,
+     9.4
+    ],
+    "through": [
+     -1.72843,
+     12.22843
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -2.9,
+      9.4
+     ],
+     [
+      -2.9,
+      -32.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "a1",
+     "a2",
+     "a3",
+     "a4"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.0,
+    "operation": "new",
+    "name": "Lid plate",
+    "body_name": "case lid"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      19.5,
+      13.4,
+      25.4
+     ]
+    ],
+    "distance": 1.0,
+    "body": "case lid",
+    "name": "Lid top chamfer"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      19.5,
+      13.4,
+      23.4
+     ]
+    ],
+    "distance": 0.4,
+    "body": "case lid",
+    "name": "Lid seam chamfer"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      22.4
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Window outline"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     3.4,
+     -26.6
+    ],
+    "end": [
+     4.9,
+     -28.1
+    ],
+    "through": [
+     3.83934,
+     -27.66066
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      4.9,
+      -28.1
+     ],
+     [
+      19.9,
+      -28.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     19.9,
+     -28.1
+    ],
+    "end": [
+     21.4,
+     -26.6
+    ],
+    "through": [
+     20.96066,
+     -27.66066
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      21.4,
+      -26.6
+     ],
+     [
+      21.4,
+      -11.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     21.4,
+     -11.6
+    ],
+    "end": [
+     19.9,
+     -10.1
+    ],
+    "through": [
+     20.96066,
+     -10.53934
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      19.9,
+      -10.1
+     ],
+     [
+      4.9,
+      -10.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     4.9,
+     -10.1
+    ],
+    "end": [
+     3.4,
+     -11.6
+    ],
+    "through": [
+     3.83934,
+     -10.53934
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      3.4,
+      -11.6
+     ],
+     [
+      3.4,
+      -26.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "a1",
+     "a2",
+     "a3",
+     "a4"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4.0,
+    "operation": "cut",
+    "name": "Atom window",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      12.4,
+      -10.100000000000001,
+      25.4
+     ]
+    ],
+    "distance": 1.0,
+    "body": "case lid",
+    "name": "Window chamfer"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 16.3,
+    "base": [
+     3.3,
+     -3.25,
+     7.6
+    ],
+    "operation": "join",
+    "name": "Clamp post H1",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      3.3,
+      -6.25,
+      23.4
+     ]
+    ],
+    "radius": 1.0,
+    "body": "case lid",
+    "name": "Post root round H1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 3.4,
+    "height": 3.0,
+    "base": [
+     3.3,
+     -3.25,
+     6.6
+    ],
+    "operation": "cut",
+    "name": "Peg socket H1",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      5.0,
+      -3.25,
+      7.6
+     ]
+    ],
+    "distance": 0.3,
+    "body": "case lid",
+    "name": "Socket chamfer H1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 16.3,
+    "base": [
+     21.7,
+     -3.25,
+     7.6
+    ],
+    "operation": "join",
+    "name": "Clamp post H2",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      21.7,
+      -6.25,
+      23.4
+     ]
+    ],
+    "radius": 1.0,
+    "body": "case lid",
+    "name": "Post root round H2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 3.4,
+    "height": 3.0,
+    "base": [
+     21.7,
+     -3.25,
+     6.6
+    ],
+    "operation": "cut",
+    "name": "Peg socket H2",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      23.4,
+      -3.25,
+      7.6
+     ]
+    ],
+    "distance": 0.3,
+    "body": "case lid",
+    "name": "Socket chamfer H2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 16.3,
+    "base": [
+     35.7,
+     -20.05,
+     7.6
+    ],
+    "operation": "join",
+    "name": "Clamp post H3",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      35.7,
+      -23.05,
+      23.4
+     ]
+    ],
+    "radius": 1.0,
+    "body": "case lid",
+    "name": "Post root round H3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 3.4,
+    "height": 3.0,
+    "base": [
+     35.7,
+     -20.05,
+     6.6
+    ],
+    "operation": "cut",
+    "name": "Peg socket H3",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      37.400000000000006,
+      -20.05,
+      7.6
+     ]
+    ],
+    "distance": 0.3,
+    "body": "case lid",
+    "name": "Socket chamfer H3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      20.4
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Tongue outline"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -0.3,
+     -32.6
+    ],
+    "end": [
+     1.1,
+     -34.0
+    ],
+    "through": [
+     0.11005,
+     -33.58995
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      1.1,
+      -34.0
+     ],
+     [
+      37.9,
+      -34.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     37.9,
+     -34.0
+    ],
+    "end": [
+     39.3,
+     -32.6
+    ],
+    "through": [
+     38.88995,
+     -33.58995
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.3,
+      -32.6
+     ],
+     [
+      39.3,
+      9.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     39.3,
+     9.4
+    ],
+    "end": [
+     37.9,
+     10.8
+    ],
+    "through": [
+     38.88995,
+     10.38995
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9,
+      10.8
+     ],
+     [
+      1.1,
+      10.8
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     1.1,
+     10.8
+    ],
+    "end": [
+     -0.3,
+     9.4
+    ],
+    "through": [
+     0.11005,
+     10.38995
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -0.3,
+      9.4
+     ],
+     [
+      -0.3,
+      -32.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     0.9,
+     -32.6
+    ],
+    "end": [
+     1.1,
+     -32.8
+    ],
+    "through": [
+     0.95858,
+     -32.74142
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      1.1,
+      -32.8
+     ],
+     [
+      37.9,
+      -32.8
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     37.9,
+     -32.8
+    ],
+    "end": [
+     38.1,
+     -32.6
+    ],
+    "through": [
+     38.04142,
+     -32.74142
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      38.1,
+      -32.6
+     ],
+     [
+      38.1,
+      9.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     38.1,
+     9.4
+    ],
+    "end": [
+     37.9,
+     9.6
+    ],
+    "through": [
+     38.04142,
+     9.54142
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9,
+      9.6
+     ],
+     [
+      1.1,
+      9.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     1.1,
+     9.6
+    ],
+    "end": [
+     0.9,
+     9.4
+    ],
+    "through": [
+     0.95858,
+     9.54142
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0.9,
+      9.4
+     ],
+     [
+      0.9,
+      -32.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "a1",
+     "a2",
+     "a3",
+     "a4",
+     "a5",
+     "a6",
+     "a7",
+     "a8"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3.5,
+    "operation": "join",
+    "name": "Tongue",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      19.5,
+      10.8,
+      20.4
+     ]
+    ],
+    "distance": 0.5,
+    "body": "case lid",
+    "name": "Tongue lead-in"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 2.4,
+    "width": 27.91,
+    "height": 4.0,
+    "corner": [
+     -1.0,
+     -34.01,
+     19.4
+    ],
+    "operation": "cut",
+    "name": "Tongue relief Atom",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 2.4,
+    "width": 17.4,
+    "height": 4.0,
+    "corner": [
+     37.6,
+     -17.0,
+     19.4
+    ],
+    "operation": "cut",
+    "name": "Tongue relief GPS",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 13.12,
+    "width": 1.71,
+    "height": 1.825,
+    "corner": [
+     5.89,
+     -34.01,
+     19.4
+    ],
+    "operation": "cut",
+    "name": "Tongue relief USB",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 12.7,
+    "width": 2.6,
+    "height": 2.675,
+    "corner": [
+     6.05,
+     -36.6,
+     21.225
+    ],
+    "operation": "join",
+    "name": "Filler USB",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 8.22,
+    "width": 2.6,
+    "height": 12.0,
+    "corner": [
+     25.4,
+     -36.6,
+     11.9
+    ],
+    "operation": "join",
+    "name": "Filler CAN",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 5.2,
+    "width": 1.4,
+    "height": 4.0,
+    "corner": [
+     0.7,
+     -34.1,
+     19.4
+    ],
+    "operation": "cut",
+    "name": "Arm gap C1",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 4.0,
+    "width": 1.4,
+    "height": 19.9,
+    "corner": [
+     1.3,
+     -34.0,
+     4.0
+    ],
+    "operation": "join",
+    "name": "Arm C1",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      1.3,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Hook C1 outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -33.95,
+      4.0
+     ],
+     [
+      -34.0,
+      4.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.0,
+      4.0
+     ],
+     [
+      -34.9,
+      4.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.9,
+      4.9
+     ],
+     [
+      -34.9,
+      5.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.9,
+      5.5
+     ],
+     [
+      -34.0,
+      6.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.0,
+      6.4
+     ],
+     [
+      -33.95,
+      6.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -33.95,
+      6.4
+     ],
+     [
+      -33.95,
+      4.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4.0,
+    "operation": "join",
+    "name": "Hook C1",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      3.3,
+      -32.6,
+      23.4
+     ]
+    ],
+    "radius": 1.0,
+    "body": "case lid",
+    "name": "Arm root round C1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 6.2,
+    "width": 1.4,
+    "height": 4.0,
+    "corner": [
+     19.0,
+     -34.1,
+     19.4
+    ],
+    "operation": "cut",
+    "name": "Arm gap C2",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 5.0,
+    "width": 1.4,
+    "height": 19.9,
+    "corner": [
+     19.6,
+     -34.0,
+     4.0
+    ],
+    "operation": "join",
+    "name": "Arm C2",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      19.6,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Hook C2 outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -33.95,
+      4.0
+     ],
+     [
+      -34.0,
+      4.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.0,
+      4.0
+     ],
+     [
+      -34.9,
+      4.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.9,
+      4.9
+     ],
+     [
+      -34.9,
+      5.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.9,
+      5.5
+     ],
+     [
+      -34.0,
+      6.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.0,
+      6.4
+     ],
+     [
+      -33.95,
+      6.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -33.95,
+      6.4
+     ],
+     [
+      -33.95,
+      4.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 5.0,
+    "operation": "join",
+    "name": "Hook C2",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      22.1,
+      -32.6,
+      23.4
+     ]
+    ],
+    "radius": 1.0,
+    "body": "case lid",
+    "name": "Arm root round C2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 7.2,
+    "width": 1.4,
+    "height": 4.0,
+    "corner": [
+     13.4,
+     9.5,
+     19.4
+    ],
+    "operation": "cut",
+    "name": "Arm gap T1",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 6.0,
+    "width": 1.4,
+    "height": 19.9,
+    "corner": [
+     14.0,
+     9.4,
+     4.0
+    ],
+    "operation": "join",
+    "name": "Arm T1",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      14.0,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Hook T1 outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.75,
+      4.0
+     ],
+     [
+      10.8,
+      4.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.8,
+      4.0
+     ],
+     [
+      11.7,
+      4.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.7,
+      4.9
+     ],
+     [
+      11.7,
+      5.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.7,
+      5.5
+     ],
+     [
+      10.8,
+      6.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.8,
+      6.4
+     ],
+     [
+      10.75,
+      6.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.75,
+      6.4
+     ],
+     [
+      10.75,
+      4.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6.0,
+    "operation": "join",
+    "name": "Hook T1",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      17.0,
+      9.4,
+      23.4
+     ]
+    ],
+    "radius": 1.0,
+    "body": "case lid",
+    "name": "Arm root round T1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 7.2,
+    "width": 1.4,
+    "height": 4.0,
+    "corner": [
+     30.4,
+     9.5,
+     19.4
+    ],
+    "operation": "cut",
+    "name": "Arm gap T2",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 6.0,
+    "width": 1.4,
+    "height": 19.9,
+    "corner": [
+     31.0,
+     9.4,
+     4.0
+    ],
+    "operation": "join",
+    "name": "Arm T2",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      31.0,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Hook T2 outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.75,
+      4.0
+     ],
+     [
+      10.8,
+      4.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.8,
+      4.0
+     ],
+     [
+      11.7,
+      4.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.7,
+      4.9
+     ],
+     [
+      11.7,
+      5.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.7,
+      5.5
+     ],
+     [
+      10.8,
+      6.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.8,
+      6.4
+     ],
+     [
+      10.75,
+      6.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.75,
+      6.4
+     ],
+     [
+      10.75,
+      4.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6"
+    ],
+    "fixed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6.0,
+    "operation": "join",
+    "name": "Hook T2",
+    "targets": [
+     "case lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      34.0,
+      9.4,
+      23.4
+     ]
+    ],
+    "radius": 1.0,
+    "body": "case lid",
+    "name": "Arm root round T2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      25.4
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Deboss text"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "TRACKENCODER",
+    "at": [
+     19.5,
+     0.6000000000000001
+    ],
+    "height": 2.8,
+    "align": "center",
+    "font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.emboss",
+   "params": {
+    "sketch": "Deboss text",
+    "depth": 0.4,
+    "mode": "deboss",
+    "targets": [
+     "case lid"
+    ],
+    "face": [
+     2.0,
+     2.0,
+     25.4
+    ],
+    "name": "Deboss"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "case base"
+    ],
+    "color": "#4a5560"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "case lid"
+    ],
+    "color": "#d9822b"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "reference parts",
+    "activate": true,
+    "grounded": true
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.35,
+    "height": 11.9,
+    "base": [
+     8.0,
+     22.4,
+     14.0
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "operation": "new",
+    "name": "REF SMA thread",
+    "body_name": "REF SMA bulkhead"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 8.0,
+    "width": 12.6,
+    "height": 1.375,
+    "corner": [
+     4.0,
+     10.8,
+     16.625
+    ],
+    "operation": "cut",
+    "name": "REF SMA thread flat",
+    "targets": [
+     "REF SMA bulkhead"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 9.238,
+    "height": 2.0,
+    "base": [
+     8.0,
+     11.0,
+     14.0
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "REF SMA bulkhead"
+    ],
+    "name": "REF SMA flange (hex envelope)"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 8.5,
+    "base": [
+     8.0,
+     9.5,
+     14.0
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "REF SMA bulkhead"
+    ],
+    "name": "REF SMA body"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 9.238,
+    "height": 2.2,
+    "base": [
+     8.0,
+     15.600000000000001,
+     14.0
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "REF SMA bulkhead"
+    ],
+    "name": "REF SMA nut (hex envelope)"
+   }
+  },
+  {
+   "command": "solid.torus",
+   "params": {
+    "major": 8.0,
+    "minor": 1.2,
+    "center": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "REF coil",
+    "body_name": "REF pigtail coil"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "REF pigtail coil"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "90 deg",
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "translate": [
+     27.0,
+     4.6,
+     12.5
+    ],
+    "name": "REF coil placement"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "REF SMA bulkhead"
+    ],
+    "color": "#c8a030"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "REF pigtail coil"
+    ],
+    "color": "#202020"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/mech/trackencoder-usb-modules.step",
+    "name": "board",
+    "flatten": true,
+    "matrix": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     6.0
+    ]
+   }
+  },
+  {
+   "command": "document.inspect",
+   "params": {
+    "measure": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "commands": [
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "case lid"
+    ],
+    "translate": [
+     0,
+     0,
+     42
+    ]
+   }
+  },
+  {
+   "command": "occurrence.move",
+   "params": {
+    "occurrence": "board:1",
+    "translate": [
+     0,
+     0,
+     20
+    ],
+    "move_grounded": true
+   }
+  },
+  {
+   "command": "browser.visibility",
+   "params": {
+    "visible": false,
+    "folder": "sketches"
+   }
+  }
+ ]
+}

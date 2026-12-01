@@ -1,0 +1,2117 @@
+{
+ "solid_case base": {
+  "kind": "solidcraft",
+  "text": "case base: closed True, shells 1, volume 14368.78 mm3, bbox [-14.65, -46.1, -0.0] .. [53.65, 13.4, 23.4], 141 faces",
+  "value": {
+   "volume": 14368.777163209026,
+   "bbox": {
+    "max": [
+     53.64999999999999,
+     13.40000000001207,
+     23.40000000000026
+    ],
+    "min": [
+     -14.649999999999997,
+     -46.1,
+     -3.108910560500907e-15
+    ]
+   }
+  },
+  "ok": true
+ },
+ "solid_case lid": {
+  "kind": "solidcraft",
+  "text": "case lid: closed True, shells 1, volume 6164.96 mm3, bbox [-2.9, -36.6, 4.0] .. [41.9, 13.4, 25.4], 356 faces",
+  "value": {
+   "volume": 6164.959551970723,
+   "bbox": {
+    "max": [
+     41.90000000001205,
+     13.400000000012072,
+     25.40000000000005
+    ],
+    "min": [
+     -2.90000000001205,
+     -36.600000000012045,
+     4.0
+    ]
+   }
+  },
+  "ok": true
+ },
+ "board_bounds": {
+  "kind": "solidcraft",
+  "text": "board STEP in the case: 19 solids, bounds [-0.0, -31.7, 6.0] .. [39.0, 0.0, 22.995] (expected [0, -31.7, 6.0] .. [39.0, 0, 22.995]: the file frame lifted 6.0)",
+  "value": {
+   "min": [
+    -1.110223024625e-16,
+    -31.7,
+    5.999999999999999
+   ],
+   "max": [
+    39.00000000000001,
+    6.1832927093154e-17,
+    22.995
+   ],
+   "solids": 19
+  },
+  "ok": true
+ },
+ "atom_box": {
+  "kind": "solidcraft",
+  "text": "Atom block from the STEP [0.4, -31.1, 10.095, 24.4, -7.1, 22.995] against the JSON converted to the case frame [0.4, -31.1, 10.1, 24.4, -7.1, 23.0] (largest difference 0.005)",
+  "value": [
+   0.40000000000000036,
+   -31.099999999999998,
+   10.094999999999999,
+   24.4,
+   -7.099999999999998,
+   22.995
+  ],
+  "ok": true
+ },
+ "pcb_solid": {
+  "kind": "solidcraft",
+  "text": "PCB solid in the STEP is z 6.000 .. 7.510: 1.51 thick, not the JSON's 1.6. Parts start at 7.595. The case is built to the JSON: board top at 7.6",
+  "value": {
+   "max": [
+    39.00000000000001,
+    6.1832927093154e-17,
+    7.510000000000001
+   ],
+   "min": [
+    -1.110223024625e-16,
+    -31.7,
+    5.999999999999999
+   ]
+  },
+  "ok": null
+ },
+ "interference_run": {
+  "kind": "solidcraft",
+  "text": "interference over 23 bodies: 52 candidate pairs, 12 intersected exactly, 0 unchecked, 1 overlap",
+  "value": {
+   "pairs": [
+    [
+     "case base",
+     "case lid",
+     1.4699999999999749,
+     {
+      "max": [
+       37.0,
+       11.7,
+       6.200000000000002
+      ],
+      "min": [
+       1.3,
+       -34.9,
+       5.3999999999999915
+      ]
+     }
+    ]
+   ]
+  },
+  "ok": true
+ },
+ "interf_base_board": {
+  "kind": "solidcraft",
+  "text": "base vs board: 0 overlapping pairs, 0.0000 mm3 ",
+  "value": 0,
+  "ok": true
+ },
+ "interf_lid_board": {
+  "kind": "solidcraft",
+  "text": "lid vs board: 0 overlapping pairs, 0.0000 mm3 ",
+  "value": 0,
+  "ok": true
+ },
+ "interf_base_lid": {
+  "kind": "solidcraft",
+  "text": "base vs lid: overlap 1.470 mm3, z 5.40 .. 6.20. Designed hook preload: 0.1 x 0.7 x 21 mm of hook = 1.470 mm3",
+  "value": 1.4699999999999749,
+  "ok": true
+ },
+ "interf_ref_base": {
+  "kind": "solidcraft",
+  "text": "REF parts vs base: 0 overlapping pairs, 0.0000 mm3 ",
+  "value": 0,
+  "ok": true
+ },
+ "interf_ref_lid": {
+  "kind": "solidcraft",
+  "text": "REF parts vs lid: 0 overlapping pairs, 0.0000 mm3 ",
+  "value": 0,
+  "ok": true
+ },
+ "interf_ref_board": {
+  "kind": "solidcraft",
+  "text": "REF parts vs board: 0 overlapping pairs, 0.0000 mm3 ",
+  "value": 0,
+  "ok": true
+ },
+ "clear_base_board": {
+  "kind": "solidcraft",
+  "text": "base to board parts, pairs closer than 3 mm",
+  "value": [
+   {
+    "a": "case base",
+    "b": "board-mech_PCB",
+    "mm": 0.0,
+    "from": [
+     34.361,
+     -19.174,
+     6.0
+    ],
+    "to": [
+     34.361,
+     -19.174,
+     6.0
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "AtomS3R_box (3)",
+    "mm": 0.9,
+    "from": [
+     -0.5,
+     -31.1,
+     10.095
+    ],
+    "to": [
+     0.4,
+     -31.1,
+     10.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "MAX-M10S_box (3)",
+    "mm": 0.93,
+    "from": [
+     39.5,
+     -16.22,
+     19.595
+    ],
+    "to": [
+     38.57,
+     -16.22,
+     19.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "MAX-M10S_box",
+    "mm": 1.06,
+    "from": [
+     39.5,
+     -13.45,
+     7.595
+    ],
+    "to": [
+     38.44,
+     -13.45,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "MAX-M10S_box (2)",
+    "mm": 1.06,
+    "from": [
+     39.5,
+     -13.45,
+     16.095
+    ],
+    "to": [
+     38.44,
+     -13.45,
+     16.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "SOT-23_box",
+    "mm": 1.44,
+    "from": [
+     39.5,
+     -7.95,
+     7.595
+    ],
+    "to": [
+     38.06,
+     -7.95,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "C_0805_2012Metric_box",
+    "mm": 2.0206,
+    "from": [
+     24.628,
+     -4.661,
+     6.0
+    ],
+    "to": [
+     25.745,
+     -5.2,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "XY308_3P_box",
+    "mm": 2.0742,
+    "from": [
+     34.187,
+     -22.926,
+     6.0
+    ],
+    "to": [
+     33.57,
+     -24.1,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "C_0805_2012Metric_box (2)",
+    "mm": 2.6,
+    "from": [
+     39.5,
+     -12.025,
+     7.595
+    ],
+    "to": [
+     36.9,
+     -12.025,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "MAX-M10S_box (4)",
+    "mm": 2.76,
+    "from": [
+     39.5,
+     -1.62,
+     16.195
+    ],
+    "to": [
+     36.74,
+     -1.62,
+     16.195
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "AtomS3R_box (2)",
+    "mm": 2.8402,
+    "from": [
+     8.4,
+     -19.1,
+     6.0
+    ],
+    "to": [
+     6.05,
+     -19.1,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "AtomS3R_box",
+    "mm": 2.8402,
+    "from": [
+     16.4,
+     -19.1,
+     6.0
+    ],
+    "to": [
+     18.75,
+     -19.1,
+     7.595
+    ],
+    "exact": true
+   }
+  ],
+  "ok": null
+ },
+ "clear_lid_board": {
+  "kind": "solidcraft",
+  "text": "lid to board parts, pairs closer than 3 mm",
+  "value": [
+   {
+    "a": "case lid",
+    "b": "board-mech_PCB",
+    "mm": 0.09,
+    "from": [
+     36.851,
+     -21.686,
+     7.6
+    ],
+    "to": [
+     36.851,
+     -21.686,
+     7.51
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "AtomS3R_box (3)",
+    "mm": 0.3864,
+    "from": [
+     21.7,
+     -7.006,
+     23.37
+    ],
+    "to": [
+     21.7,
+     -7.1,
+     22.995
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "MAX-M10S_box (3)",
+    "mm": 0.5,
+    "from": [
+     24.7,
+     -3.25,
+     19.595
+    ],
+    "to": [
+     25.2,
+     -3.25,
+     19.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "MAX-M10S_box (2)",
+    "mm": 1.06,
+    "from": [
+     35.7,
+     -17.05,
+     16.095
+    ],
+    "to": [
+     35.7,
+     -15.99,
+     16.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "MAX-M10S_box",
+    "mm": 1.06,
+    "from": [
+     35.7,
+     -17.05,
+     16.095
+    ],
+    "to": [
+     35.7,
+     -15.99,
+     16.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "C_0805_2012Metric_box",
+    "mm": 1.4905,
+    "from": [
+     24.402,
+     -4.553,
+     7.6
+    ],
+    "to": [
+     25.745,
+     -5.2,
+     7.6
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "MAX-M10S_box (5)",
+    "mm": 1.53,
+    "from": [
+     24.7,
+     -3.25,
+     20.682
+    ],
+    "to": [
+     26.23,
+     -3.25,
+     20.682
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "XY308_3P_box",
+    "mm": 1.576,
+    "from": [
+     34.304,
+     -22.705,
+     13.025
+    ],
+    "to": [
+     33.57,
+     -24.1,
+     13.025
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "MAX-M10S_box (4)",
+    "mm": 2.34,
+    "from": [
+     24.7,
+     -3.25,
+     16.195
+    ],
+    "to": [
+     27.04,
+     -3.25,
+     16.195
+    ],
+    "exact": true
+   }
+  ],
+  "ok": null
+ },
+ "clear_base_lid": {
+  "kind": "solidcraft",
+  "text": "base to lid, closest point",
+  "value": [],
+  "ok": null
+ },
+ "clear_refs": {
+  "kind": "solidcraft",
+  "text": "REF SMA / REF coil to everything, pairs closer than 30 mm",
+  "value": [
+   {
+    "a": "case base",
+    "b": "REF SMA bulkhead",
+    "mm": 0.0,
+    "from": [
+     12.132,
+     11.0,
+     14.295
+    ],
+    "to": [
+     12.132,
+     11.0,
+     14.295
+    ],
+    "exact": true
+   },
+   {
+    "a": "case base",
+    "b": "REF pigtail coil",
+    "mm": 1.3,
+    "from": [
+     27.0,
+     4.6,
+     2.0
+    ],
+    "to": [
+     27.0,
+     4.6,
+     3.3
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "REF SMA bulkhead",
+    "mm": 1.381,
+    "from": [
+     14.0,
+     10.0,
+     14.0
+    ],
+    "to": [
+     12.619,
+     10.0,
+     14.0
+    ],
+    "exact": true
+   },
+   {
+    "a": "case lid",
+    "b": "REF pigtail coil",
+    "mm": 1.7,
+    "from": [
+     27.0,
+     4.6,
+     23.4
+    ],
+    "to": [
+     27.0,
+     4.6,
+     21.7
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "board-mech_PCB",
+    "mm": 3.4,
+    "from": [
+     20.789,
+     3.4,
+     7.458
+    ],
+    "to": [
+     20.789,
+     0.0,
+     7.458
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "board-mech_PCB",
+    "mm": 3.6304,
+    "from": [
+     8.0,
+     1.0,
+     11.0
+    ],
+    "to": [
+     8.0,
+     0.0,
+     7.51
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "MAX-M10S_box (5)",
+    "mm": 3.94,
+    "from": [
+     28.456,
+     3.4,
+     20.366
+    ],
+    "to": [
+     28.456,
+     -0.54,
+     20.366
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "MAX-M10S_box (3)",
+    "mm": 4.0,
+    "from": [
+     31.378,
+     3.4,
+     19.196
+    ],
+    "to": [
+     31.378,
+     -0.6,
+     19.196
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "R_0805_2012Metric_box",
+    "mm": 4.7781,
+    "from": [
+     33.869,
+     3.401,
+     8.325
+    ],
+    "to": [
+     34.0,
+     -1.375,
+     8.245
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "MAX-M10S_box (4)",
+    "mm": 5.02,
+    "from": [
+     34.096,
+     3.4,
+     16.195
+    ],
+    "to": [
+     34.096,
+     -1.62,
+     16.195
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "SOIC-8_3p9x4p9mm_P1p27mm_box",
+    "mm": 7.1521,
+    "from": [
+     33.205,
+     3.4,
+     7.494
+    ],
+    "to": [
+     33.08,
+     -3.75,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "AtomS3R_box (3)",
+    "mm": 8.1,
+    "from": [
+     10.454,
+     1.0,
+     15.726
+    ],
+    "to": [
+     10.454,
+     -7.1,
+     15.726
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "C_0805_2012Metric_box",
+    "mm": 9.0306,
+    "from": [
+     25.102,
+     3.451,
+     5.083
+    ],
+    "to": [
+     25.745,
+     -5.2,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "SOT-23_box",
+    "mm": 10.0939,
+    "from": [
+     34.353,
+     3.405,
+     9.089
+    ],
+    "to": [
+     35.16,
+     -6.65,
+     8.715
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "AtomS3R_box (3)",
+    "mm": 10.5,
+    "from": [
+     19.134,
+     3.4,
+     13.956
+    ],
+    "to": [
+     19.134,
+     -7.1,
+     13.956
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "C_1206_3216Metric_box",
+    "mm": 13.8284,
+    "from": [
+     32.713,
+     3.402,
+     7.006
+    ],
+    "to": [
+     32.1,
+     -10.4,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "C_0805_2012Metric_box (2)",
+    "mm": 14.1876,
+    "from": [
+     34.374,
+     3.401,
+     9.275
+    ],
+    "to": [
+     34.9,
+     -10.775,
+     9.045
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "MAX-M10S_box (3)",
+    "mm": 14.8894,
+    "from": [
+     10.898,
+     1.0,
+     14.774
+    ],
+    "to": [
+     25.2,
+     -0.6,
+     18.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "MAX-M10S_box (5)",
+    "mm": 16.1429,
+    "from": [
+     10.868,
+     1.0,
+     14.88
+    ],
+    "to": [
+     26.23,
+     -0.54,
+     19.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "MAX-M10S_box (4)",
+    "mm": 16.377,
+    "from": [
+     10.98,
+     1.0,
+     14.344
+    ],
+    "to": [
+     27.04,
+     -1.62,
+     16.195
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "C_0805_2012Metric_box",
+    "mm": 16.6233,
+    "from": [
+     10.889,
+     1.0,
+     13.193
+    ],
+    "to": [
+     25.745,
+     -5.2,
+     9.045
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "MAX-M10S_box",
+    "mm": 16.85,
+    "from": [
+     34.438,
+     3.4,
+     9.555
+    ],
+    "to": [
+     34.438,
+     -13.45,
+     9.555
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "MAX-M10S_box (2)",
+    "mm": 16.85,
+    "from": [
+     34.147,
+     3.4,
+     16.095
+    ],
+    "to": [
+     34.147,
+     -13.45,
+     16.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "AtomS3R_box",
+    "mm": 18.4342,
+    "from": [
+     10.82,
+     1.0,
+     12.976
+    ],
+    "to": [
+     18.75,
+     -15.39,
+     10.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "AtomS3R_box",
+    "mm": 18.79,
+    "from": [
+     20.68,
+     3.4,
+     7.595
+    ],
+    "to": [
+     20.68,
+     -15.39,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "AtomS3R_box (2)",
+    "mm": 18.9791,
+    "from": [
+     6.66,
+     1.0,
+     11.316
+    ],
+    "to": [
+     6.05,
+     -17.93,
+     10.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "SOIC-8_3p9x4p9mm_P1p27mm_box",
+    "mm": 19.2798,
+    "from": [
+     10.93,
+     1.0,
+     13.356
+    ],
+    "to": [
+     29.18,
+     -3.75,
+     9.345
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "MAX-M10S_box",
+    "mm": 20.6415,
+    "from": [
+     11.0,
+     1.0,
+     14.0
+    ],
+    "to": [
+     25.74,
+     -13.45,
+     14.0
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "MAX-M10S_box (2)",
+    "mm": 20.7297,
+    "from": [
+     10.979,
+     1.0,
+     14.352
+    ],
+    "to": [
+     25.74,
+     -13.45,
+     16.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "C_1206_3216Metric_box",
+    "mm": 21.6464,
+    "from": [
+     10.93,
+     1.0,
+     13.354
+    ],
+    "to": [
+     28.9,
+     -10.4,
+     9.395
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "R_0805_2012Metric_box",
+    "mm": 23.7484,
+    "from": [
+     10.929,
+     1.0,
+     13.352
+    ],
+    "to": [
+     34.0,
+     -1.375,
+     8.245
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "AtomS3R_box (2)",
+    "mm": 24.8554,
+    "from": [
+     18.453,
+     3.562,
+     11.519
+    ],
+    "to": [
+     6.05,
+     -17.93,
+     10.095
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "SOT-23_box",
+    "mm": 25.8283,
+    "from": [
+     10.945,
+     1.0,
+     13.427
+    ],
+    "to": [
+     35.16,
+     -6.65,
+     8.715
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "C_0805_2012Metric_box (2)",
+    "mm": 27.0499,
+    "from": [
+     10.95,
+     1.0,
+     13.457
+    ],
+    "to": [
+     34.9,
+     -10.775,
+     9.045
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "XY308_3P_box",
+    "mm": 27.5,
+    "from": [
+     33.32,
+     3.4,
+     7.595
+    ],
+    "to": [
+     33.32,
+     -24.1,
+     7.595
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF SMA bulkhead",
+    "b": "XY308_3P_box",
+    "mm": 28.9623,
+    "from": [
+     11.0,
+     1.0,
+     14.0
+    ],
+    "to": [
+     25.45,
+     -24.1,
+     14.0
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "XY308_3P_box (4)",
+    "mm": 29.0642,
+    "from": [
+     33.755,
+     3.401,
+     16.716
+    ],
+    "to": [
+     33.0,
+     -25.65,
+     16.245
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "XY308_3P_box (3)",
+    "mm": 29.1888,
+    "from": [
+     32.351,
+     3.405,
+     18.292
+    ],
+    "to": [
+     30.46,
+     -25.65,
+     16.245
+    ],
+    "exact": true
+   },
+   {
+    "a": "REF pigtail coil",
+    "b": "XY308_3P_box (2)",
+    "mm": 29.3305,
+    "from": [
+     25.016,
+     3.411,
+     20.082
+    ],
+    "to": [
+     26.02,
+     -25.65,
+     16.245
+    ],
+    "exact": true
+   }
+  ],
+  "ok": null
+ },
+ "timeline": {
+  "kind": "solidcraft",
+  "text": "timeline: 96 features, 0 with an error or warning ; 20 sketches, 0 not at dof 0 ",
+  "value": null,
+  "ok": true
+ },
+ "dia_peg_H1": {
+  "kind": "solidcraft",
+  "text": "peg H1 diameter: 2.800 mm, axis through [3.3, -3.25, 7.2] (design 2.80)",
+  "value": {
+   "diameter": 2.8000000000000007,
+   "center": [
+    3.3,
+    -3.25,
+    7.200000000000003
+   ]
+  },
+  "ok": true
+ },
+ "dia_socket_H1": {
+  "kind": "solidcraft",
+  "text": "socket H1 diameter: 3.400 mm, axis through [3.3, -3.25, 8.75] (design 3.40)",
+  "value": {
+   "diameter": 3.3999999999999972,
+   "center": [
+    3.3000000000000007,
+    -3.249999999999999,
+    8.75
+   ]
+  },
+  "ok": true
+ },
+ "dia_standoff_H1": {
+  "kind": "solidcraft",
+  "text": "standoff H1 diameter: 6.500 mm, axis through [3.3, -3.25, 4.0] (design 6.50)",
+  "value": {
+   "diameter": 6.499999999999998,
+   "center": [
+    3.3,
+    -3.2499999999999996,
+    4.000000000000001
+   ]
+  },
+  "ok": true
+ },
+ "dia_post_H1": {
+  "kind": "solidcraft",
+  "text": "post H1 diameter: 6.000 mm, axis through [3.3, -3.25, 15.0] (design 6.00)",
+  "value": {
+   "diameter": 5.999999999999999,
+   "center": [
+    3.300000000000007,
+    -3.249999999999995,
+    15.0
+   ]
+  },
+  "ok": true
+ },
+ "dia_peg_H2": {
+  "kind": "solidcraft",
+  "text": "peg H2 diameter: 2.800 mm, axis through [21.7, -3.25, 7.2] (design 2.80)",
+  "value": {
+   "diameter": 2.7999999999999936,
+   "center": [
+    21.7,
+    -3.249999999999998,
+    7.200000000000008
+   ]
+  },
+  "ok": true
+ },
+ "dia_socket_H2": {
+  "kind": "solidcraft",
+  "text": "socket H2 diameter: 3.400 mm, axis through [21.7, -3.25, 8.75] (design 3.40)",
+  "value": {
+   "diameter": 3.399999999999998,
+   "center": [
+    21.7,
+    -3.2499999999999982,
+    8.749999999999995
+   ]
+  },
+  "ok": true
+ },
+ "dia_standoff_H2": {
+  "kind": "solidcraft",
+  "text": "standoff H2 diameter: 6.500 mm, axis through [21.7, -3.25, 4.0] (design 6.50)",
+  "value": {
+   "diameter": 6.5000000000000036,
+   "center": [
+    21.7,
+    -3.250000000000001,
+    4.000000000000001
+   ]
+  },
+  "ok": true
+ },
+ "dia_post_H2": {
+  "kind": "solidcraft",
+  "text": "post H2 diameter: 6.000 mm, axis through [21.7, -3.25, 15.0] (design 6.00)",
+  "value": {
+   "diameter": 5.999999999999994,
+   "center": [
+    21.70000000000001,
+    -3.2499999999999925,
+    15.000000000000002
+   ]
+  },
+  "ok": true
+ },
+ "dia_peg_H3": {
+  "kind": "solidcraft",
+  "text": "peg H3 diameter: 2.800 mm, axis through [35.7, -20.05, 7.2] (design 2.80)",
+  "value": {
+   "diameter": 2.8000000000000025,
+   "center": [
+    35.7,
+    -20.05,
+    7.200000000000001
+   ]
+  },
+  "ok": true
+ },
+ "dia_socket_H3": {
+  "kind": "solidcraft",
+  "text": "socket H3 diameter: 3.400 mm, axis through [35.7, -20.05, 8.75] (design 3.40)",
+  "value": {
+   "diameter": 3.4000000000000012,
+   "center": [
+    35.7,
+    -20.05,
+    8.749999999999957
+   ]
+  },
+  "ok": true
+ },
+ "dia_standoff_H3": {
+  "kind": "solidcraft",
+  "text": "standoff H3 diameter: 6.500 mm, axis through [35.7, -20.05, 4.0] (design 6.50)",
+  "value": {
+   "diameter": 6.500000000000002,
+   "center": [
+    35.7,
+    -20.05,
+    4.000000000000001
+   ]
+  },
+  "ok": true
+ },
+ "dia_post_H3": {
+  "kind": "solidcraft",
+  "text": "post H3 diameter: 6.000 mm, axis through [35.7, -20.05, 15.0] (design 6.00)",
+  "value": {
+   "diameter": 6.00000000000001,
+   "center": [
+    35.70000000000001,
+    -20.05,
+    15.0
+   ]
+  },
+  "ok": true
+ },
+ "dia_pad": {
+  "kind": "solidcraft",
+  "text": "Atom support pad diameter: 8.000 mm, axis through [12.4, -19.1, 4.0] (design 8.00)",
+  "value": {
+   "diameter": 8.000000000000009,
+   "center": [
+    12.4,
+    -19.100000000000005,
+    4.0
+   ]
+  },
+  "ok": true
+ },
+ "dia_sma_hole": {
+  "kind": "solidcraft",
+  "text": "SMA hole diameter: 6.500 mm, axis through [8.0, 12.2, 14.0] (design 6.50)",
+  "value": {
+   "diameter": 6.500002887411746,
+   "center": [
+    7.999999999999998,
+    12.2,
+    14.00000144370589
+   ]
+  },
+  "ok": true
+ },
+ "dia_ear_l": {
+  "kind": "solidcraft",
+  "text": "left ear hole: 4.500 mm, axis through [-8.65, -11.6, 1.5] (design 4.50)",
+  "value": {
+   "diameter": 4.500000000000007,
+   "center": [
+    -8.649999999999997,
+    -11.59999999999999,
+    1.5
+   ]
+  },
+  "ok": true
+ },
+ "dia_ear_r": {
+  "kind": "solidcraft",
+  "text": "right ear hole: 4.500 mm, axis through [47.65, -11.6, 1.5] (design 4.50)",
+  "value": {
+   "diameter": 4.499999999999943,
+   "center": [
+    47.64999999999997,
+    -11.600000000000117,
+    1.5
+   ]
+  },
+  "ok": true
+ },
+ "fresh_design": {
+  "kind": "calc",
+  "text": "design saved  after build_case.py was last edited",
+  "value": null,
+  "ok": true
+ },
+ "file_base.stl": {
+  "kind": "calc",
+  "text": "trackencoder-usb-case-base.stl: 4883684 bytes, written after the design",
+  "value": 4883684,
+  "ok": true
+ },
+ "file_base.step": {
+  "kind": "calc",
+  "text": "trackencoder-usb-case-base.step: 340551 bytes, written after the design",
+  "value": 340551,
+  "ok": true
+ },
+ "stl_base": {
+  "kind": "mesh",
+  "text": "base STL: 97672 triangles, 0 edges not shared by exactly 2 triangles, consistently oriented True, 1 shell, volume 14367.87 mm3 (design 14368.78, 0.006 % apart), size [68.3, 59.5, 23.4] (design [68.3, 59.5, 23.4]), lowest z -0.0000",
+  "value": {
+   "triangles": 97672,
+   "edges_not_shared_by_2": 0,
+   "oriented": true,
+   "shells": 1,
+   "volume": 14367.86957097546,
+   "min": [
+    -14.649999618530273,
+    -46.099998474121094,
+    -3.1089105543283735e-15
+   ],
+   "max": [
+    53.650001525878906,
+    13.399999618530273,
+    23.399999618530273
+   ]
+  },
+  "ok": true
+ },
+ "base_45": {
+  "kind": "mesh",
+  "text": "base: faces at 45 deg (self-supporting limit): 127.7 mm2",
+  "value": 127.71288970311738,
+  "ok": null
+ },
+ "base_steep": {
+  "kind": "mesh",
+  "text": "base: faces overhanging more than 45 deg and not flat: 5.19 mm2 in 18 patches, steepest 55.1 deg; largest: ['1.39 mm2 at [10.05, 12.2, 16.5], 0.49 x 2.40 x 0.40', '1.39 mm2 at [5.95, 12.2, 16.5], 0.49 x 2.40 x 0.40', '0.44 mm2 at [40.08, -34.98, 0.13], 2.26 x 2.23 x 0.25', '0.31 mm2 at [-0.0, 12.63, 0.17], 2.21 x 1.03 x 0.33', '0.31 mm2 at [-2.13, -33.7, 0.17], 1.03 x 2.21 x 0.33', '0.28 mm2 at [-2.12, 10.5, 0.17], 1.00 x 2.21 x 0.33']",
+  "value": 5.1932112386026095,
+  "ok": null
+ },
+ "base_flat": {
+  "kind": "mesh",
+  "text": "base: flat downward faces off the bed (bridges or ceilings): 1 patches, 8.68 mm2. span = shorter side of the patch's bounding box, mean_width = 2 x area / outline (the stroke width of a letter). Largest: [{'z': 16.7, 'span': 2.4, 'length': 3.618, 'area': 8.683, 'mean_width': 1.443, 'centre': [8.0, 12.2, 16.7]}]",
+  "value": [
+   {
+    "z": 16.7,
+    "span": 2.4,
+    "length": 3.618,
+    "area": 8.683,
+    "mean_width": 1.443,
+    "centre": [
+     8.0,
+     12.2,
+     16.7
+    ]
+   }
+  ],
+  "ok": null
+ },
+ "thick_mesh_base": {
+  "kind": "mesh",
+  "text": "base: thickness rays use build/thickness-base.stl (standard quality, 28428 triangles, volume 14363.35)",
+  "value": null,
+  "ok": null
+ },
+ "base_thickness": {
+  "kind": "mesh",
+  "text": "base: thinnest sections found by 5000 rays cast into the material (mm, at, face normal): [(1.0, [-1.7, -11.18, 23.0], [-1.0, -0.0, 0.0]), (1.0, [40.7, -9.52, 23.0], [1.0, -0.0, 0.0]), (1.0, [40.7, -13.68, 23.0], [1.0, -0.0, 0.0]), (1.131, [-0.9, -7.22, 23.2], [0.71, 0.0, 0.71]), (1.2, [-1.7, -15.77, 22.8], [-1.0, 0.0, -0.0]), (1.5, [22.6, -35.1, 4.97], [0.0, 1.0, 0.0]), (1.5, [1.9, -36.6, 4.95], [0.0, -1.0, 0.0]), (1.5, [5.17, -36.6, 5.0], [0.0, -1.0, 0.0]), (1.5, [18.46, 11.9, 4.97], [0.0, -1.0, 0.0]), (1.5, [31.52, 11.9, 4.97], [0.0, -1.0, 0.0])]",
+  "value": [
+   {
+    "mm": 1.0,
+    "at": [
+     -1.7,
+     -11.18,
+     23.0
+    ],
+    "normal": [
+     -1.0,
+     -0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 1.0,
+    "at": [
+     40.7,
+     -9.52,
+     23.0
+    ],
+    "normal": [
+     1.0,
+     -0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 1.0,
+    "at": [
+     40.7,
+     -13.68,
+     23.0
+    ],
+    "normal": [
+     1.0,
+     -0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 1.131,
+    "at": [
+     -0.9,
+     -7.22,
+     23.2
+    ],
+    "normal": [
+     0.71,
+     0.0,
+     0.71
+    ]
+   },
+   {
+    "mm": 1.2,
+    "at": [
+     -1.7,
+     -15.77,
+     22.8
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "mm": 1.5,
+    "at": [
+     22.6,
+     -35.1,
+     4.97
+    ],
+    "normal": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 1.5,
+    "at": [
+     1.9,
+     -36.6,
+     4.95
+    ],
+    "normal": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 1.5,
+    "at": [
+     5.17,
+     -36.6,
+     5.0
+    ],
+    "normal": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 1.5,
+    "at": [
+     18.46,
+     11.9,
+     4.97
+    ],
+    "normal": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 1.5,
+    "at": [
+     31.52,
+     11.9,
+     4.97
+    ],
+    "normal": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  ],
+  "ok": null
+ },
+ "file_lid.stl": {
+  "kind": "calc",
+  "text": "trackencoder-usb-case-lid.stl: 5652884 bytes, written after the design",
+  "value": 5652884,
+  "ok": true
+ },
+ "file_lid.step": {
+  "kind": "calc",
+  "text": "trackencoder-usb-case-lid.step: 1740546 bytes, written after the design",
+  "value": 1740546,
+  "ok": true
+ },
+ "stl_lid": {
+  "kind": "mesh",
+  "text": "lid STL: 113056 triangles, 0 edges not shared by exactly 2 triangles, consistently oriented True, 1 shell, volume 6164.16 mm3 (design 6164.96, 0.013 % apart), size [44.8, 50.0, 21.4] (design [44.8, 50.0, 21.4]), lowest z -0.0000",
+  "value": {
+   "triangles": 113056,
+   "edges_not_shared_by_2": 0,
+   "oriented": true,
+   "shells": 1,
+   "volume": 6164.163304179834,
+   "min": [
+    -2.9000000953674316,
+    -13.399999618530273,
+    -4.6361020220302834e-14
+   ],
+   "max": [
+    41.900001525878906,
+    36.599998474121094,
+    21.399999618530273
+   ]
+  },
+  "ok": true
+ },
+ "lid_45": {
+  "kind": "mesh",
+  "text": "lid: faces at 45 deg (self-supporting limit): 381.4 mm2",
+  "value": 381.3876499530582,
+  "ok": null
+ },
+ "lid_steep": {
+  "kind": "mesh",
+  "text": "lid: faces overhanging more than 45 deg and not flat: 0.99 mm2 in 42 patches, steepest 46.4 deg; largest: ['0.06 mm2 at [38.31, 35.6, 0.06], 0.83 x 0.24 x 0.13', '0.06 mm2 at [0.69, -12.4, 0.06], 0.83 x 0.24 x 0.12', '0.06 mm2 at [-1.9, 33.01, 0.06], 0.24 x 0.83 x 0.13', '0.06 mm2 at [40.9, -9.81, 0.06], 0.24 x 0.83 x 0.13', '0.06 mm2 at [-1.9, -9.81, 0.06], 0.24 x 0.83 x 0.13', '0.06 mm2 at [0.69, 35.6, 0.06], 0.83 x 0.24 x 0.13']",
+  "value": 0.9949677359039211,
+  "ok": null
+ },
+ "lid_flat": {
+  "kind": "mesh",
+  "text": "lid: flat downward faces off the bed (bridges or ceilings): 12 patches, 50.13 mm2. span = shorter side of the patch's bounding box, mean_width = 2 x area / outline (the stroke width of a letter). Largest: [{'z': 0.4, 'span': 2.881, 'length': 2.905, 'area': 4.709, 'mean_width': 0.648, 'centre': [26.62, -2.0, 0.4]}, {'z': 0.4, 'span': 2.8, 'length': 2.935, 'area': 4.221, 'mean_width': 0.62, 'centre': [9.05, -2.0, 0.4]}, {'z': 0.4, 'span': 2.74, 'length': 2.8, 'area': 4.352, 'mean_width': 0.576, 'centre': [15.07, -2.0, 0.4]}, {'z': 0.4, 'span': 2.635, 'length': 2.8, 'area': 4.833, 'mean_width': 0.654, 'centre': [29.92, -2.0, 0.4]}]",
+  "value": [
+   {
+    "z": 0.4,
+    "span": 2.881,
+    "length": 2.905,
+    "area": 4.709,
+    "mean_width": 0.648,
+    "centre": [
+     26.62,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.8,
+    "length": 2.935,
+    "area": 4.221,
+    "mean_width": 0.62,
+    "centre": [
+     9.05,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.74,
+    "length": 2.8,
+    "area": 4.352,
+    "mean_width": 0.576,
+    "centre": [
+     15.07,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.635,
+    "length": 2.8,
+    "area": 4.833,
+    "mean_width": 0.654,
+    "centre": [
+     29.92,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.581,
+    "length": 2.8,
+    "area": 3.036,
+    "mean_width": 0.564,
+    "centre": [
+     3.29,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.528,
+    "length": 2.8,
+    "area": 4.588,
+    "mean_width": 0.619,
+    "centre": [
+     35.68,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.528,
+    "length": 2.8,
+    "area": 4.588,
+    "mean_width": 0.619,
+    "centre": [
+     6.22,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.509,
+    "length": 2.8,
+    "area": 5.07,
+    "mean_width": 0.605,
+    "centre": [
+     20.56,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.382,
+    "length": 2.905,
+    "area": 3.357,
+    "mean_width": 0.548,
+    "centre": [
+     23.55,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 2.382,
+    "length": 2.905,
+    "area": 3.357,
+    "mean_width": 0.548,
+    "centre": [
+     11.91,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 1.99,
+    "length": 2.8,
+    "area": 4.012,
+    "mean_width": 0.56,
+    "centre": [
+     32.78,
+     -2.0,
+     0.4
+    ]
+   },
+   {
+    "z": 0.4,
+    "span": 1.99,
+    "length": 2.8,
+    "area": 4.012,
+    "mean_width": 0.56,
+    "centre": [
+     17.67,
+     -2.0,
+     0.4
+    ]
+   }
+  ],
+  "ok": null
+ },
+ "thick_mesh_lid": {
+  "kind": "mesh",
+  "text": "lid: thickness rays use build/thickness-lid.stl (standard quality, 35668 triangles, volume 6162.15)",
+  "value": null,
+  "ok": null
+ },
+ "lid_thickness": {
+  "kind": "mesh",
+  "text": "lid: thinnest sections found by 5000 rays cast into the material (mm, at, face normal): [(0.085, [19.99, -2.36, 0.27], [-1.0, 0.0, 0.0]), (0.264, [14.61, -1.52, 0.27], [0.7, -0.71, 0.0]), (0.373, [4.95, -3.17, 0.27], [1.0, -0.0, 0.0]), (0.497, [35.14, -1.57, 0.13], [-1.0, 0.0, 0.0]), (0.553, [28.6, -1.88, 0.13], [1.0, 0.0, 0.0]), (0.574, [10.3, -1.18, 0.13], [-0.94, 0.35, 0.0]), (0.781, [38.1, 32.35, 4.92], [-1.0, 0.0, 0.0]), (0.783, [38.1, 21.96, 4.92], [-1.0, 0.0, 0.0]), (0.855, [38.1, -8.63, 4.84], [-1.0, 0.0, 0.0]), (0.95, [25.46, 32.8, 4.75], [0.0, -1.0, 0.0])]",
+  "value": [
+   {
+    "mm": 0.085,
+    "at": [
+     19.99,
+     -2.36,
+     0.27
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.264,
+    "at": [
+     14.61,
+     -1.52,
+     0.27
+    ],
+    "normal": [
+     0.7,
+     -0.71,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.373,
+    "at": [
+     4.95,
+     -3.17,
+     0.27
+    ],
+    "normal": [
+     1.0,
+     -0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.497,
+    "at": [
+     35.14,
+     -1.57,
+     0.13
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.553,
+    "at": [
+     28.6,
+     -1.88,
+     0.13
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.574,
+    "at": [
+     10.3,
+     -1.18,
+     0.13
+    ],
+    "normal": [
+     -0.94,
+     0.35,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.781,
+    "at": [
+     38.1,
+     32.35,
+     4.92
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.783,
+    "at": [
+     38.1,
+     21.96,
+     4.92
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.855,
+    "at": [
+     38.1,
+     -8.63,
+     4.84
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "mm": 0.95,
+    "at": [
+     25.46,
+     32.8,
+     4.75
+    ],
+    "normal": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  ],
+  "ok": null
+ },
+ "file_assembly": {
+  "kind": "calc",
+  "text": "trackencoder-usb-case-assembly.step: 2346272 bytes, 23 solids, written after the design",
+  "value": 23,
+  "ok": true
+ },
+ "step_solids_base": {
+  "kind": "calc",
+  "text": "trackencoder-usb-case-base.step: 1 solid",
+  "value": 1,
+  "ok": true
+ },
+ "step_solids_lid": {
+  "kind": "calc",
+  "text": "trackencoder-usb-case-lid.step: 1 solid",
+  "value": 1,
+  "ok": true
+ },
+ "step_reopen_base": {
+  "kind": "solidcraft",
+  "text": "trackencoder-usb-case-base.step opened again in SolidCraft: 1 body, closed True, volume 14368.78 mm3 (design 14368.78), size [68.3, 59.5, 23.4] (design [68.3, 59.5, 23.4]), lowest z -0.0000",
+  "value": 14368.777163209024,
+  "ok": true
+ },
+ "step_reopen_lid": {
+  "kind": "solidcraft",
+  "text": "trackencoder-usb-case-lid.step opened again in SolidCraft: 1 body, closed True, volume 6164.96 mm3 (design 6164.96), size [44.8, 50.0, 21.4] (design [44.8, 50.0, 21.4]), lowest z -0.0000",
+  "value": 6164.959551970688,
+  "ok": true
+ },
+ "step_reopen_assembly": {
+  "kind": "solidcraft",
+  "text": "assembly STEP opened again in SolidCraft: 23 bodies, all closed True, bounds [-14.65, -46.1, -0.0] .. [53.65, 22.4, 25.4], base and lid volumes match the design True, PCB underside at z 6.000",
+  "value": 23,
+  "ok": true
+ },
+ "params_vs_json": {
+  "kind": "calc",
+  "text": "board numbers in build_case.py against board-mech.json: 0 differences ",
+  "value": [],
+  "ok": true
+ },
+ "outside": {
+  "kind": "calc",
+  "text": "outside size: shell 44.8 x 50.0 x 25.4 mm; with the ears 68.3 wide, with the tie tab 59.5 long; SMA thread stands about 9 mm further out of the top-edge wall",
+  "value": [
+   44.8,
+   50.0,
+   25.4
+  ],
+  "ok": null
+ },
+ "peg_fit": {
+  "kind": "calc",
+  "text": "peg 2.8 in the board's 3.2 hole: 0.20 radial; in the 3.4 socket: 0.30 radial; peg top 1.2 above the board, socket 2.0 deep: 0.8 above the peg",
+  "value": null,
+  "ok": true
+ },
+ "standoff_pins": {
+  "kind": "calc",
+  "text": "standoff top z 6.0 = board underside; deepest pin tip z 4.0; floor top z 2.0: 2.0 mm under the pins",
+  "value": null,
+  "ok": true
+ },
+ "post_board": {
+  "kind": "calc",
+  "text": "post bottom z 7.6 against board top z 7.6: 0.00 (no preload, no gap); board held between standoff and post",
+  "value": 0.0,
+  "ok": true
+ },
+ "keep_clear": {
+  "kind": "calc",
+  "text": "standoff 6.5 and post 6.0 against the board's 6.5 keep-clear circle",
+  "value": null,
+  "ok": true
+ },
+ "pad_pins": {
+  "kind": "calc",
+  "text": "clear distance from each floor feature to the nearest through-hole pin (pin taken as a 1.0 mm circle): [('Atom support pad', 3.12, 'J2.2'), ('standoff H1', 12.27, 'J2.6'), ('standoff H2', 8.89, 'J3.5'), ('standoff H3', 1.69, 'J3.2')]",
+  "value": [
+   [
+    "Atom support pad",
+    3.12,
+    "J2.2"
+   ],
+   [
+    "standoff H1",
+    12.27,
+    "J2.6"
+   ],
+   [
+    "standoff H2",
+    8.89,
+    "J3.5"
+   ],
+   [
+    "standoff H3",
+    1.69,
+    "J3.2"
+   ]
+  ],
+  "ok": true
+ },
+ "pad_place": {
+  "kind": "calc",
+  "text": "support pad dia 8.0 centred on the button centre (12.4, 19.1); inside the pin-free strip between the header rows x 4.78 .. 20.02 (logo rect x 6.15..18.65, y 15.03..28.45); top z 6.00 against board underside z 6.00",
+  "value": null,
+  "ok": true
+ },
+ "stack": {
+  "kind": "calc",
+  "text": "stack-up from the bed: floor 2.0, standoff 4.0, board underside 6.0, board top 7.6, Atom top 23.0, lid underside 23.4, lid top 25.4. Lid underside to Atom bezel 0.40 (target 0.3 to 0.5); to GPS antenna plug (22.1) 1.30; to GPS board top estimate (14.0) 1.80",
+  "value": null,
+  "ok": true
+ },
+ "window": {
+  "kind": "calc",
+  "text": "window 18.0 x 18.0 centred (12.4, 19.1): x 3.40..21.40, y 10.10..28.10; screen opening x 4.15..20.65, y 10.85..27.35: 0.75 mm margin a side; lid overlaps the Atom's top by 3.0 (left) 3.0 (right) 3.0 (top) 3.0 (cable) mm; top chamfer 1.0 x 45 deg, land 1.0",
+  "value": null,
+  "ok": true
+ },
+ "usb": {
+  "kind": "calc",
+  "text": "USB opening x 5.90..18.90, z 13.725..21.225 above the bed (6.125..13.625 above the board): 13.0 x 7.5. Port cut-out x 7.775..17.025, 7.75..12.00 above the board, centre (12.4, 9.875): the opening is centred on it within 0.000 mm. A 12 x 6.5 plug has 0.50 a side. Lid filler closes it from z 21.225 up, 0.15 a side in the notch",
+  "value": null,
+  "ok": true
+ },
+ "grove": {
+  "kind": "calc",
+  "text": "Grove cut-out is 2.50..7.60 above the board; the USB opening starts at 6.125: the top 1.475 mm of the Grove cut-out shows through the USB opening (it is 3.1 mm behind the wall's inner face). Everything below is covered by the wall",
+  "value": 1.4749999999999979,
+  "ok": null
+ },
+ "can": {
+  "kind": "calc",
+  "text": "CAN slot x 25.250..33.770, z 8.30..11.90 above the bed (0.70..4.30 above the board). Wires at x [26.97, 29.51, 32.05], centre 2.5 above the board, 2.5 OD: side gap 0.47 left, 0.47 right; 0.55 under and over. Lid filler closes it from z 11.90 up",
+  "value": null,
+  "ok": true
+ },
+ "terminal_screws": {
+  "kind": "calc",
+  "text": "terminal top (screws) 8.5 above the board = z 16.1; lid underside z 23.4: 7.3 above; nothing of the lid comes down over the terminal (nearest: post H3, filler tab outside the wall line)",
+  "value": null,
+  "ok": true
+ },
+ "sma": {
+  "kind": "calc",
+  "text": "SMA D-hole in the top-edge wall: axis board x 8.00, 14.00 above the bed (6.40 above the board top), dia 6.50, flat 2.70 above the axis (5.95 across), flat on top, 3.62 wide. Panel under the nut 2.4 (1.5 to 3 wanted). Hole edge to rim 6.70, to floor 8.75. Hex 8.0 AF (9.24 across corners): 3.88 from the left wall, 1.78 under the tongue, 1.38 from arm T1",
+  "value": null,
+  "ok": true
+ },
+ "pigtail": {
+  "kind": "calc",
+  "text": "pigtail route at the 5 mm minimum bend radius: SMA body ends at board y -1.0 (1.0 short of the board edge); U-turn between posts H1 and H2 then a quarter turn into the bay. Coax surface to the posts 1.12 mm, to the Atom 2.53 mm, to arm T1's inner face 2.84 mm. Length: bends 23.6 + run to the u.FL about 19.9 = 43.4 of 100 mm; spare about 57 mm = 1.1 turns of the reserved 16 mm coil",
+  "value": {
+   "posts": 1.117589479490666,
+   "atom": 2.5349999999999997,
+   "slack": 56.56805509807654,
+   "turns": 1.1253856987441966
+  },
+  "ok": true
+ },
+ "coil_space": {
+  "kind": "calc",
+  "text": "reserved coil: ring 16 mm mean dia, 2.4 mm envelope (two turns of 1.13 coax), standing in the bay at board x 17.8..36.2, y -5.8..-3.4, z 3.3..21.7. Bay is x -0.5..39.5, y -11.0..0 (arms to y -9.4), z 2.0..23.4",
+  "value": null,
+  "ok": true
+ },
+ "sma_cable_edge": {
+  "kind": "calc",
+  "text": "SMA on the cable-edge wall over the terminal (first choice, rejected): axis at least 13.0 above the board to clear the terminal by 0.5; base rim then at least 19.1 above the board against 15.8 now, so the case grows about 3.3 mm taller and the lid needs a 3.3 mm ring down to the Atom. The 10 mm body would lie over the terminal screws (y 24.2..34.2 against screws at 26.6). The spare pigtail would have to lie on the GPS board: 1.3 mm between its plug and the lid, and the only room for a 10 mm loop there",
+  "value": null,
+  "ok": null
+ },
+ "snap": {
+  "kind": "calc",
+  "text": "snap arms: 1.4 thick, root at z 23.4, hook crest centre z 5.2: length 18.2 mm; hook 0.9 off the arm, 0.7 past the wall = deflection 0.70 mm; strain 1.5 t d / L^2 = 0.44 % (limit 2 %). Room to deflect: 0.90 mm to the board edge (cable arms). Tip force each at E = 2000 MPa (assumed): [('C1', 'cable', 4.0, 0.64), ('C2', 'cable', 5.0, 0.8), ('T1', 'top', 6.0, 0.96), ('T2', 'top', 6.0, 0.96)], 3.3 N together",
+  "value": {
+   "strain": 0.004437869822485207,
+   "length": 18.2,
+   "force_N": 3.3454710969503862
+  },
+  "ok": true
+ },
+ "thick": {
+  "kind": "calc",
+  "text": "designed thicknesses (mm): floor 2.00, wall 2.40, lid plate 2.00, tongue 1.20, snap arm 1.40, wall behind a snap groove 1.50, wall behind a pry slot 1.20, lid under the deboss 1.60, post wall round its socket 1.30, peg 2.80, ear ring round its hole 3.75, tie tab outside its slots 2.00, tie tab beside its slots 1.80, wall pier between the USB and CAN notches 6.35, wall left of the USB notch (to the outside) 8.80, wall right of the CAN notch (to the outside) 8.13, wall over the SMA hole 6.70, lid between window and tongue (cable side) 4.70, filler tab 2.60",
+  "value": {
+   "floor": 2.0,
+   "wall": 2.4,
+   "lid plate": 2.0,
+   "tongue": 1.2,
+   "snap arm": 1.4,
+   "wall behind a snap groove": 1.5,
+   "wall behind a pry slot": 1.2,
+   "lid under the deboss": 1.6,
+   "post wall round its socket": 1.3,
+   "peg": 2.8,
+   "ear ring round its hole": 3.75,
+   "tie tab outside its slots": 2.0,
+   "tie tab beside its slots": 1.8,
+   "wall pier between the USB and CAN notches": 6.350000000000001,
+   "wall left of the USB notch (to the outside)": 8.8,
+   "wall right of the CAN notch (to the outside)": 8.129999999999995,
+   "wall over the SMA hole": 6.699999999999998,
+   "lid between window and tongue (cable side)": 4.699999999999996,
+   "filler tab": 2.6
+  },
+  "ok": true
+ }
+}

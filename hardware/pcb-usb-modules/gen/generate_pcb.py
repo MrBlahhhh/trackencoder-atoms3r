@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate the KiCad board for the TrackEncoder USB carrier (modules), rev A.
+Generate the KiCad board for the TrackEncoder USB carrier (modules), rev B.
 
 Run with KiCad's bundled Python so the pcbnew API is available:
 
@@ -13,25 +13,30 @@ installed KiCad libraries (or the project library), assigns every pad its
 net, and places every part by hand from the PLACE table below. A part the
 table does not name stops the build.
 
-Layout, top view (the AtomS3R carrier rev A's house rules, on a board with
-no power input parts):
+Rev B is rev A (58 x 47 mm) made as small as it goes (Matt, 2026-11-30): the
+spare terminal is gone, the Atom is no longer centred, the GPS board stands
+over the SMT parts, three holes for a pegged and clamped case instead of four
+corner screws, and the logo is scaled to what is left behind the Atom.
 
-  - corners:       an M3 hole in each, 3.5 mm in
-  - bottom edge:   every cable, so the housing has one wall of openings: the
-                   CAN terminal left of the Atom, the AtomS3R centred with
-                   its Grove port and USB-C (same end, stacked) at the edge,
-                   the spare terminal right of it. USB-C is also the power
-                   input: there is none on the carrier
-  - left column:   the 5V / GND / 3V3 / GND taps under the top-left hole,
-                   then the CAN transceiver, its clamp, and the CANH / CANL
-                   probe pads right above the terminal they serve
-  - right column:  the MAX-M10S socket, its board standing below the
-                   top-right hole, its caps under it; the G39 and PPS probe
-                   pads above the spare terminal
-  - top middle:    nothing but the title: the logo is behind it
-  - back:          the RYAN shield, centred over the Atom, above its header
-                   pins. No through-hole pad and no via behind it
+Layout "side", the one that is built, top view, cable edge at the bottom:
+
+  - bottom edge:   the only cable edge. The AtomS3R in the bottom-left
+                   corner, its Grove port and USB-C (same end, stacked) 0.6 mm
+                   inside the edge; the 3-way CAN terminal right of it, wire
+                   entries on the same edge
+  - right column:  the MAX-M10S socket above the terminal, its board
+                   standing up the right side to the top edge, u.FL at the
+                   top-left of it; under that board the CAN transceiver, its
+                   clamp, Rs and the three caps; the CANH / CANL pads right
+                   of the terminal
+  - top strip:     above the Atom: two of the three holes and the 5V, 3V3,
+                   GND, G39 and PPS pads between them
+  - third hole:    right side, between the GPS socket and the terminal
+  - back:          the RYAN shield at 12.5 mm between the Atom's header rows
   - two layers:    a GND pour on each side, every rail as tracks
+
+TE_LAYOUT=stack builds the other arrangement that was tried (terminal beside
+the Atom, GPS above the Atom), for comparison only.
 
 Output is placed but unrouted; gen/build_board.py runs this as stage 1 and
 carries on through routing. The netclasses live in the .kicad_pro and are
@@ -54,26 +59,36 @@ import generate_schematic as sch  # noqa: E402
 
 # ------------------------------------------------------------------ setup ----
 
-BOARD_W = 58.0
-BOARD_H = 47.0
-# Width is the bottom edge: corner hole, 3-way terminal, the Atom, 3-way
-# terminal, corner hole, courtyard to courtyard with 0.29 mm between them.
-# Height is the logo's 28.4 mm of ink, the Atom's header rows under it (no
-# through-hole pad behind the print) and 1.85 mm of margin above it. Neither
-# has anything left to give while the logo stays its size.
+LAYOUT = os.environ.get("TE_LAYOUT", "side")
+if LAYOUT not in ("side", "stack"):
+    raise SystemExit("TE_LAYOUT must be side or stack")
 
-# The Atom is centred on the bottom edge, its body 0.6 mm inside it. Its
-# Grove port and USB-C are on the same end, the USB-C stacked over the Grove
-# (Matt, on the part, 2026-10-01), so both plugs come straight off the
-# bottom edge, between the two bottom corner holes. make_atom_fp.py puts the
-# footprint origin mid-body across, with the Grove edge 9.36 mm below it.
+# What sets the size, layout "side":
+#   width  39.0 = the Atom's courtyard (24.54, 0.13 mm in from the left edge)
+#                 + 0.53 mm to the GPS board's edge (0.8 mm between the Atom's
+#                 body and that board, which stands beside it at 11 mm)
+#                 + the GPS board (13.37) + 0.43 mm to the right edge
+#   height 31.7 = 0.33 mm from the cable edge to the Atom's courtyard (its
+#                 body is 0.6 mm in) + that courtyard (24.55) + 0.1 mm
+#                 + a hole: the 6.5 mm keep-clear circle starts at the top
+#                 edge, and the stock M3 footprint's 6.94 mm courtyard is what
+#                 has to clear the Atom's
+# Layout "stack" needs 34.5 x 41.7: the terminal beside the Atom sets the
+# width, the GPS board above the Atom the height.
+BOARD_W, BOARD_H = {"side": (39.0, 31.7), "stack": (34.5, 41.7)}[LAYOUT]
+
+# The Atom's Grove port and USB-C are on the same end, the USB-C stacked over
+# the Grove (Matt, on the part, 2026-10-01), 0.6 mm inside the cable edge.
+# make_atom_fp.py puts the footprint origin mid-body across, with the Grove
+# edge 9.36 mm below it. The body is 24 mm wide, its courtyard 24.54.
 ATOM_INSET = 0.6
-ATOM_X = BOARD_W / 2.0
+ATOM_X = 12.4
 ATOM_Y = BOARD_H - ATOM_INSET - 9.36
-# Both screw terminals' pin rows: their silk reaches 4.13 mm below the row,
-# so this keeps it 2.4 mm inside the bottom edge.
-TERM_Y = BOARD_H - 6.5
-FILLET = 3.0
+# The screw terminal's pin row. Its body's wire-entry face is 3.40 mm below
+# the row, so 1.1 mm inside the cable edge; its silk reaches 4.13 mm below,
+# 0.37 mm inside. (Rev A had it 2 mm further in.)
+TERM_Y = BOARD_H - 4.5
+FILLET = 1.0   # small: the GPS board's corner stands over the top-right one
 OUT = os.path.join(PROJ, "trackencoder-usb-modules.kicad_pcb")
 PRO = os.path.join(PROJ, "trackencoder-usb-modules.kicad_pro")
 
@@ -167,67 +182,66 @@ def lib_path(lib):
 # Duplicate keys (the two {+3V3, GND} 100nF) are taken in table order, which
 # is the schematic's order: CAN first, then GPS.
 #
-# The logo's ink is centred over the Atom at LOGO_POS, about x 19.6..46.7,
-# y 18.6..47.6 on the back: between the MP1584's pins above and the Atom's
-# header pins below. No through-hole pad sits in that box, so the probe pads
-# are on the right and VBAT's is under the terminal; only SMD parts go on the
-# front over it.
+# The logo, 12.5 x 13.42 mm of ink, is centred between the Atom's header rows
+# on the back: 13.54 mm from pad edge to pad edge, so 0.5 mm each side. No
+# through-hole pad and no via inside its box; nothing is placed on the front
+# over it either, so no part needs a via there.
 #
-# The Atom stands 2.5 mm up on its header's spacer, so its courtyard is its
-# whole body. The GPS stands about 11 mm up on its socket and its courtyard
-# is the socket alone; its two bypass caps sit under its board.
-LOGO_POS = (ATOM_X, 16.5)
-# The no-via box the logo makes is x 15.60..42.65, y 1.55..30.55. Every
-# through-hole pad is outside it: the taps and the CAN probe pads left of it,
-# the GPS socket and the other two probe pads right of it, the Atom's header
-# and both terminals below it.
+# Heights that make the placement legal (mech/board-mech.json has them all):
+# the GPS board's underside is 11.0 mm up (8.5 mm socket + its own 2.5 mm
+# header plastic) and the module under it hangs to about 8.6 mm; the tallest
+# part below it is the 1206 at 1.8 mm, so 6.8 mm clear. Nothing is placed
+# under the Atom, which sits 2.5 mm up on its header plastic.
+LOGO_POS = (ATOM_X, ATOM_Y)
+if LAYOUT == "side":
+    GPS_V = (37.17, 14.72)     # the socket's pin 1 (V), turned 180
+    TERM_X = 26.97             # the terminal's pin 1 (CANH)
+    HOLES = [(3.3, 3.25), (21.7, 3.25), (35.7, 20.05)]
+    PADS = {"5V tap": (9.0, 2.5), "3V3 tap": (12.5, 2.5), "GND tap": (16.0, 2.5),
+            "G39": (8.0, 5.5), "GPS_PPS": (13.2, 5.5),
+            "CANH": (36.6, 25.8), "CANL": (36.6, 29.4)}
+    # The second row's names go beside their pads: above them is the first row.
+    LABEL_RIGHT = ("SPARE_G39", "GPS_PPS")
+else:
+    GPS_V = (32.67, 14.72)
+    TERM_X = 26.97
+    HOLES = [(3.3, 3.25), (17.0, 3.25), (30.9, 20.6)]
+    PADS = {"5V tap": (3.0, 9.5), "3V3 tap": (6.5, 9.5), "GND tap": (10.0, 9.5),
+            "G39": (3.0, 13.2), "GPS_PPS": (6.5, 13.2),
+            "CANH": (27.5, 27.0), "CANL": (31.5, 27.0)}
+    LABEL_RIGHT = ()
+_GX = GPS_V[0] - 37.17         # the parts under the GPS board move with it
+
 PLACE = [
     # sheet, value, pad nets (None = any), (x, y, rot)
-    # -- CAN terminal on the bottom edge, between the bottom-left hole and
-    # the Atom. XY308 at 0: pins run right from pin 1 (CANH, CANL, GND), wires
-    # enter from the bottom edge; courtyard 2.05 mm left of pin 1, 7.13 right,
-    # 3.62 mm up and 3.92 mm down from the row. 0.29 mm clear of both the
-    # hole's courtyard and the Atom's.
-    ("Carrier", "CAN bus",     None,              ( 9.31, TERM_Y,  0)),
-    # -- solder taps in a row under the top-left hole
-    ("Carrier", "5V tap",      None,              ( 2.8, 10.2,   0)),
-    ("Carrier", "GND tap",     None,              ( 6.3, 10.2,   0)),
-    ("Carrier", "3V3 tap",     None,              ( 9.8, 10.2,   0)),
-    ("Carrier", "GND tap",     None,              (13.3, 10.2,   0)),
-    # -- CAN, a column down the left side to its terminal. U1 turned 270:
-    # D / GND / VCC / R along its top edge, Vref / CANL / CANH / Rs along the
-    # bottom, toward the terminal. C1 lies across pins 3 and 2 right above
-    # them. The clamp sits under the bus pins, its two line pads up (CANL
-    # left, CANH right, the same order as U1's), ground down. R1 hangs from
-    # Rs beside it.
-    ("Carrier", "100nF 16V", {"+3V3", "GND"},     ( 8.0, 13.6,   0)),
-    ("Carrier", "SN65HVD230",  None,              ( 8.0, 19.0, 270)),
-    ("Carrier", "0R",          None,              (12.6, 22.4, 270)),
-    ("Carrier", "PESD1CAN",    None,              ( 8.0, 25.4, 270)),
-    ("Carrier", "CANL",        None,              ( 4.0, 30.0,   0)),
-    ("Carrier", "CANH",        None,              (12.0, 30.0,   0)),
-    # -- the Atom, and the GPS turned 180 so its board runs up from the
-    # socket, u.FL up. Its board's top edge is 9.3 mm down, 5.8 mm from the
-    # top-right hole's centre and 1.5 mm inside the right edge; its caps sit
-    # under its board, 5.9 mm above the socket row, as on the AtomS3R carrier.
+    # -- the Atom, and the CAN terminal beside it on the same edge. XY308 at
+    # 0: pins run right from pin 1 (CANH, CANL, GND), wires enter from the
+    # bottom edge; courtyard 2.05 mm left of pin 1, 7.13 right.
     ("Carrier", "AtomS3R",     None,              (ATOM_X, ATOM_Y, 0)),
-    ("Carrier", "MAX-M10S",    None,              (55.0, 23.5, 180)),
-    ("Carrier", "10uF 16V",    None,              (53.9, 17.6,  90)),
-    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (50.4, 17.6,  90)),
+    ("Carrier", "CAN bus",     None,              (TERM_X, TERM_Y,  0)),
+    # -- the GPS turned 180 so its board runs up from the socket, u.FL at the
+    # top (far) end, facing up; the antenna pigtail leaves over the top edge.
+    ("Carrier", "MAX-M10S",    None,              (GPS_V[0], GPS_V[1], 180)),
+    # -- under the GPS board, in a row across it: C1, U1, D1. U1 at 0: D /
+    # GND / VCC / R down its left side, toward the Atom; Rs / CANH / CANL /
+    # Vref down its right. C1 stands beside pins 2 and 3, GND pad up, 3V3 pad
+    # down. R1 above pin 8. The clamp right of the bus pins, turned 270: its
+    # two line pads up, CANL left (nearer U1's pin 6) and CANH right, ground
+    # down. The GPS's own caps below U1, by the socket's V and G pins.
+    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (26.37 + _GX,  6.2,  90)),
+    ("Carrier", "SN65HVD230",  None,              (31.13 + _GX,  6.2,   0)),
+    ("Carrier", "PESD1CAN",    None,              (36.61 + _GX,  7.3, 270)),
+    ("Carrier", "0R",          None,              (35.0 + _GX,   2.0,   0)),
+    ("Carrier", "100nF 16V", {"+3V3", "GND"},     (35.9 + _GX,  11.4, 180)),
+    ("Carrier", "10uF 16V",    None,              (30.5 + _GX,  11.2, 180)),
     ("Carrier", "RYAN logo",   None,              (LOGO_POS[0], LOGO_POS[1], 0)),
-    # -- the spare terminal on the bottom edge, between the Atom and the
-    # bottom-right hole, the same way round as the CAN one, and the G39 and
-    # PPS probe pads above it.
-    ("Carrier", "Spare",       None,              (43.61, TERM_Y,  0)),
-    ("Carrier", "G39",         None,              (46.15, 31.0,   0)),
-    ("Carrier", "GPS_PPS",     None,              (50.5, 31.0,   0)),
-]
+] + [("Carrier", value, None, (x, y, 0)) for value, (x, y) in PADS.items()]
 
-# Mounting holes, one in each corner, 3.5 mm in: a 51 x 40 mm rectangle,
-# every one clear of the modules so the board goes in and out of its box
-# fully built. An M3 washer is 6.98 mm across.
-HOLES = [(3.5, 3.5), (3.5, BOARD_H - 3.5), (BOARD_W - 3.5, 3.5),
-         (BOARD_W - 3.5, BOARD_H - 3.5)]
+# Mounting holes: 3.2 mm, for 2.8 mm case pegs. Three, because a fourth does
+# not fit without growing the board (Matt, 2026-11-30: then three, well
+# spread, not in a line). Each keeps a 6.5 mm circle clear on both faces: a
+# standoff under the board and a lid post on top.
+HOLE_CLEAR = 6.5
 
 # Silkscreen for the screw terminal, keyed by the net on the pad. Whoever
 # is under the dash with a crimp tool has the board in one hand and no
@@ -252,14 +266,13 @@ TP_LABELS = {
 SMALL_H = 0.8
 
 TITLE_PITCH = 2.2
-# Front silk text blocks: (lines, centre of the first line). All in the top
-# middle, the one part of the front with nothing on it (the logo is behind
-# it), above the Atom's body.
+# Front silk text blocks: (lines, centre of the first line). Under the Atom,
+# the one part of the front with nothing on it: read with the Atom off.
+_AY = ATOM_Y - 21.54
 SILK_BLOCKS = [
-    (("TRACKENCODER", "USB CARRIER"),           (29.0,  5.2)),
-    (("rev A  2026",),                          (29.0, 10.6)),
-    (("Ryan 3D Printing", "and Design"),        (29.0, 14.4)),
-    (("power: Atom USB-C",),                    (29.0, 20.0)),
+    (("TRACKENCODER", "USB CARRIER"),           (ATOM_X,  9.0 + _AY)),
+    (("rev B  2026",),                          (ATOM_X, 17.6 + _AY)),
+    (("power:", "Atom USB-C"),                  (ATOM_X, 22.2 + _AY)),
 ]
 
 
@@ -413,7 +426,7 @@ def main():
             x, y, rot = hit
             fp.SetOrientationDegrees(rot)
             fp.SetPosition(pt(x, y))
-            if p["footprint"].endswith(":Logo_Ryan"):
+            if ":Logo_Ryan" in p["footprint"]:
                 # Drawn on F.SilkS; flipping puts it on B.SilkS, mirrored so
                 # it reads the right way round from below.
                 fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
@@ -435,7 +448,16 @@ def main():
     # courtyard, it has a washer, and a screw through it does not care that
     # the netlist is clean.
     boxes = []
-    for fp in placed + hole_parts:
+    hole_rings = []
+    for fp in hole_parts:
+        # A hole's courtyard is a circle (6.94 mm on the stock M3 footprint),
+        # which is what KiCad's DRC tests; as a box it would claim corners
+        # nothing is in.
+        bb = courtyard_box(fp)
+        hole_rings.append((fp.GetReference(), pcbnew.ToMM(fp.GetPosition().x),
+                           pcbnew.ToMM(fp.GetPosition().y),
+                           pcbnew.ToMM(bb.GetWidth()) / 2.0))
+    for fp in placed:
         bb = courtyard_box(fp)
         if bb is None:
             # Only the logo has no courtyard: it is silkscreen on the back.
@@ -453,6 +475,14 @@ def main():
             if ox > 0.01 and oy > 0.01:
                 print("  CLASH %s(%s) x %s(%s): dx=%.2f dy=%.2f" %
                       (r1, v1, r2, v2, ox, oy))
+                clashes += 1
+    for href, hx, hy, hr in hole_rings:
+        for r2, v2, bx1, by1, bx2, by2 in boxes:
+            dx = max(bx1 - hx, 0.0, hx - bx2)
+            dy = max(by1 - hy, 0.0, hy - by2)
+            if (dx * dx + dy * dy) ** 0.5 < hr - 0.005:
+                print("  CLASH %s x %s(%s): %.2f mm inside the hole's courtyard"
+                      % (href, r2, v2, hr - (dx * dx + dy * dy) ** 0.5))
                 clashes += 1
     if clashes:
         raise SystemExit("%d courtyard clashes in PLACE" % clashes)
@@ -582,8 +612,13 @@ def main():
                 name = TP_LABELS.get(pad.GetNetname())
                 if not name:
                     continue
-                silk(name, pcbnew.ToMM(pad.GetPosition().x),
-                     pcbnew.ToMM(pad.GetPosition().y) - 2.1, height=SMALL_H)
+                if pad.GetNetname() in LABEL_RIGHT:
+                    silk(name, pcbnew.ToMM(pad.GetPosition().x) + 1.45,
+                         pcbnew.ToMM(pad.GetPosition().y), height=SMALL_H,
+                         justify=pcbnew.GR_TEXT_H_ALIGN_LEFT)
+                else:
+                    silk(name, pcbnew.ToMM(pad.GetPosition().x),
+                         pcbnew.ToMM(pad.GetPosition().y) - 1.6, height=SMALL_H)
                 labelled += 1
 
     for lines, (tx, ty) in SILK_BLOCKS:
@@ -698,7 +733,7 @@ def main():
           % (labelled, sum(len(lines) for lines, _ in SILK_BLOCKS)))
     print("board       : %s" % OUT)
     print("netclasses  : %s" % restored)
-    print("size        : %.0f x %.0f mm, 2 layer" % (W, H))
+    print("size        : %.1f x %.1f mm, 2 layer" % (W, H))
     n_fp = len(list(board.GetFootprints()))
     print("footprints  : %d (%d placed, %d holes)" % (n_fp, len(placed), len(hole_parts)))
     print("nets        : %d" % len(nets))

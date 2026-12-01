@@ -1,0 +1,10 @@
+{
+ "commands": [
+  {
+   "command": "inspect.measure",
+   "params": {
+    "names_only": true
+   }
+  }
+ ]
+}

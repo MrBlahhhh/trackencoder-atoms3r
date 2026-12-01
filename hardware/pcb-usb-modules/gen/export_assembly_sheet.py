@@ -29,14 +29,14 @@ RENDER = os.path.join(PROJ, "plots", "assembly-render.png")
 PARTS_JSON = os.path.join(PROJ, "plots", "assembly-parts.json")
 OUT = os.path.join(PROJ, "fab", "assembly-top.png")
 
-TITLE = "TRACKENCODER USB CARRIER (MODULES) rev A  \u00b7  ASSEMBLY / TOP VIEW"
+TITLE = "TRACKENCODER USB CARRIER (MODULES) rev B  \u00b7  ASSEMBLY / TOP VIEW"
 
 # Colour = function. Keys are designators, or a name from TARGETS for a
 # callout that points at more than one footprint.
 GROUPS = {
     "CAN":              ("#3d5a80", ["U1", "C1", "D1", "R1"]),
     "Atom / GPS":       ("#e09f3e", ["J2", "J3", "C2", "C3"]),
-    "Terminals":        ("#495057", ["J1", "J4"]),
+    "Terminal":         ("#495057", ["J1"]),
 }
 
 # A callout that points at more than one footprint. None on this board.
@@ -54,14 +54,13 @@ NO_CALLOUT_PREFIXES = ("TP", "H", "LOGO")
 
 # callout: (designator text, description, which way round or None). The
 # orientation cues are read off the placed pads, top view (gen/
-# audit_polarity.py prints them): U1 is turned 270, its pin 1 top right; D1 is
+# audit_polarity.py prints them): U1 is at 0, its pin 1 top left; D1 is
 # turned 270, pins 1 and 2 side by side at the top, pin 3 alone at the bottom.
 LABEL = {
     "J1":  ("J1", "CAN terminal, 3-way", "WIRES FROM BOTTOM, CANH LEFT"),
     "J2":  ("J2", "AtomS3R: 1x5 + 1x4 male headers", "SCREEN UP, GROVE TO BOTTOM"),
-    "J3":  ("J3", "MAX-M10S: 1x5 female socket", "MODULE DOWN, V ON SQUARE"),
-    "J4":  ("J4", "Spare terminal, 3-way", "WIRES FROM BOTTOM, 3V3 LEFT"),
-    "U1":  ("U1", "SN65HVD230 CAN xcvr", "PIN 1 TOP RIGHT"),
+    "J3":  ("J3", "MAX-M10S: 1x5 female socket", "FIT LAST. MODULE DOWN, V ON SQUARE"),
+    "U1":  ("U1", "SN65HVD230 CAN xcvr", "PIN 1 TOP LEFT"),
     "D1":  ("D1", "PESD1CAN CAN clamp", "SINGLE LEG DOWN"),
     "C1":  ("C1", "100 nF 0805", None),
     "C2":  ("C2", "10 \u00b5F 1206", None),
@@ -70,16 +69,16 @@ LABEL = {
 }
 
 NOTES = [
-    "Board {w:.1f} x {h:.1f} mm, 2 layer, 1.6 mm. M3 holes H1-H4. Bare pads, nothing to fit: "
-    "CANH CANL G39 PPS to probe, 5V 3V3 GND taps to solder to.",
+    "Board {w:.1f} x {h:.1f} mm, 2 layer, 1.6 mm. Three 3.2 mm holes H1-H3 for case pegs. Bare pads, "
+    "nothing to fit: 5V 3V3 GND G39 PPS CANH CANL.",
     "NO POWER INPUT on this board: a USB PD hub cable goes straight into the Atom's own USB-C. "
     "5V pad = the Atom's USB 5 V out; feed nothing INTO it.",
+    "U1, D1, R1, C1-C3 sit UNDER the GPS board: solder them, then the J3 socket. The GPS board "
+    "stands 11 mm up on its socket, 6.8 mm over the tallest of them.",
     "J2: the Atom plugs on screen up, Grove port and USB-C toward the bottom edge. "
-    "J3: the GPS breakout plugs in module side DOWN, u.FL up.",
-    "J1: CANH / CANL / GND, no +12V. J4: spare terminal, 3V3 / G39 / GND. G39 is a 3.3 V GPIO: "
-    "nothing over 3.3 V on it.",
-    "No CAN termination on the board: the car terminates its own bus.",
-    "RYAN logo on the back. Render: KiCad raytracer, orthographic, top. "
+    "J3: the GPS breakout plugs in module side DOWN, u.FL up; its lead leaves over the top edge.",
+    "J1: CANH / CANL / GND, no +12V. No CAN termination on the board: the car terminates its own bus.",
+    "RYAN logo on the back, between the Atom's header rows. Render: KiCad raytracer, orthographic, top. "
     "Drawing scaled to page; use the source CAD for dimensions.",
 ]
 
