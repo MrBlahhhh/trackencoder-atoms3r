@@ -51,6 +51,12 @@ const CfgKv kCfg[] = {
 };
 
 const uint32_t kKeyBaud   = 0x40520001UL;   // CFG-UART1-BAUDRATE, U4
+// CFG-NAVSPG-DYNMODEL, E1. 4 is automotive: passenger-car dynamics, low vertical
+// acceleration assumed, sanity limits 100 m/s (224 mph) horizontal, 15 m/s
+// vertical and 6000 m. The module's default is 0, portable. Sent on its own
+// after the main block, RAM only, so a module that refuses it still streams.
+const uint32_t kKeyDynModel = 0x20110021UL;
+const uint8_t  kDynAutomotive = 4;
 const uint32_t kKeyMeas   = 0x30210001UL;   // CFG-RATE-MEAS, U2, ms
 const uint32_t kKeyMsgout = 0x20910007UL;   // CFG-MSGOUT-UBX_NAV_PVT_UART1, U1
 
@@ -489,6 +495,40 @@ bool mon_ver(char* sw, size_t cap) {
   return true;
 }
 
+// The M10's "high performance" update rates (25 Hz on one constellation, where
+// the default CPU clock is specified to 18 Hz at a 98 % fix rate) need the high
+// CPU clock, and that is set only in the module's one-time-programmable memory:
+// permanent, 18 of its 64 bytes, not revertible (integration manual UBX-20053088
+// R05, 2.1.7). This firmware never writes it. It only reads the four clock items
+// back with the manual's own CFG-VALGET, so the console says which clock the
+// fitted module has. 1 high, 0 default, -1 no answer.
+int cpu_clock_high() {
+  static const uint8_t q[] = { 0x00, 0x04, 0x00, 0x00,
+                               0x01, 0x00, 0xA4, 0x40, 0x03, 0x00, 0xA4, 0x40,
+                               0x05, 0x00, 0xA4, 0x40, 0x0A, 0x00, 0xA4, 0x40 };
+  // key, value with the high clock programmed (manual, step 5)
+  static const uint32_t want[][2] = { { 0x40A40001UL, 0x0B71B000UL }, { 0x40A40003UL, 0x0B71B000UL },
+                                      { 0x40A40005UL, 0x0B71B000UL }, { 0x40A4000AUL, 0x05B8D800UL } };
+  ubx_send(0x06, 0x8B, q, sizeof q);
+  const uint32_t t0 = millis();
+  while (millis() - t0 < 1500) {
+    while (Serial1.available()) {
+      if (!ubx_feed((uint8_t)Serial1.read())) continue;
+      if (g_cls == 0x05 && g_id == 0x00 && g_len >= 2 && g_buf[0] == 0x06 && g_buf[1] == 0x8B) return 0;   // NAK: nothing stored
+      if (g_cls != 0x06 || g_id != 0x8B) continue;
+      size_t found = 0;
+      for (size_t o = 4; o + 8 <= g_len; o += 8) {
+        const uint32_t key = (uint32_t)g_buf[o] | (uint32_t)g_buf[o + 1] << 8 | (uint32_t)g_buf[o + 2] << 16 | (uint32_t)g_buf[o + 3] << 24;
+        const uint32_t val = (uint32_t)g_buf[o + 4] | (uint32_t)g_buf[o + 5] << 8 | (uint32_t)g_buf[o + 6] << 16 | (uint32_t)g_buf[o + 7] << 24;
+        for (size_t k = 0; k < 4; k++) if (key == want[k][0] && val == want[k][1]) found++;
+      }
+      return found == 4 ? 1 : 0;
+    }
+    vTaskDelay(1);
+  }
+  return -1;
+}
+
 uint32_t probe(char* sw, size_t cap) {
   for (size_t i = 0; i < sizeof(kBauds) / sizeof(kBauds[0]); i++) {
     Serial1.end();
@@ -654,6 +694,18 @@ void vtp_gps_begin() {
     return;
   }
   if (live_baud != GPS_BAUD) Serial.printf("[gps] staying at %lu\n", (unsigned long)live_baud);
+
+  // Automotive dynamic model. Not fatal: the stream is already configured.
+  const CfgKv dyn = { kKeyDynModel, kDynAutomotive, "CFG-NAVSPG-DYNMODEL" };
+  if (valset(&dyn, 1)) Serial.println("[gps] dynamic model: automotive");
+  else Serial.println("[gps] dynamic model: the module refused automotive; staying on its default (portable)");
+
+  switch (cpu_clock_high()) {
+    case 1:  Serial.println("[gps] CPU clock: high. 25 Hz on one constellation is inside the data sheet."); break;
+    case 0:  Serial.println("[gps] CPU clock: default. The data sheet gives 18 Hz at a 98 % fix rate on one constellation; "
+                            "25 Hz is past that. The high clock is a one-time OTP setting this firmware does not write."); break;
+    default: Serial.println("[gps] CPU clock: no answer to the readback."); break;
+  }
 
   g_rate_hz = 25;
   g_dev.caps |= VTP_CAPABILITIES_GPS;

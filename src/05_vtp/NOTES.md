@@ -23,6 +23,35 @@ pio run -e vtp -t upload -t monitor
 The current `vtp` environment builds with the versions pinned in
 `platformio.ini`. Live bench results are recorded below.
 
+## b12: automotive dynamic model, and a readback of the GPS CPU clock — 2026-11-30
+
+Flashed 2026-12-08 on the AtomS3R plugged into the first plug-in board (rev B, chips not
+fitted yet: U1/D1/C1-C3/R1 wait for the LCSC order). Boot: `[gps] ROM SPG 5.10 (7b202e) at
+115200, pass 1 at 1745 ms`, `[gps] dynamic model: automotive` (so the module accepted key
+0x20110021 = 4), `[gps] CPU clock: default` (no OTP high clock on this module), 25 Hz epochs
+at 25/s with no fix indoors, BMI270 at 1600 Hz, CAN BUS-NOT-OK (no transceiver fitted).
+
+Two additions after the GPS takes its configuration:
+
+- `CFG-NAVSPG-DYNMODEL` = 4, automotive (was the module's default, portable), RAM layer like
+  the rest. Sent on its own, so a module that refuses it still streams; the console says
+  `[gps] dynamic model: automotive` or that it was refused. Automotive assumes low vertical
+  acceleration and sanity-checks at 100 m/s (224 mph), 15 m/s vertical and 6000 m.
+- A read-only check of the module's CPU clock: `[gps] CPU clock: high` or `default`.
+
+Why the clock is only read: the M10's high-performance rates (25 Hz on one constellation;
+the default clock is specified to 18 Hz at a 98 % fix rate) need the high CPU clock, and
+u-blox sets that only in the module's one-time-programmable memory. It is permanent, cannot
+be reverted, and takes 18 of the module's 64 OTP bytes (integration manual UBX-20053088 R05,
+section 2.1.7, Table 8). Nothing here writes OTP. Whether to burn it on a given module is
+Matt's call; the string and the verify sequence are in that section.
+
+Not verified on hardware: the DYNMODEL key id (0x20110021, value 4 for automotive) matches a
+published CFG-VALGET readback from another u-blox receiver, but has not been read back on
+this module; the first boot's console line settles it. What a
+module with nothing programmed answers to the OTP-layer readback (values or a NAK) is not
+known either; both are reported as `default`.
+
 ## b11: GPS probe until 12 s after boot — 2026-11-28
 
 Built, not flashed yet. The boot probe repeats its pass over 115200, 38400 and
