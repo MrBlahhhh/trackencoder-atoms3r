@@ -15,7 +15,7 @@
 #include "vtp1_encode.h"
 
 #define VTP_SCHEMA_COMMIT "57b08f734007d5d6d0ded61198545cc8333c9c66"
-#define VTP_FW_BUILD      "05_vtp b12 vtp-main"
+#define VTP_FW_BUILD      "05_vtp b13 vtp-main"
 #define VTP_DEVICE_NAME   "VTP-Atom"     // 8 chars: fits the advertisement beside a 128-bit UUID
 
 // ---------------------------------------------------------------------------
@@ -163,7 +163,7 @@ struct VtpDevice {
   volatile uint16_t conn_handle = 0xFFFF;
   volatile uint16_t att_mtu = 23;
 
-  uint32_t caps = 0;                       // VTP_CAPABILITIES_* bits, fixed at boot
+  uint32_t caps = 0;                       // VTP_CAPABILITIES_* bits. Set at boot; gps alone may go on later (b13)
   volatile uint16_t imu_rate_hz = 0;       // rate in effect, 0 = stopped (§9.6)
   uint16_t imu_max_rate_hz = 0;
   volatile uint16_t gps_rate_hz = 0;       // likewise. 25 is the M10's ceiling

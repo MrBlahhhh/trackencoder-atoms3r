@@ -23,6 +23,42 @@ pio run -e vtp -t upload -t monitor
 The current `vtp` environment builds with the versions pinned in
 `platformio.ini`. Live bench results are recorded below.
 
+## b13: a GPS that fails at boot is tried again in the background — 2026-12-13
+
+Built, not flashed, not car-tested. The host regressions weren't run: this laptop has
+no C++17 host compiler.
+
+At VIR on 2026-12-12 the car was switched off at 11:09:52 after idling in the paddock.
+The Atom lost its supply, came back up about 3 s later and was advertising by 11:10:01,
+reporting `can,imu` and no `gps`. It stayed up through the 11:15 engine start, so the
+whole 24-minute session has no position, speed or laps. It reported `gps` again only
+after the next power cycle at 11:39. Same at 08:54 that morning.
+
+b11's 12 s probe can't have been what gave up: a probe that finds nothing holds
+Bluetooth back until 12 s after boot, and this boot was advertising inside 6 s. So the
+module answered MON-VER and a later step failed (CFG-VALSET refused twice, or the
+module lost after the baud change), and b12 returned from there for good. The console
+from that boot wasn't captured, so which step is not known.
+
+What b13 does:
+
+- `bring_up()` is one whole attempt: probe, configuration, baud, dynamic model. The
+  boot loop repeats all of it until 12 s after boot, not just the probe.
+- If that fails, Bluetooth starts without the gps bit and `vtp_gps_retry` tries again
+  every 3 s for two minutes, then every 15 s. A rig with no module prints
+  `nothing answered` on tries 1, 21, 41 and so on.
+- When an attempt works it sets the capability, starts the read task and calls
+  `vtp_ble_caps_changed()`. The tick drops the connected client once, because a client
+  reads Info once per connection. TrackEncoder reconnects in about 4 s and subscribes.
+  Console: `[gps] up on background try N` then `[ble] capabilities now 0x...`.
+
+Not covered: a module that resets while the Atom stays up goes back to its stock
+38400 baud and NMEA, and the read task doesn't notice. Nothing has shown that happening.
+
+To check on the bench: hold the module's supply off at boot (or pull its Grove lead),
+confirm Bluetooth comes up with `gps 0`, restore it, and watch for the two lines above
+and the phone's link line going from `can,imu` to `gps,can,imu`.
+
 ## b12: automotive dynamic model, and a readback of the GPS CPU clock — 2026-11-30
 
 Flashed 2026-12-08 on the AtomS3R plugged into the first plug-in board (rev B, chips not

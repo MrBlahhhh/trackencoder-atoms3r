@@ -8,6 +8,7 @@ VtpDevice g_dev;
 std::vector<std::vector<uint8_t>> sent;
 bool vtp_stream_send(VtpStream& s, const uint8_t* p, size_t n) { sent.emplace_back(p, p + n); s.seq++; return true; }
 void vtp_ctrl_complete(uint32_t, uint8_t) {}
+void vtp_ble_caps_changed() {}
 
 static void put32(uint8_t* b, int at, int32_t v) { for (int i = 0; i < 4; i++) b[at + i] = (uint8_t)(v >> (8 * i)); }
 

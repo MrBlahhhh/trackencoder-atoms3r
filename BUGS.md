@@ -1,5 +1,15 @@
 # Bugs & TODO — AtomS3R Ext VTP rig
 
+## GPS off for a whole session after a power cycle - b13 (2026-12-13), built, not flashed
+
+- [ ] **A GPS bring-up that fails at boot was final until the next reboot.** VIR,
+  2026-12-12: supply off at 11:09:52, the Atom back and advertising by 11:10:01
+  with `can,imu` only, and the 11:15 session ran with no GPS. This is TrackEncoder
+  BUG-278 again, past b11's longer probe: the module answered and a later
+  configuration step failed. b13 retries the whole bring-up in the background and
+  drops the client once so it reads the new Info. Details and the bench check are in
+  `src/05_vtp/NOTES.md`. Open until it has been seen to recover on the car.
+
 ## VTP main after the pin - FIXED in b7 (2026-10-08), unbuilt and unflashed
 
 **b7 moves the pin to VTP `57b08f7` (main, 5 Sep 2026)** and fixes both gaps

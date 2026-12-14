@@ -64,6 +64,7 @@ constexpr uint64_t VTP_BLE_DEAD_US = 20000000ULL;
 portMUX_TYPE g_ctrl_mux  = portMUX_INITIALIZER_UNLOCKED;
 
 uint32_t g_inert_writes    = 0;
+volatile bool g_caps_changed = false;   // vtp_ble_caps_changed(), taken by the tick
 uint64_t g_conn_params_due = 0;
 uint64_t g_phy_due         = 0;
 
@@ -701,7 +702,21 @@ void vtp_ble_begin() {
                 VTP_DEVICE_NAME, SL_SERVICE_UUID, VTP_SERVICE_UUID, (unsigned long)g_dev.caps);
 }
 
+void vtp_ble_caps_changed() { g_caps_changed = true; }
+
 void vtp_ble_tick() {
+  // b13: GPS came up after boot. Info is rebuilt on every read, but a client reads
+  // it once per connection, so the one that is connected still thinks there is no
+  // gps. Hang up; it reconnects in a few seconds and reads the new capabilities.
+  // From the tick for the same reason advertising restarts here: not the caller's task.
+  if (g_caps_changed) {
+    g_caps_changed = false;
+    if (g_dev.connected) {
+      Serial.printf("[ble] capabilities now 0x%08lx - dropping the link so the client reads Info again\n",
+                    (unsigned long)g_dev.caps);
+      NimBLEDevice::getServer()->disconnect(g_dev.conn_handle);
+    }
+  }
   if (g_conn_params_due && g_dev.connected && vtp_now_us() >= g_conn_params_due) {
     g_conn_params_due = 0;
     // §2: 15 ms, latency 0, 4 s supervision. The phone decides; this is a request.

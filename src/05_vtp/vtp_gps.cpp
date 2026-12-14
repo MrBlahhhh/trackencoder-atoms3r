@@ -620,49 +620,30 @@ void gps_task(void*) {
   }
 }
 
-}  // namespace
-
-// ---------------------------------------------------------------------------
-
-void vtp_gps_begin() {
-  memset(&g_st, 0, sizeof g_st);
-
-  // Pulled down so an unwired pin sits low instead of floating. The M10's
-  // timepulse is a push-pull output, so the pull costs a wired one nothing.
-  pinMode(PIN_GPS_PPS, INPUT_PULLDOWN);
-  attachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS), pps_isr, RISING);
-
-  // Keep asking until 12 s after boot, not one pass (BUG-278 in TrackEncoder): at VIR on
-  // 2026-11-28 the Atom rebooted as the car cranked, one pass (about 4 s over the three
-  // bauds) found nothing, and a whole session ran without GPS. The module shares the
-  // supply, so after a dip it can still be starting. This runs before vtp_ble_begin(),
-  // so a rig with no module at all advertises about 8 s later than it used to.
+// One attempt at finding the module and giving it the configuration. True with
+// Serial1 at the live baud and NAV-PVT arriving at 25 Hz. False changes nothing
+// the next attempt depends on: every step starts from the probe again. `quiet`
+// drops the "nothing answered" line, which a rig with no module would print for ever.
+bool bring_up(bool quiet) {
   char sw[40] = { 0 };
-  uint32_t baud = 0;
-  int pass = 0;
-  do {
-    pass++;
-    baud = probe(sw, sizeof sw);
-  } while (!baud && millis() < kGpsProbeUntilMs);
+  const uint32_t baud = probe(sw, sizeof sw);
   if (!baud) {
-    Serial.printf("[gps] nothing answered UBX on G%d/G%d in %d passes (%lu ms). The characteristic stays inert.\n",
-                  PIN_GPS_TX, PIN_GPS_RX, pass, (unsigned long)millis());
-    detachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS));
-    return;
+    if (!quiet) Serial.printf("[gps] nothing answered UBX on G%d/G%d (%lu ms after boot)\n",
+                              PIN_GPS_TX, PIN_GPS_RX, (unsigned long)millis());
+    return false;
   }
-  Serial.printf("[gps] %s at %lu, pass %d at %lu ms\n", sw, (unsigned long)baud, pass, (unsigned long)millis());
+  Serial.printf("[gps] %s at %lu, %lu ms after boot\n", sw, (unsigned long)baud, (unsigned long)millis());
   if (!strstr(sw, "SPG")) {
     Serial.println("[gps] WARNING: not an SPG build. A real M10 reports SPG 5.x.");
   }
 
   // The capability goes on only once the module has taken the configuration.
-  // One that refuses it twice is in a state Info cannot describe, so it stays
-  // inert like a missing one rather than advertise a 25 Hz it may not send.
+  // One that refuses it twice is in a state Info cannot describe, so GPS stays
+  // off for this attempt rather than advertise a 25 Hz it may not send.
   const size_t n_cfg = sizeof(kCfg) / sizeof(kCfg[0]);
   if (!valset(kCfg, n_cfg) && !valset(kCfg, n_cfg)) {
-    Serial.println("[gps] CFG-VALSET refused twice; the module is in an unknown state. The characteristic stays inert.");
-    detachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS));
-    return;
+    Serial.println("[gps] CFG-VALSET refused twice; the module is in an unknown state.");
+    return false;
   }
 
   uint32_t live_baud = baud;
@@ -687,11 +668,9 @@ void vtp_gps_begin() {
   // NAV-PVT is 100 bytes on the wire, so 25 Hz is 25 kbit/s: 38400 carries
   // it, 9600 would drop most epochs while Info claimed all of them.
   if (live_baud < 38400) {
-    if (live_baud) Serial.printf("[gps] module stuck at %lu, too slow for 25 Hz. The characteristic stays inert.\n",
-                                 (unsigned long)live_baud);
-    else Serial.println("[gps] module lost after the baud change. The characteristic stays inert.");
-    detachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS));
-    return;
+    if (live_baud) Serial.printf("[gps] module stuck at %lu, too slow for 25 Hz.\n", (unsigned long)live_baud);
+    else Serial.println("[gps] module lost after the baud change.");
+    return false;
   }
   if (live_baud != GPS_BAUD) Serial.printf("[gps] staying at %lu\n", (unsigned long)live_baud);
 
@@ -706,15 +685,76 @@ void vtp_gps_begin() {
                             "25 Hz is past that. The high clock is a one-time OTP setting this firmware does not write."); break;
     default: Serial.println("[gps] CPU clock: no answer to the readback."); break;
   }
+  return true;
+}
 
+// The module is configured: the capability, the rates, the pulse and the read task.
+// Once, from setup() or from retry_task; nothing else reads Serial1 after this.
+void go_live() {
+  attachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS), pps_isr, RISING);
   g_rate_hz = 25;
-  g_dev.caps |= VTP_CAPABILITIES_GPS;
   g_dev.gps_rate_hz     = g_rate_hz;
   g_dev.gps_max_rate_hz = 25;   // the M10 ceiling, and only on one constellation
+  g_dev.caps |= VTP_CAPABILITIES_GPS;
 
   xTaskCreatePinnedToCore(gps_task, "vtp_gps", 4096, nullptr, 5, &g_task, 1);
   Serial.printf("[gps] %u Hz, TX G%d RX G%d PPS G%d\n",
                 g_rate_hz, PIN_GPS_TX, PIN_GPS_RX, PIN_GPS_PPS);
+}
+
+// b13: the boot attempts all failed. Every 3 s for the first two minutes, which is
+// where a module still starting after a supply dip turns up, then every 15 s so a
+// rig with no module costs next to nothing. A client that connected meanwhile read
+// an Info without gps, so it is dropped once and reads the new one on reconnect.
+void retry_task(void*) {
+  uint32_t tries = 0;
+  for (;;) {
+    vTaskDelay(pdMS_TO_TICKS(tries < 40 ? 3000 : 15000));
+    tries++;
+    if (!bring_up(tries % 20 != 1)) continue;
+    go_live();
+    Serial.printf("[gps] up on background try %lu, %lu ms after boot\n",
+                  (unsigned long)tries, (unsigned long)millis());
+    vtp_ble_caps_changed();
+    vTaskDelete(nullptr);
+  }
+}
+
+}  // namespace
+
+// ---------------------------------------------------------------------------
+
+void vtp_gps_begin() {
+  memset(&g_st, 0, sizeof g_st);
+
+  // Pulled down so an unwired pin sits low instead of floating. The M10's
+  // timepulse is a push-pull output, so the pull costs a wired one nothing.
+  pinMode(PIN_GPS_PPS, INPUT_PULLDOWN);
+
+  // Keep asking until 12 s after boot, not one pass (BUG-278 in TrackEncoder): at VIR on
+  // 2026-11-28 the Atom rebooted as the car cranked, one pass (about 4 s over the three
+  // bauds) found nothing, and a whole session ran without GPS. The module shares the
+  // supply, so after a dip it can still be starting. This runs before vtp_ble_begin(),
+  // so a rig with no module at all advertises about 8 s later than it used to.
+  int pass = 0;
+  bool up = false;
+  do {
+    pass++;
+    up = bring_up(pass > 1);
+  } while (!up && millis() < kGpsProbeUntilMs);
+  if (up) {
+    go_live();
+    return;
+  }
+
+  // b13. At VIR on 2026-12-12 the supply went, the Atom came back up on it about 3 s
+  // later and was advertising within 6 s: the module had answered, a later step failed,
+  // and b12 left GPS off until the next reboot, which was after the session. So a
+  // failed boot is no longer final. Bluetooth starts without the gps bit and this
+  // keeps trying.
+  Serial.printf("[gps] not up after %d passes (%lu ms). Starting without it and trying again in the background.\n",
+                pass, (unsigned long)millis());
+  xTaskCreatePinnedToCore(retry_task, "vtp_gps_retry", 4096, nullptr, 2, nullptr, 1);
 }
 
 // CFG-RATE-MEAS is a period in whole milliseconds, so a rate is supported

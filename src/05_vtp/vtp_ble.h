@@ -7,6 +7,11 @@
 void vtp_ble_begin();          // call after g_dev.caps is final
 void vtp_ble_tick();           // from loop(): deferred connection-parameter request
 
+// A capability bit went on after vtp_ble_begin() (b13: a GPS that came up late).
+// The connected client, if any, is dropped from the next tick so it reads Info
+// again. Safe from any task.
+void vtp_ble_caps_changed();
+
 // Evidence that the central at the other end is alive, from anything that is
 // not VTP. The link watchdog in vtp_ble.cpp drops a connection with nothing to
 // show for 20 seconds, and it was written when VTP was the only protocol on

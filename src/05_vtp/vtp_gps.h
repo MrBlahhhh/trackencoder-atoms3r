@@ -4,9 +4,10 @@
 #include "vtp_device.h"
 
 // Probes the module, configures it, and starts the read task. Sets the GPS
-// capability bit and the rates in g_dev when a u-blox part answered; leaves
-// them clear when it did not, which keeps the characteristic inert exactly as
-// it was before this file existed.
+// capability bit and the rates in g_dev when a u-blox part answered and took
+// the configuration. When it did not, by 12 s after boot, the bit stays clear
+// and a background task keeps trying (b13); it sets the bit when the module
+// comes up and has vtp_ble drop the client so it reads Info again.
 void vtp_gps_begin();
 
 bool vtp_gps_rate_supported(uint16_t hz);   // what CFG-RATE-MEAS can divide to
