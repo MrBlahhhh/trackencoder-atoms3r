@@ -1,6 +1,6 @@
 # Bugs & TODO — AtomS3R Ext VTP rig
 
-## GPS off for a whole session after a power cycle - b13 (2026-12-13), built, not flashed
+## GPS off for a whole session after a power cycle - b13 (2026-12-13), flashed, retry path not yet seen on hardware
 
 - [ ] **A GPS bring-up that fails at boot was final until the next reboot.** VIR,
   2026-12-12: supply off at 11:09:52, the Atom back and advertising by 11:10:01

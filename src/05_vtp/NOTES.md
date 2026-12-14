@@ -25,8 +25,13 @@ The current `vtp` environment builds with the versions pinned in
 
 ## b13: a GPS that fails at boot is tried again in the background — 2026-12-13
 
-Built, not flashed, not car-tested. The host regressions weren't run: this laptop has
-no C++17 host compiler.
+Flashed 2026-12-13 over USB (app image at 0x10000; the board had b12). Boot on the desk:
+`[gps] ROM SPG 5.10 (7b202e) at 115200, 1721 ms after boot`, automotive accepted, 25 Hz
+epochs at 25/s with no fix indoors, caps 0x57 with gps, and the phone reconnected by
+itself. That is the normal first-pass path. The background retry has not run on
+hardware yet, and nothing here is car-tested. `pps=0` indoors with no fix; check it
+counts once there is one. The host regressions weren't run: this laptop has no C++17
+host compiler.
 
 At VIR on 2026-12-12 the car was switched off at 11:09:52 after idling in the paddock.
 The Atom lost its supply, came back up about 3 s later and was advertising by 11:10:01,
