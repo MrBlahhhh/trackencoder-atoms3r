@@ -25,6 +25,7 @@ inline void delay(unsigned n){fake_us+=uint64_t(n)*1000;}
 inline void delayMicroseconds(unsigned n){fake_us+=n;}
 static std::function<void(unsigned)> on_task_delay;
 inline void vTaskDelay(unsigned n){if(yield_task)throw TaskYield{};delay(n);if(on_task_delay)on_task_delay(n);}
+inline void vTaskDelete(void*){throw TaskYield{};}
 inline int xTaskCreatePinnedToCore(void(*)(void*),const char*,int,void*,int,TaskHandle_t*,int){return 1;}
 inline void xTaskNotifyGive(TaskHandle_t){}
 inline void ulTaskNotifyTake(bool,int){}

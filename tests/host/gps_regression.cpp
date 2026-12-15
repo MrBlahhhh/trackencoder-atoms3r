@@ -5,6 +5,9 @@
 #include <vector>
 #include "../../src/05_vtp/vtp_gps.cpp"
 VtpDevice g_dev;
+// The compressed log stream (b9) is off in these tests.
+bool logStreamOn() { return false; }
+void logStreamRecord(uint8_t,uint32_t,const uint8_t*,uint16_t,const uint8_t*,uint16_t) {}
 std::vector<std::vector<uint8_t>> sent;
 bool vtp_stream_send(VtpStream& s, const uint8_t* p, size_t n) { sent.emplace_back(p, p + n); s.seq++; return true; }
 void vtp_ctrl_complete(uint32_t, uint8_t) {}

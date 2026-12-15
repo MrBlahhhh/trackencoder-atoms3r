@@ -23,6 +23,30 @@ pio run -e vtp -t upload -t monitor
 The current `vtp` environment builds with the versions pinned in
 `platformio.ini`. Live bench results are recorded below.
 
+## b14: the screen read CAN OFFLINE on every board — 2026-12-15
+
+Found on the first power-up of the plug-in board with its transceiver fitted: `CAN OFFLINE` with
+the Atom on the carrier, off it, and with a bus connected. Continuity from every SN65HVD230 leg to
+its net passed.
+
+The cause is in the firmware. The SDK starts a listen-only controller with its receive error
+counter at 128 and leaves it frozen there (`CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM`, on by default
+for the ESP32, S2, S3 and C3; `twai_hal_start` in `components/hal/twai_hal_v1.c`). It is a
+workaround for a chip fault where a listen-only controller can still send a dominant error flag:
+held error-passive, it can only send recessive ones. So `TWAI_ALERT_ERR_PASS` fires once on every
+start, and the error-active alert never follows. Through b13 that alert cleared `bus_ok` and
+nothing set it again, so the screen said `CAN OFFLINE`, the console `BUS-NOT-OK`, and the
+shift-light telemetry left its CAN-up flag clear, whatever the bus was doing. It also explains
+the `pass=1` and `BUS-NOT-OK` in the 2026-10-05 and 2026-12-08 bench notes below.
+
+b14 counts the alert and leaves `bus_ok` alone. `bus_ok` now means the driver is installed and
+running and not bus-off. `pass=` on the console reads 1 after every start; that is normal.
+Frames were never blocked by this: only the flag was wrong.
+
+Host regressions pass (`python tests/host/run.py`), with a new case for the alert. The harness had
+stopped linking at b9 and compiling at b13; it has stubs for the log stream and `vTaskDelete` now.
+Built, not flashed, and CAN reception on this board is still unproven: no frame has been seen on it.
+
 ## b13: a GPS that fails at boot is tried again in the background — 2026-12-13
 
 Flashed 2026-12-13 over USB (app image at 0x10000; the board had b12). Boot on the desk:

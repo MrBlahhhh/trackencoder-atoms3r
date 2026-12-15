@@ -2,6 +2,9 @@
 #include <iostream>
 #include "../../src/05_vtp/vtp_imu.cpp"
 VtpDevice g_dev;
+// The compressed log stream (b9) is off in these tests.
+bool logStreamOn() { return false; }
+void logStreamRecord(uint8_t,uint32_t,const uint8_t*,uint16_t,const uint8_t*,uint16_t) {}
 bool vtp_stream_send(VtpStream&,const uint8_t*,size_t) { return false; }
 void vtp_ctrl_complete(uint32_t,uint8_t) {}
 bool vtp_gps_moving() { return false; }

@@ -1,5 +1,15 @@
 # Bugs & TODO — AtomS3R Ext VTP rig
 
+## CAN OFFLINE on every board - fixed in b14 (2026-12-15), built, not flashed
+
+- [x] **The screen, the console and the shift-light telemetry reported the CAN bus down whenever
+  the driver was up.** A listen-only controller is error-passive from its first instant, by the
+  SDK's errata workaround, and `handle_alerts` treated that alert as a fault with no way back.
+  b14 counts it and leaves `bus_ok` alone. Details in `src/05_vtp/NOTES.md`.
+- [ ] **CAN reception on the plug-in board (rev B) hasn't been seen yet.** Bench check: the R53
+  bench simulator on the terminal with 120 ohm across the pair, and `CAN 500k` with about 535/s
+  on the screen.
+
 ## GPS off for a whole session after a power cycle - b13 (2026-12-13), flashed, retry path not yet seen on hardware
 
 - [ ] **A GPS bring-up that fails at boot was final until the next reboot.** VIR,

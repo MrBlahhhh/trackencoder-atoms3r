@@ -5,6 +5,9 @@ VtpDevice g_dev;
 std::vector<std::pair<uint32_t,uint8_t>> completed;
 bool vtp_stream_send(VtpStream&,const uint8_t*,size_t) { return true; }
 void vtp_shift_can_frame(uint32_t,uint8_t,const uint8_t*) {}
+// The compressed log stream (b9) is off in these tests.
+bool logStreamOn() { return false; }
+void logStreamRecord(uint8_t,uint32_t,const uint8_t*,uint16_t,const uint8_t*,uint16_t) {}
 void vtp_ctrl_complete(uint32_t ticket,uint8_t status) { completed.emplace_back(ticket,status); }
 void reset() {
   g_dev.can.dropped=g_dev.can.total_dropped=0;
@@ -76,4 +79,14 @@ int main() {
   assert(install_speeds==std::vector<uint16_t>({1000,500,500,500}));
   assert(completed.size()==1 && completed[0].second==VTP_STATUS_BAD_PARAMS);
   std::cout<<"F3: persistent failure stays bounded, never receives on an absent driver\n";
+
+  // A listen-only controller is error-passive from its first instant (SDK errata workaround), bus or no bus.
+  reset(); const uint32_t passive_before=g_st.err_pass;
+  handle_alerts(TWAI_ALERT_ERR_PASS);
+  assert(g_st.bus_ok && g_st.err_pass==passive_before+1);
+  handle_alerts(TWAI_ALERT_BUS_OFF);
+  assert(!g_st.bus_ok);
+  handle_alerts(TWAI_ALERT_BUS_RECOVERED);
+  assert(g_st.bus_ok);
+  std::cout<<"b14: error-passive alone leaves the bus up; bus-off still takes it down\n";
 }

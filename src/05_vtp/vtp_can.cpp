@@ -291,8 +291,10 @@ void pump() {
 
 void handle_alerts(uint32_t a) {
   if (a & TWAI_ALERT_BUS_ERROR)       g_st.bus_err++;
-  if (a & TWAI_ALERT_ERR_PASS)        { g_st.err_pass++; g_st.bus_ok = false; }
-  if (a & TWAI_ALERT_ERR_ACTIVE)      g_st.bus_ok = true;
+  // Error-passive is the normal state here, not a fault: the SDK starts a listen-only controller with its
+  // receive error counter at 128 and frozen (CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM, twai_hal_start), so this
+  // alert fires once per start on a healthy bus. Through b13 it cleared bus_ok and the screen read CAN OFFLINE.
+  if (a & TWAI_ALERT_ERR_PASS)        g_st.err_pass++;
   if (a & TWAI_ALERT_ARB_LOST)        g_st.arb_lost++;
   if (a & TWAI_ALERT_BUS_OFF)         { g_st.bus_off++; g_st.bus_ok = false; twai_initiate_recovery(); }
   if (a & TWAI_ALERT_BUS_RECOVERED)   { g_st.bus_ok = true; twai_start(); }
