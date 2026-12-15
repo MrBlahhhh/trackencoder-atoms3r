@@ -1,6 +1,6 @@
 # Bugs & TODO — AtomS3R Ext VTP rig
 
-## CAN OFFLINE on every board - fixed in b14 (2026-12-15), built, not flashed
+## CAN OFFLINE on every board - fixed in b14 (2026-12-15), flashed
 
 - [x] **The screen, the console and the shift-light telemetry reported the CAN bus down whenever
   the driver was up.** A listen-only controller is error-passive from its first instant, by the

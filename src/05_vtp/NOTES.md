@@ -45,7 +45,9 @@ Frames were never blocked by this: only the flag was wrong.
 
 Host regressions pass (`python tests/host/run.py`), with a new case for the alert. The harness had
 stopped linking at b9 and compiling at b13; it has stubs for the log stream and `vTaskDelete` now.
-Built, not flashed, and CAN reception on this board is still unproven: no frame has been seen on it.
+Flashed 2026-12-15 over USB (COM7, MAC `14:c1:9f:d3:7e:54`, app only at `0x10000`, hash verified).
+Before: `err=0 pass=1 ... BUS-NOT-OK`. After: `err=0 pass=1`, no `BUS-NOT-OK`, `rx=0/s` with no
+source confirmed on the bus. CAN reception on this board is still unproven: no frame has been seen on it.
 
 ## b13: a GPS that fails at boot is tried again in the background — 2026-12-13
 
