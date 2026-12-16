@@ -47,7 +47,14 @@ Host regressions pass (`python tests/host/run.py`), with a new case for the aler
 stopped linking at b9 and compiling at b13; it has stubs for the log stream and `vTaskDelete` now.
 Flashed 2026-12-15 over USB (COM7, MAC `14:c1:9f:d3:7e:54`, app only at `0x10000`, hash verified).
 Before: `err=0 pass=1 ... BUS-NOT-OK`. After: `err=0 pass=1`, no `BUS-NOT-OK`, `rx=0/s` with no
-source confirmed on the bus. CAN reception on this board is still unproven: no frame has been seen on it.
+source confirmed on the bus.
+
+Later the same day, with `r53_bench_sim` on a bridge board as the source (500 kbit/s, NO_ACK, 120 ohm
+across the pair): the Atom's saved speed was 1000, and at that speed it received nothing and knocked
+the simulator bus-off continuously (see BUGS.md: a listen-only Atom at the wrong speed is not silent).
+Set to 500 over BLE (`06 01 F4 01` on Control, answered `06 01 00`): `rx=539/s` against 540 sent,
+`shift r53 rpm=` following the simulator's sweep, simulator clean. That is the first CAN reception seen
+on the plug-in board.
 
 ## b13: a GPS that fails at boot is tried again in the background — 2026-12-13
 

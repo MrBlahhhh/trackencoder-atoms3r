@@ -82,14 +82,14 @@ def solidcraft_checks():
     # the board STEP's placement: bounds must be x 0..39, y -31.7..0, z 0..17.0 lifted by BOARD_BOT
     lo = [min(b['bbox']['min'][i] for b in r[1]['bodies']) for i in range(3)]
     hi = [max(b['bbox']['max'][i] for b in r[1]['bodies']) for i in range(3)]
-    exp_lo, exp_hi = [0, -31.7, P.BOARD_BOT], [39.0, 0, P.BOARD_BOT + 16.995]
+    exp_lo, exp_hi = [0, -31.7, P.BOARD_BOT], [39.0, 0, P.BOARD_BOT + 16.995 + P.ATOM_LIFT]
     ok = all(abs(a - b) < 1e-3 for a, b in zip(lo + hi, exp_lo + exp_hi))
     say('solidcraft', 'board_bounds', 'board STEP in the case: %d solids, bounds %s .. %s (expected %s .. %s: the file frame lifted %.1f)' % (
         len(r[1]['bodies']), [round(v, 3) for v in lo], [round(v, 3) for v in hi], exp_lo, exp_hi, P.BOARD_BOT),
         {'min': lo, 'max': hi, 'solids': len(r[1]['bodies'])}, ok)
     bb = {b['name']: b['bbox'] for b in r[1]['bodies']}
     atom = bb['AtomS3R_box (3)']
-    exp = [P.ATOM_X0, -P.ATOM_Y1, P.BOARD_TOP + 2.5, P.ATOM_X1, -P.ATOM_Y0, P.BOARD_TOP + P.ATOM_TOP]
+    exp = [P.ATOM_X0, -P.ATOM_Y1, P.BOARD_TOP + 2.5 + P.ATOM_LIFT, P.ATOM_X1, -P.ATOM_Y0, P.BOARD_TOP + P.ATOM_TOP]
     got = atom['min'] + atom['max']
     say('solidcraft', 'atom_box', 'Atom block from the STEP %s against the JSON converted to the case frame %s (largest difference %.3f)' % (
         [round(v, 3) for v in got], [round(v, 3) for v in exp], max(abs(a - b) for a, b in zip(got, exp))),
@@ -97,7 +97,7 @@ def solidcraft_checks():
     pcb = bb['board-mech_PCB']
     say('solidcraft', 'pcb_solid', 'PCB solid in the STEP is z %.3f .. %.3f: %.2f thick, not the JSON\'s %.1f. Parts start at %.3f. '
         'The case is built to the JSON: board top at %.1f' % (pcb['min'][2], pcb['max'][2], pcb['max'][2] - pcb['min'][2], P.BOARD_T,
-                                                            atom['min'][2] - 2.5, P.BOARD_TOP), pcb)
+                                                            atom['min'][2] - 2.5 - P.ATOM_LIFT, P.BOARD_TOP), pcb)
 
     # interference
     it = r[2]
@@ -411,9 +411,9 @@ def calc_checks():
     a = mech['atoms3r']
     for k, v in zip(('x0', 'y0', 'x1', 'y1'), (P.ATOM_X0, P.ATOM_Y0, P.ATOM_X1, P.ATOM_Y1)):
         chk('atom', v, a['outline'][k])
-    chk('atom top', P.ATOM_TOP, a['z_top'])
+    chk('atom top', P.ATOM_TOP_NOMINAL, a['z_top'])
     chk('screen', P.SCREEN_C[0], a['screen_window']['centre'][0]); chk('screen', P.SCREEN_C[1], a['screen_window']['centre'][1])
-    chk('usb', P.USB_CX, a['usb_c_opening']['centre_x']); chk('usb', P.USB_CZ, a['usb_c_opening']['centre_z'])
+    chk('usb', P.USB_CX, a['usb_c_opening']['centre_x']); chk('usb', P.USB_CZ_NOMINAL, a['usb_c_opening']['centre_z'])
     chk('grove', P.GROVE_ZHI, a['grove_opening']['z_high'])
     for w, x in zip(mech['can_terminal']['wire_entries'], P.CAN_WIRE_X):
         chk('can', x, w['x']); chk('can z', P.CAN_WIRE_Z, w['z'])
@@ -470,8 +470,11 @@ def calc_checks():
         None, min(P.WIN_X0 - P.ATOM_X0, P.ATOM_X1 - P.WIN_X1, P.WIN_Y0 - P.ATOM_Y0, P.ATOM_Y1 - P.WIN_Y1) >= 2.0)
 
     # USB notch
-    u = a['usb_c_opening']
-    g = a['grove_opening']
+    u = dict(a['usb_c_opening'])
+    g = dict(a['grove_opening'])
+    for port in (u, g):                       # the ports ride on the Atom, ATOM_LIFT above the JSON's heights
+        for key in ('z_low', 'z_high', 'centre_z'):
+            port[key] += P.ATOM_LIFT
     say('calc', 'usb', 'USB opening x %.2f..%.2f, z %.3f..%.3f above the bed (%.3f..%.3f above the board): %.1f x %.1f. Port cut-out x %.3f..%.3f, '
         '%.2f..%.2f above the board, centre (%.1f, %.3f): the opening is centred on it within %.3f mm. A 12 x 6.5 plug has %.2f a side. '
         'Lid filler closes it from z %.3f up, %.2f a side in the notch' % (

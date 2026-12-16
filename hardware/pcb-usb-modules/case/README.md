@@ -10,11 +10,23 @@ connector openings are notches open at the rim that the lid's filler tabs close.
 
 ![assembled](renders/assembled.png)
 
+## 2026-12-15: rebuilt for the measured Atom height
+
+On the first built board the Atom's top is **16.8 mm** above the board's top face (calipers), not the
+15.4 in `../mech/board-mech.json`: the pin headers' plastic stands 1.4 mm off the board, so the Atom, its
+USB-C port and its Grove port all sit 1.4 mm higher. `ATOM_LIFT = 1.4` in `build_case.py` raises the rim,
+the lid and the USB opening by that much and moves the Atom in the model. The shell is now 26.8 tall.
+The JSON and the board STEP keep the nominal height, for a board whose headers sit flush.
+
+Rebuilt with SolidCraft 0.65.0, 0 checks failed. Still not printed. The GPS board's height was not
+measured; the lid is now 2.7 mm over its antenna plug if the 14.5 estimate holds. Numbers further down
+that depend on the lid height (snap arm length, SMA hole to rim) are in `check-results.json` as rebuilt.
+
 ## Size
 
 | | mm |
 |---|---|
-| Shell | **44.8 x 50.0 x 25.4** (x, along the cable edge; y; height) |
+| Shell | **44.8 x 50.0 x 26.8** (x, along the cable edge; y; height) |
 | With the two mounting ears | 68.3 wide (holes 56.3 apart) |
 | With the tie tab on the cable edge | 59.5 long |
 | SMA thread | stands about 9 mm out of the top-edge wall, plus the antenna cable's plug |
@@ -81,7 +93,7 @@ The terminal screws are only reachable with the lid off.
 | Constant | K-line | Here | Why |
 |---|---|---|---|
 | Top-edge clearance (`CL_TOP`) | 2.5 | **11.0** | The antenna bay: 10 mm SMA body + 1.0 before the board edge |
-| Rim height | board top + tallest + 1.4 | board top + 15.4 + 0.4 = 23.4 | Set by the Atom: the lid underside is 0.4 above its bezel |
+| Rim height | board top + tallest + 1.4 | board top + 16.8 + 0.4 = 24.8 | Set by the Atom: the lid underside is 0.4 above its bezel |
 | Tongue | all round | **left out beside the Atom and beside the GPS board**, trimmed behind the USB opening | The Atom is 0.9 mm and the GPS board 0.93 mm from the side walls; a 1.2 mm tongue needs 1.4 |
 | Post root round | 1.5 | 1.0 | H1 and H3 are 3.8 mm from a wall |
 | Snap arms | 4 x 8 wide | 4.0, 5.0 (cable edge), 6.0, 6.0 (top edge) | What fits between the openings; tongue cut back 0.6 a side (was 1.0) |
@@ -159,7 +171,7 @@ spare coax. The antenna cable therefore leaves on the opposite side from USB and
 | Base to PCB | 0.000 (standoffs and pad touch the underside) | SolidCraft |
 | Post bottom vs board top | 0.00 by design; 0.090 to the STEP's thinner PCB solid | Calc / SolidCraft |
 | Lid to Atom top | **0.40** under the flat underside; 0.386 at the nearest point, the round at post H2's root | Calc / SolidCraft |
-| Lid to GPS antenna plug / GPS top estimate | 1.30 / 1.80 | Calc |
+| Lid to GPS antenna plug / GPS top estimate | 2.70 / 3.20 | Calc |
 | Lid to GPS board edge | **0.50**, post H2 beside it | SolidCraft |
 | Lid to terminal | 1.58 (post H3); 7.3 from the lid underside to the screws | SolidCraft / Calc |
 | Side walls to Atom / GPS board | 0.90 / 0.93 (board to wall 0.5) | SolidCraft |
@@ -167,8 +179,8 @@ spare coax. The antenna cable therefore leaves on the opposite side from USB and
 
 ### Stack-up (above the bed)
 
-Floor 2.0, standoff 4.0, board underside 6.0, board top 7.6, Atom top 23.0, lid underside 23.4, lid
-top 25.4.
+Floor 2.0, standoff 4.0, board underside 6.0, board top 7.6, Atom top 24.4, lid underside 24.8, lid
+top 26.8.
 
 ### Window
 
@@ -205,7 +217,7 @@ longer than the K-line case's because this case is taller, so the lid holds less
 
 | What | Result | Kind |
 |---|---|---|
-| `case base` | closed, 1 shell, 14368.78 mm3, 68.3 x 59.5 x 23.4 | SolidCraft |
+| `case base` | closed, 1 shell, 14928.80 mm3, 68.3 x 59.5 x 24.8 | SolidCraft |
 | `case lid` | closed, 1 shell, 6164.96 mm3, 44.8 x 50.0 x 21.4 | SolidCraft |
 | Timeline | 96 features, 0 errors or warnings; 20 sketches, all at dof 0 | SolidCraft |
 | Base STL | 97672 triangles, every edge shared by 2, 1 shell, 14367.87 mm3 (0.006 % from the design), same size, lowest z 0 | Mesh |

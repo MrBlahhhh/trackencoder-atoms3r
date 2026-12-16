@@ -1,60 +1,60 @@
 {
  "source": "build_case.py -> trackencoder-usb-case.sc",
- "tool": "solidcraft-cli 0.47.0",
+ "tool": "solidcraft-cli 0.65.0",
  "files": [
   {
    "file": "build_case.py",
-   "bytes": 26005,
-   "modified": "2026-11-30T18:02:15",
-   "sha256": "ea9c77be66d6d9b6a97e449f859286931b981856b24a7c70d01522f2be595c98"
+   "bytes": 27250,
+   "modified": "2026-12-15T18:58:30",
+   "sha256": "d6bf4fae9641157c058118882ce02b07469d6f9557bf82865add7628f44497f4"
   },
   {
    "file": "export_case.py",
-   "bytes": 6301,
-   "modified": "2026-11-30T18:15:18",
-   "sha256": "a12a1b395198e3864ef4694450fe0a2439158b403c053f2d56b4257a8fc433a7"
+   "bytes": 6426,
+   "modified": "2026-12-01T21:17:25",
+   "sha256": "9e8bed4b2259ed8a6412863a7c1afd92014ac6b8f5f26635422293c58b866fe8"
   },
   {
    "file": "trackencoder-usb-case-assembly.step",
-   "bytes": 2346272,
-   "modified": "2026-11-30T18:04:23",
-   "sha256": "d7a6b02f7cb719e931c28c1b9125f798c7cf4a29eb09ae203aae572346a74ad6"
+   "bytes": 1567264,
+   "modified": "2026-12-15T18:59:06",
+   "sha256": "bc039ff32542bf71357cce2f3851743ca776a35fd86d20f6c449173d83558b2d"
   },
   {
    "file": "trackencoder-usb-case-base.step",
-   "bytes": 340551,
-   "modified": "2026-11-30T18:04:23",
-   "sha256": "0e5a28bf877b0d37fca68b26636570542944b54c986ca13ed44d450923e50d3a"
+   "bytes": 343323,
+   "modified": "2026-12-15T18:59:06",
+   "sha256": "8538c5ecd41c7ec8ab15a5e10e2255f2ed44e7ff55ead708b154f92a33f9d938"
   },
   {
    "file": "trackencoder-usb-case-base.stl",
-   "bytes": 4883684,
-   "modified": "2026-11-30T18:04:26",
-   "sha256": "6346055514cf3abf2ab5421dff74090d8f75d5e147178b4cd94a26da8407824d"
+   "bytes": 5381784,
+   "modified": "2026-12-15T18:59:09",
+   "sha256": "6e066c19c206c22249c08ccbf88435f6045d447b0e3b73c12a2b5abe5b246697"
   },
   {
    "file": "trackencoder-usb-case-lid.step",
-   "bytes": 1740546,
-   "modified": "2026-11-30T18:04:27",
-   "sha256": "e43fff4cf00e1c03696cc1b104b681de5f74552897b5c25261df325a443d137b"
+   "bytes": 955206,
+   "modified": "2026-12-15T18:59:09",
+   "sha256": "0200c98a011b15c47af9f861280a6e8b4d9b95ea9690eb28e28ff48b37ede5d4"
   },
   {
    "file": "trackencoder-usb-case-lid.stl",
-   "bytes": 5652884,
-   "modified": "2026-11-30T18:04:33",
-   "sha256": "1a50eb4a7e31d811d99c474963e5c678c2db5c4ead04f533cee984b69c4ccf7f"
+   "bytes": 6032684,
+   "modified": "2026-12-15T18:59:13",
+   "sha256": "313d7a3d2aabda2a955742b3fae29518923f8d1b26038d4da4d941651a9da5f0"
   },
   {
    "file": "trackencoder-usb-case.sc",
-   "bytes": 63092,
-   "modified": "2026-11-30T18:03:28",
-   "sha256": "fcf3e58d8cbf150dcd07b81d5e4d518c77b4dc8ef9eed9165f030867447ec9b5"
+   "bytes": 2900402,
+   "modified": "2026-12-15T18:59:05",
+   "sha256": "30409e80a95468a4fb36c94778a7d98d729bc446223f408cf666e8ca68dad253"
   },
   {
    "file": "verify_case.py",
-   "bytes": 38505,
-   "modified": "2026-11-30T18:08:08",
-   "sha256": "d99f906ccc83b5496ef2506896759c182366416f9775d190f193de02920c12ca"
+   "bytes": 39372,
+   "modified": "2026-12-15T19:07:21",
+   "sha256": "6578eea7eddcf8e20956ba7c43374a2331b3ec3de5f67ecc1b35f269cf993699"
   }
  ],
  "checks_failed": [],

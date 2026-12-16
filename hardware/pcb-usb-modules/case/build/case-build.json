@@ -174,7 +174,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "distance": 23.4,
+    "distance": 24.8,
     "operation": "new",
     "name": "Base block",
     "body_name": "case base"
@@ -202,7 +202,7 @@
      [
       19.5,
       13.4,
-      23.4
+      24.8
      ]
     ],
     "distance": 0.4,
@@ -384,7 +384,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "distance": 22.4,
+    "distance": 23.8,
     "operation": "cut",
     "name": "Cavity",
     "targets": [
@@ -399,7 +399,7 @@
      [
       19.5,
       11.0,
-      23.4
+      24.8
      ]
     ],
     "distance": 0.6,
@@ -1314,11 +1314,11 @@
     "points": [
      [
       5.9,
-      24.4
+      25.8
      ],
      [
       5.9,
-      15.225
+      16.625
      ]
     ]
    }
@@ -1328,15 +1328,15 @@
    "params": {
     "start": [
      5.9,
-     15.225
+     16.625
     ],
     "end": [
      7.4,
-     13.725
+     15.125
     ],
     "through": [
      6.33934,
-     14.16434
+     15.56434
     ]
    }
   },
@@ -1346,11 +1346,11 @@
     "points": [
      [
       7.4,
-      13.725
+      15.125
      ],
      [
       17.4,
-      13.725
+      15.125
      ]
     ]
    }
@@ -1360,15 +1360,15 @@
    "params": {
     "start": [
      17.4,
-     13.725
+     15.125
     ],
     "end": [
      18.9,
-     15.225
+     16.625
     ],
     "through": [
      18.46066,
-     14.16434
+     15.56434
     ]
    }
   },
@@ -1378,11 +1378,11 @@
     "points": [
      [
       18.9,
-      15.225
+      16.625
      ],
      [
       18.9,
-      24.4
+      25.8
      ]
     ]
    }
@@ -1393,11 +1393,11 @@
     "points": [
      [
       18.9,
-      24.4
+      25.8
      ],
      [
       5.9,
-      24.4
+      25.8
      ]
     ]
    }
@@ -1460,7 +1460,7 @@
     "points": [
      [
       25.25,
-      24.4
+      25.8
      ],
      [
       25.25,
@@ -1528,7 +1528,7 @@
      ],
      [
       33.77,
-      24.4
+      25.8
      ]
     ]
    }
@@ -1539,11 +1539,11 @@
     "points": [
      [
       33.77,
-      24.4
+      25.8
      ],
      [
       25.25,
-      24.4
+      25.8
      ]
     ]
    }
@@ -2026,7 +2026,7 @@
     "corner": [
      -3.9,
      -16.6,
-     22.2
+     23.6
     ],
     "operation": "cut",
     "name": "Pry slot left",
@@ -2044,7 +2044,7 @@
     "corner": [
      40.7,
      -16.6,
-     22.2
+     23.6
     ],
     "operation": "cut",
     "name": "Pry slot right",
@@ -2140,7 +2140,7 @@
      "origin": [
       0,
       0,
-      23.4
+      24.8
      ],
      "x_dir": [
       1,
@@ -2320,7 +2320,7 @@
      [
       19.5,
       13.4,
-      25.4
+      26.8
      ]
     ],
     "distance": 1.0,
@@ -2335,7 +2335,7 @@
      [
       19.5,
       13.4,
-      23.4
+      24.8
      ]
     ],
     "distance": 0.4,
@@ -2350,7 +2350,7 @@
      "origin": [
       0,
       0,
-      22.4
+      23.8
      ],
      "x_dir": [
       1,
@@ -2532,7 +2532,7 @@
      [
       12.4,
       -10.100000000000001,
-      25.4
+      26.8
      ]
     ],
     "distance": 1.0,
@@ -2544,7 +2544,7 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 6.0,
-    "height": 16.3,
+    "height": 17.7,
     "base": [
      3.3,
      -3.25,
@@ -2564,7 +2564,7 @@
      [
       3.3,
       -6.25,
-      23.4
+      24.8
      ]
     ],
     "radius": 1.0,
@@ -2608,7 +2608,7 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 6.0,
-    "height": 16.3,
+    "height": 17.7,
     "base": [
      21.7,
      -3.25,
@@ -2628,7 +2628,7 @@
      [
       21.7,
       -6.25,
-      23.4
+      24.8
      ]
     ],
     "radius": 1.0,
@@ -2672,7 +2672,7 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 6.0,
-    "height": 16.3,
+    "height": 17.7,
     "base": [
      35.7,
      -20.05,
@@ -2692,7 +2692,7 @@
      [
       35.7,
       -23.05,
-      23.4
+      24.8
      ]
     ],
     "radius": 1.0,
@@ -2739,7 +2739,7 @@
      "origin": [
       0,
       0,
-      20.4
+      21.8
      ],
      "x_dir": [
       1,
@@ -3057,7 +3057,7 @@
      [
       19.5,
       10.8,
-      20.4
+      21.8
      ]
     ],
     "distance": 0.5,
@@ -3074,7 +3074,7 @@
     "corner": [
      -1.0,
      -34.01,
-     19.4
+     20.8
     ],
     "operation": "cut",
     "name": "Tongue relief Atom",
@@ -3092,7 +3092,7 @@
     "corner": [
      37.6,
      -17.0,
-     19.4
+     20.8
     ],
     "operation": "cut",
     "name": "Tongue relief GPS",
@@ -3110,7 +3110,7 @@
     "corner": [
      5.89,
      -34.01,
-     19.4
+     20.8
     ],
     "operation": "cut",
     "name": "Tongue relief USB",
@@ -3128,7 +3128,7 @@
     "corner": [
      6.05,
      -36.6,
-     21.225
+     22.625
     ],
     "operation": "join",
     "name": "Filler USB",
@@ -3142,7 +3142,7 @@
    "params": {
     "length": 8.22,
     "width": 2.6,
-    "height": 12.0,
+    "height": 13.4,
     "corner": [
      25.4,
      -36.6,
@@ -3164,7 +3164,7 @@
     "corner": [
      0.7,
      -34.1,
-     19.4
+     20.8
     ],
     "operation": "cut",
     "name": "Arm gap C1",
@@ -3178,7 +3178,7 @@
    "params": {
     "length": 4.0,
     "width": 1.4,
-    "height": 19.9,
+    "height": 21.3,
     "corner": [
      1.3,
      -34.0,
@@ -3340,7 +3340,7 @@
      [
       3.3,
       -32.6,
-      23.4
+      24.8
      ]
     ],
     "radius": 1.0,
@@ -3357,7 +3357,7 @@
     "corner": [
      19.0,
      -34.1,
-     19.4
+     20.8
     ],
     "operation": "cut",
     "name": "Arm gap C2",
@@ -3371,7 +3371,7 @@
    "params": {
     "length": 5.0,
     "width": 1.4,
-    "height": 19.9,
+    "height": 21.3,
     "corner": [
      19.6,
      -34.0,
@@ -3533,7 +3533,7 @@
      [
       22.1,
       -32.6,
-      23.4
+      24.8
      ]
     ],
     "radius": 1.0,
@@ -3550,7 +3550,7 @@
     "corner": [
      13.4,
      9.5,
-     19.4
+     20.8
     ],
     "operation": "cut",
     "name": "Arm gap T1",
@@ -3564,7 +3564,7 @@
    "params": {
     "length": 6.0,
     "width": 1.4,
-    "height": 19.9,
+    "height": 21.3,
     "corner": [
      14.0,
      9.4,
@@ -3726,7 +3726,7 @@
      [
       17.0,
       9.4,
-      23.4
+      24.8
      ]
     ],
     "radius": 1.0,
@@ -3743,7 +3743,7 @@
     "corner": [
      30.4,
      9.5,
-     19.4
+     20.8
     ],
     "operation": "cut",
     "name": "Arm gap T2",
@@ -3757,7 +3757,7 @@
    "params": {
     "length": 6.0,
     "width": 1.4,
-    "height": 19.9,
+    "height": 21.3,
     "corner": [
      31.0,
      9.4,
@@ -3919,7 +3919,7 @@
      [
       34.0,
       9.4,
-      23.4
+      24.8
      ]
     ],
     "radius": 1.0,
@@ -3934,7 +3934,7 @@
      "origin": [
       0,
       0,
-      25.4
+      26.8
      ],
      "x_dir": [
       1,
@@ -3979,7 +3979,7 @@
     "face": [
      2.0,
      2.0,
-     25.4
+     26.8
     ],
     "name": "Deboss"
    }
@@ -4181,7 +4181,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/mech/trackencoder-usb-modules.step",
+    "path": "/home/hermes/work/te-case-lift/mech/trackencoder-usb-modules.step",
     "name": "board",
     "flatten": true,
     "matrix": [
@@ -4198,6 +4198,31 @@
      1,
      6.0
     ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "AtomS3R_box (3)"
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "0 deg",
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "translate": [
+     0,
+     0,
+     1.4
+    ],
+    "name": "Atom at its measured height"
    }
   },
   {

@@ -3,13 +3,13 @@
   {
    "command": "file.export_step",
    "params": {
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-assembly.step"
+    "path": "/home/hermes/work/te-case-lift/case/trackencoder-usb-case-assembly.step"
    }
   },
   {
    "command": "file.export_step",
    "params": {
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-base.step",
+    "path": "/home/hermes/work/te-case-lift/case/trackencoder-usb-case-base.step",
     "bodies": [
      "case base"
     ]
@@ -18,7 +18,7 @@
   {
    "command": "file.export_stl",
    "params": {
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-base.stl",
+    "path": "/home/hermes/work/te-case-lift/case/trackencoder-usb-case-base.stl",
     "bodies": [
      "case base"
     ],
@@ -28,7 +28,7 @@
   {
    "command": "file.export_stl",
    "params": {
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/build/thickness-base.stl",
+    "path": "/home/hermes/work/te-case-lift/case/build/thickness-base.stl",
     "bodies": [
      "case base"
     ]
@@ -54,7 +54,7 @@
     "translate": [
      0,
      0,
-     25.4
+     26.8
     ],
     "name": "Lid to print orientation"
    }
@@ -62,7 +62,7 @@
   {
    "command": "file.export_step",
    "params": {
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-lid.step",
+    "path": "/home/hermes/work/te-case-lift/case/trackencoder-usb-case-lid.step",
     "bodies": [
      "case lid"
     ]
@@ -71,7 +71,7 @@
   {
    "command": "file.export_stl",
    "params": {
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/trackencoder-usb-case-lid.stl",
+    "path": "/home/hermes/work/te-case-lift/case/trackencoder-usb-case-lid.stl",
     "bodies": [
      "case lid"
     ],
@@ -81,7 +81,7 @@
   {
    "command": "file.export_stl",
    "params": {
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/case/build/thickness-lid.stl",
+    "path": "/home/hermes/work/te-case-lift/case/build/thickness-lid.stl",
     "bodies": [
      "case lid"
     ]

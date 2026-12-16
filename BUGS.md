@@ -6,9 +6,25 @@
   the driver was up.** A listen-only controller is error-passive from its first instant, by the
   SDK's errata workaround, and `handle_alerts` treated that alert as a fault with no way back.
   b14 counts it and leaves `bus_ok` alone. Details in `src/05_vtp/NOTES.md`.
-- [ ] **CAN reception on the plug-in board (rev B) hasn't been seen yet.** Bench check: the R53
-  bench simulator on the terminal with 120 ohm across the pair, and `CAN 500k` with about 535/s
-  on the screen.
+- [x] **CAN reception on the plug-in board (rev B): seen 2026-12-15.** R53 bench simulator
+  (`r53_bench_sim` on a K-line + CAN bridge board, 500 kbit/s, NO_ACK) on the terminal, 120 ohm
+  across the pair: `rx=539/s` against 540 sent, `shift r53` following the simulator's RPM sweep.
+
+## A listen-only Atom at the wrong bus speed takes the transmitter off the bus - open, found 2026-12-15
+
+- [ ] **At 1000 kbit/s on a 500 kbit/s bus the Atom is not silent.** Bench, simulator as the only
+  transmitter: with the Atom running at 1000 the simulator went bus-off again and again (209 times
+  in 74 s, `tx-err 4350`) and the Atom counted bus errors and no frames. With the Atom held in its
+  ROM bootloader the simulator sent a clean 540 frames/s. With the Atom set to 500 (opcode 0x06
+  over BLE) both ends were clean. So this controller puts dominant bits on the wire when it sees
+  errors, listen-only mode and the SDK's errata workaround notwithstanding. Every note here that
+  says a listen-only node at the wrong speed "hears nothing and raises no error" is wrong about
+  the bus: on a car it would corrupt traffic until the speed is corrected. Not scoped yet. Ways
+  to make it silent by construction: give TWAI no TX pin and hold G6 high, or drive the
+  SN65HVD230's Rs pin high (R1 ties it to ground on rev B).
+- [ ] **The saved speed was 1000 on an Atom that had not been on this board before.** The app
+  sends the selected car's speed on every connect and the Atom keeps it. Check the speed on the
+  boot line (`[can] TWAI listen-only, N kbps`) or the screen before wiring it to a bus.
 
 ## GPS off for a whole session after a power cycle - b13 (2026-12-13), flashed, retry path not yet seen on hardware
 

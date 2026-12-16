@@ -36,19 +36,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l1"
       ],
       "dimensions": [],
       "points": [
-        "l1.start",
         "l1.end"
       ]
     },
@@ -61,20 +56,15 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
         "a2.center",
-        "a2.start",
         "a2.end"
       ]
     },
@@ -87,19 +77,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -112,20 +97,15 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "a3"
       ],
       "dimensions": [],
       "points": [
         "a3.center",
-        "a3.start",
         "a3.end"
       ]
     },
@@ -138,19 +118,14 @@
     }
   },
   {
-    "constraints": [
-      "k5"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -163,20 +138,15 @@
     }
   },
   {
-    "constraints": [
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "a4"
       ],
       "dimensions": [],
       "points": [
         "a4.center",
-        "a4.start",
         "a4.end"
       ]
     },
@@ -189,23 +159,14 @@
     }
   },
   {
-    "constraints": [
-      "k7",
-      "k8"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k7",
-        "k8"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -244,7 +205,7 @@
       "case base"
     ],
     "feature": 2,
-    "ms": 85.714037,
+    "ms": 170.956055,
     "name": "Base block",
     "removed_bodies": [],
     "warning": null
@@ -258,8 +219,21 @@
     ],
     "created_bodies": [],
     "feature": 3,
-    "ms": 773.864436,
+    "ms": 431.80883,
     "name": "Base foot chamfer",
+    "picks": [
+      {
+        "body": "case base",
+        "distance": 1.2434497875801753e-14,
+        "edge": "F2:side:l3|F2:start",
+        "index": 23,
+        "pick": [
+          19.5,
+          13.4,
+          0.0
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -272,8 +246,21 @@
     ],
     "created_bodies": [],
     "feature": 4,
-    "ms": 1030.641928,
+    "ms": 174.745095,
     "name": "Base rim chamfer outside",
+    "picks": [
+      {
+        "body": "case base",
+        "distance": 1.2434497875801753e-14,
+        "edge": "F2:side:l3|F2:top",
+        "index": 31,
+        "pick": [
+          19.5,
+          13.4,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -314,19 +301,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l1"
       ],
       "dimensions": [],
       "points": [
-        "l1.start",
         "l1.end"
       ]
     },
@@ -339,20 +321,15 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
         "a2.center",
-        "a2.start",
         "a2.end"
       ]
     },
@@ -365,19 +342,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -390,20 +362,15 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "a3"
       ],
       "dimensions": [],
       "points": [
         "a3.center",
-        "a3.start",
         "a3.end"
       ]
     },
@@ -416,19 +383,14 @@
     }
   },
   {
-    "constraints": [
-      "k5"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -441,20 +403,15 @@
     }
   },
   {
-    "constraints": [
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "a4"
       ],
       "dimensions": [],
       "points": [
         "a4.center",
-        "a4.start",
         "a4.end"
       ]
     },
@@ -467,23 +424,14 @@
     }
   },
   {
-    "constraints": [
-      "k7",
-      "k8"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k7",
-        "k8"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -522,7 +470,7 @@
     ],
     "created_bodies": [],
     "feature": 6,
-    "ms": 326.14988900000003,
+    "ms": 93.160997,
     "name": "Cavity",
     "removed_bodies": [],
     "warning": null
@@ -536,8 +484,21 @@
     ],
     "created_bodies": [],
     "feature": 7,
-    "ms": 1770.73374,
+    "ms": 216.23146500000001,
     "name": "Base rim chamfer inside",
+    "picks": [
+      {
+        "body": "case base",
+        "distance": 1.883273381608116e-13,
+        "edge": "F2:top|F6:side:l3",
+        "index": 63,
+        "pick": [
+          19.5,
+          11.0,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -550,7 +511,7 @@
     ],
     "created_bodies": [],
     "feature": 8,
-    "ms": 150.319644,
+    "ms": 38.219359000000004,
     "name": "Standoff H1",
     "removed_bodies": [],
     "warning": null
@@ -564,7 +525,7 @@
     ],
     "created_bodies": [],
     "feature": 9,
-    "ms": 144.417122,
+    "ms": 31.998319,
     "name": "Peg H1",
     "removed_bodies": [],
     "warning": null
@@ -578,8 +539,21 @@
     ],
     "created_bodies": [],
     "feature": 10,
-    "ms": 646.2846119999999,
+    "ms": 142.43092700000003,
     "name": "Peg chamfer H1",
+    "picks": [
+      {
+        "body": "case base",
+        "distance": 1.9860273225978185e-15,
+        "edge": "F9:side|F9:top",
+        "index": 101,
+        "pick": [
+          4.699999999999999,
+          -3.25,
+          8.799999999999999
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -592,7 +566,7 @@
     ],
     "created_bodies": [],
     "feature": 11,
-    "ms": 249.789552,
+    "ms": 45.49702,
     "name": "Standoff H2",
     "removed_bodies": [],
     "warning": null
@@ -606,7 +580,7 @@
     ],
     "created_bodies": [],
     "feature": 12,
-    "ms": 533.943299,
+    "ms": 42.733463,
     "name": "Peg H2",
     "removed_bodies": [],
     "warning": null
@@ -620,8 +594,21 @@
     ],
     "created_bodies": [],
     "feature": 13,
-    "ms": 857.5280779999999,
+    "ms": 165.25483999999997,
     "name": "Peg chamfer H2",
+    "picks": [
+      {
+        "body": "case base",
+        "distance": 3.972054645195637e-15,
+        "edge": "F12:side|F12:top",
+        "index": 109,
+        "pick": [
+          23.099999999999998,
+          -3.25,
+          8.799999999999999
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -634,7 +621,7 @@
     ],
     "created_bodies": [],
     "feature": 14,
-    "ms": 259.393588,
+    "ms": 30.8538,
     "name": "Standoff H3",
     "removed_bodies": [],
     "warning": null
@@ -648,7 +635,7 @@
     ],
     "created_bodies": [],
     "feature": 15,
-    "ms": 254.483205,
+    "ms": 41.195058,
     "name": "Peg H3",
     "removed_bodies": [],
     "warning": null
@@ -662,8 +649,21 @@
     ],
     "created_bodies": [],
     "feature": 16,
-    "ms": 385.311823,
+    "ms": 163.85668,
     "name": "Peg chamfer H3",
+    "picks": [
+      {
+        "body": "case base",
+        "distance": 3.972054645195637e-15,
+        "edge": "F15:side|F15:top",
+        "index": 117,
+        "pick": [
+          37.1,
+          -20.05,
+          8.799999999999999
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -676,7 +676,7 @@
     ],
     "created_bodies": [],
     "feature": 17,
-    "ms": 211.106788,
+    "ms": 32.250267,
     "name": "Atom support pad",
     "removed_bodies": [],
     "warning": null
@@ -717,21 +717,16 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "a1"
       ],
       "dimensions": [],
       "points": [
         "a1.center",
-        "a1.start",
-        "a1.end"
+        "a1.start"
       ]
     },
     "curves": [
@@ -743,19 +738,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -768,23 +758,14 @@
     }
   },
   {
-    "constraints": [
-      "k3",
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3",
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
-      "points": [
-        "l3.start",
-        "l3.end"
-      ]
+      "points": []
     },
     "curves": [
       "l3"
@@ -795,19 +776,14 @@
     }
   },
   {
-    "constraints": [
-      "k5"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
-        "a2.center",
         "a2.start",
         "a2.end"
       ]
@@ -821,26 +797,14 @@
     }
   },
   {
-    "constraints": [
-      "k6",
-      "k7",
-      "k8"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k6",
-        "k7",
-        "k8"
-      ],
+      "constraints": [],
       "curves": [
         "a3"
       ],
       "dimensions": [],
-      "points": [
-        "a3.center",
-        "a3.start",
-        "a3.end"
-      ]
+      "points": []
     },
     "curves": [
       "a3"
@@ -879,7 +843,7 @@
     ],
     "created_bodies": [],
     "feature": 19,
-    "ms": 287.73800700000004,
+    "ms": 44.397977999999995,
     "name": "Ear left",
     "removed_bodies": [],
     "warning": null
@@ -920,20 +884,15 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "a1"
       ],
       "dimensions": [],
       "points": [
         "a1.center",
-        "a1.start",
         "a1.end"
       ]
     },
@@ -946,19 +905,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -971,23 +925,14 @@
     }
   },
   {
-    "constraints": [
-      "k3",
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3",
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
-      "points": [
-        "l3.start",
-        "l3.end"
-      ]
+      "points": []
     },
     "curves": [
       "l3"
@@ -998,19 +943,14 @@
     }
   },
   {
-    "constraints": [
-      "k5"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
-        "a2.center",
         "a2.start",
         "a2.end"
       ]
@@ -1024,26 +964,14 @@
     }
   },
   {
-    "constraints": [
-      "k6",
-      "k7",
-      "k8"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k6",
-        "k7",
-        "k8"
-      ],
+      "constraints": [],
       "curves": [
         "a3"
       ],
       "dimensions": [],
-      "points": [
-        "a3.center",
-        "a3.start",
-        "a3.end"
-      ]
+      "points": []
     },
     "curves": [
       "a3"
@@ -1082,7 +1010,7 @@
     ],
     "created_bodies": [],
     "feature": 21,
-    "ms": 366.68779,
+    "ms": 37.983782,
     "name": "Ear right",
     "removed_bodies": [],
     "warning": null
@@ -1124,19 +1052,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l1"
       ],
       "dimensions": [],
       "points": [
-        "l1.start",
         "l1.end"
       ]
     },
@@ -1149,20 +1072,15 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
         "a2.center",
-        "a2.start",
         "a2.end"
       ]
     },
@@ -1175,19 +1093,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -1200,19 +1113,14 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -1225,23 +1133,14 @@
     }
   },
   {
-    "constraints": [
-      "k5",
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5",
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -1274,19 +1173,14 @@
     }
   },
   {
-    "constraints": [
-      "k7"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k7"
-      ],
+      "constraints": [],
       "curves": [
         "l5"
       ],
       "dimensions": [],
       "points": [
-        "l5.start",
         "l5.end"
       ]
     },
@@ -1299,20 +1193,15 @@
     }
   },
   {
-    "constraints": [
-      "k8"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k8"
-      ],
+      "constraints": [],
       "curves": [
         "a4"
       ],
       "dimensions": [],
       "points": [
         "a4.center",
-        "a4.start",
         "a4.end"
       ]
     },
@@ -1325,19 +1214,14 @@
     }
   },
   {
-    "constraints": [
-      "k9"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k9"
-      ],
+      "constraints": [],
       "curves": [
         "l6"
       ],
       "dimensions": [],
       "points": [
-        "l6.start",
         "l6.end"
       ]
     },
@@ -1350,20 +1234,15 @@
     }
   },
   {
-    "constraints": [
-      "k10"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k10"
-      ],
+      "constraints": [],
       "curves": [
         "a5"
       ],
       "dimensions": [],
       "points": [
         "a5.center",
-        "a5.start",
         "a5.end"
       ]
     },
@@ -1376,19 +1255,14 @@
     }
   },
   {
-    "constraints": [
-      "k11"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k11"
-      ],
+      "constraints": [],
       "curves": [
         "l7"
       ],
       "dimensions": [],
       "points": [
-        "l7.start",
         "l7.end"
       ]
     },
@@ -1401,20 +1275,15 @@
     }
   },
   {
-    "constraints": [
-      "k12"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k12"
-      ],
+      "constraints": [],
       "curves": [
         "a6"
       ],
       "dimensions": [],
       "points": [
         "a6.center",
-        "a6.start",
         "a6.end"
       ]
     },
@@ -1427,23 +1296,14 @@
     }
   },
   {
-    "constraints": [
-      "k13",
-      "k14"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k13",
-        "k14"
-      ],
+      "constraints": [],
       "curves": [
         "l8"
       ],
       "dimensions": [],
-      "points": [
-        "l8.start",
-        "l8.end"
-      ]
+      "points": []
     },
     "curves": [
       "l8"
@@ -1476,19 +1336,14 @@
     }
   },
   {
-    "constraints": [
-      "k15"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k15"
-      ],
+      "constraints": [],
       "curves": [
         "l9"
       ],
       "dimensions": [],
       "points": [
-        "l9.start",
         "l9.end"
       ]
     },
@@ -1501,20 +1356,15 @@
     }
   },
   {
-    "constraints": [
-      "k16"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k16"
-      ],
+      "constraints": [],
       "curves": [
         "a8"
       ],
       "dimensions": [],
       "points": [
         "a8.center",
-        "a8.start",
         "a8.end"
       ]
     },
@@ -1527,19 +1377,14 @@
     }
   },
   {
-    "constraints": [
-      "k17"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k17"
-      ],
+      "constraints": [],
       "curves": [
         "l10"
       ],
       "dimensions": [],
       "points": [
-        "l10.start",
         "l10.end"
       ]
     },
@@ -1552,20 +1397,15 @@
     }
   },
   {
-    "constraints": [
-      "k18"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k18"
-      ],
+      "constraints": [],
       "curves": [
         "a9"
       ],
       "dimensions": [],
       "points": [
         "a9.center",
-        "a9.start",
         "a9.end"
       ]
     },
@@ -1578,19 +1418,14 @@
     }
   },
   {
-    "constraints": [
-      "k19"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k19"
-      ],
+      "constraints": [],
       "curves": [
         "l11"
       ],
       "dimensions": [],
       "points": [
-        "l11.start",
         "l11.end"
       ]
     },
@@ -1603,20 +1438,15 @@
     }
   },
   {
-    "constraints": [
-      "k20"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k20"
-      ],
+      "constraints": [],
       "curves": [
         "a10"
       ],
       "dimensions": [],
       "points": [
         "a10.center",
-        "a10.start",
         "a10.end"
       ]
     },
@@ -1629,23 +1459,14 @@
     }
   },
   {
-    "constraints": [
-      "k21",
-      "k22"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k21",
-        "k22"
-      ],
+      "constraints": [],
       "curves": [
         "l12"
       ],
       "dimensions": [],
-      "points": [
-        "l12.start",
-        "l12.end"
-      ]
+      "points": []
     },
     "curves": [
       "l12"
@@ -1684,7 +1505,7 @@
     ],
     "created_bodies": [],
     "feature": 23,
-    "ms": 910.6294409999999,
+    "ms": 92.029823,
     "name": "Tie tab",
     "removed_bodies": [],
     "warning": null
@@ -1725,20 +1546,15 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "a1"
       ],
       "dimensions": [],
       "points": [
         "a1.center",
-        "a1.start",
         "a1.end"
       ]
     },
@@ -1751,19 +1567,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -1776,20 +1587,15 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
         "a2.center",
-        "a2.start",
         "a2.end"
       ]
     },
@@ -1802,19 +1608,14 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -1827,23 +1628,14 @@
     }
   },
   {
-    "constraints": [
-      "k5",
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5",
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -1882,7 +1674,7 @@
     ],
     "created_bodies": [],
     "feature": 25,
-    "ms": 630.219967,
+    "ms": 73.61715000000001,
     "name": "Notch USB",
     "removed_bodies": [],
     "warning": null
@@ -1923,20 +1715,15 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "a1"
       ],
       "dimensions": [],
       "points": [
         "a1.center",
-        "a1.start",
         "a1.end"
       ]
     },
@@ -1949,19 +1736,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -1974,20 +1756,15 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
         "a2.center",
-        "a2.start",
         "a2.end"
       ]
     },
@@ -2000,19 +1777,14 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -2025,23 +1797,14 @@
     }
   },
   {
-    "constraints": [
-      "k5",
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5",
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -2080,7 +1843,7 @@
     ],
     "created_bodies": [],
     "feature": 27,
-    "ms": 842.607181,
+    "ms": 84.479225,
     "name": "Notch CAN",
     "removed_bodies": [],
     "warning": null
@@ -2121,19 +1884,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -2146,19 +1904,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -2171,23 +1924,14 @@
     }
   },
   {
-    "constraints": [
-      "k3",
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3",
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -2226,7 +1970,7 @@
     ],
     "created_bodies": [],
     "feature": 29,
-    "ms": 330.156229,
+    "ms": 69.52828099999999,
     "name": "Groove C1",
     "removed_bodies": [],
     "warning": null
@@ -2267,19 +2011,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -2292,19 +2031,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -2317,23 +2051,14 @@
     }
   },
   {
-    "constraints": [
-      "k3",
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3",
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -2372,7 +2097,7 @@
     ],
     "created_bodies": [],
     "feature": 31,
-    "ms": 436.733242,
+    "ms": 69.49949699999999,
     "name": "Groove C2",
     "removed_bodies": [],
     "warning": null
@@ -2413,19 +2138,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -2438,19 +2158,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -2463,23 +2178,14 @@
     }
   },
   {
-    "constraints": [
-      "k3",
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3",
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -2518,7 +2224,7 @@
     ],
     "created_bodies": [],
     "feature": 33,
-    "ms": 332.28424099999995,
+    "ms": 62.858151,
     "name": "Groove T1",
     "removed_bodies": [],
     "warning": null
@@ -2559,19 +2265,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -2584,19 +2285,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -2609,23 +2305,14 @@
     }
   },
   {
-    "constraints": [
-      "k3",
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3",
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -2664,7 +2351,7 @@
     ],
     "created_bodies": [],
     "feature": 35,
-    "ms": 203.542477,
+    "ms": 62.241512,
     "name": "Groove T2",
     "removed_bodies": [],
     "warning": null
@@ -2678,7 +2365,7 @@
     ],
     "created_bodies": [],
     "feature": 36,
-    "ms": 352.31005,
+    "ms": 102.827606,
     "name": "Pry slot left",
     "removed_bodies": [],
     "warning": null
@@ -2692,7 +2379,7 @@
     ],
     "created_bodies": [],
     "feature": 37,
-    "ms": 444.701939,
+    "ms": 101.796141,
     "name": "Pry slot right",
     "removed_bodies": [],
     "warning": null
@@ -2734,23 +2421,14 @@
     }
   },
   {
-    "constraints": [
-      "k1",
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1",
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l1"
       ],
       "dimensions": [],
-      "points": [
-        "l1.start",
-        "l1.end"
-      ]
+      "points": []
     },
     "curves": [
       "l1"
@@ -2789,7 +2467,7 @@
     ],
     "created_bodies": [],
     "feature": 39,
-    "ms": 509.901962,
+    "ms": 134.55405000000002,
     "name": "SMA D-hole",
     "removed_bodies": [],
     "warning": null
@@ -2831,19 +2509,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l1"
       ],
       "dimensions": [],
       "points": [
-        "l1.start",
         "l1.end"
       ]
     },
@@ -2856,20 +2529,15 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
         "a2.center",
-        "a2.start",
         "a2.end"
       ]
     },
@@ -2882,19 +2550,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -2907,20 +2570,15 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "a3"
       ],
       "dimensions": [],
       "points": [
         "a3.center",
-        "a3.start",
         "a3.end"
       ]
     },
@@ -2933,19 +2591,14 @@
     }
   },
   {
-    "constraints": [
-      "k5"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -2958,20 +2611,15 @@
     }
   },
   {
-    "constraints": [
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "a4"
       ],
       "dimensions": [],
       "points": [
         "a4.center",
-        "a4.start",
         "a4.end"
       ]
     },
@@ -2984,23 +2632,14 @@
     }
   },
   {
-    "constraints": [
-      "k7",
-      "k8"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k7",
-        "k8"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -3040,7 +2679,7 @@
       "case lid"
     ],
     "feature": 41,
-    "ms": 117.333221,
+    "ms": 15.172563,
     "name": "Lid plate",
     "removed_bodies": [],
     "warning": null
@@ -3055,8 +2694,21 @@
     ],
     "created_bodies": [],
     "feature": 42,
-    "ms": 693.932192,
+    "ms": 165.965777,
     "name": "Lid top chamfer",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 1.2434497875801753e-14,
+        "edge": "F41:side:l3|F41:top",
+        "index": 6,
+        "pick": [
+          19.5,
+          13.4,
+          26.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3070,8 +2722,21 @@
     ],
     "created_bodies": [],
     "feature": 43,
-    "ms": 955.11526,
+    "ms": 158.54036599999998,
     "name": "Lid seam chamfer",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 1.2434497875801753e-14,
+        "edge": "F41:side:l3|F41:start",
+        "index": 31,
+        "pick": [
+          19.5,
+          13.4,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3112,19 +2777,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l1"
       ],
       "dimensions": [],
       "points": [
-        "l1.start",
         "l1.end"
       ]
     },
@@ -3137,20 +2797,15 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
         "a2.center",
-        "a2.start",
         "a2.end"
       ]
     },
@@ -3163,19 +2818,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -3188,20 +2838,15 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "a3"
       ],
       "dimensions": [],
       "points": [
         "a3.center",
-        "a3.start",
         "a3.end"
       ]
     },
@@ -3214,19 +2859,14 @@
     }
   },
   {
-    "constraints": [
-      "k5"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -3239,20 +2879,15 @@
     }
   },
   {
-    "constraints": [
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "a4"
       ],
       "dimensions": [],
       "points": [
         "a4.center",
-        "a4.start",
         "a4.end"
       ]
     },
@@ -3265,23 +2900,14 @@
     }
   },
   {
-    "constraints": [
-      "k7",
-      "k8"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k7",
-        "k8"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -3321,7 +2947,7 @@
     ],
     "created_bodies": [],
     "feature": 45,
-    "ms": 990.510517,
+    "ms": 67.745212,
     "name": "Atom window",
     "removed_bodies": [],
     "warning": null
@@ -3336,8 +2962,21 @@
     ],
     "created_bodies": [],
     "feature": 46,
-    "ms": 1220.6050369999998,
+    "ms": 187.158089,
     "name": "Window chamfer",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 5.687116766346677e-14,
+        "edge": "F41:top|F45:side:l3",
+        "index": 57,
+        "pick": [
+          12.4,
+          -10.100000000000001,
+          26.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3351,7 +2990,7 @@
     ],
     "created_bodies": [],
     "feature": 47,
-    "ms": 241.037451,
+    "ms": 29.388954,
     "name": "Clamp post H1",
     "removed_bodies": [],
     "warning": null
@@ -3366,8 +3005,21 @@
     ],
     "created_bodies": [],
     "feature": 48,
-    "ms": 293.60365,
+    "ms": 154.19007200000001,
     "name": "Post root round H1",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 5.102196573270515e-15,
+        "edge": "F41:start|F47:side",
+        "index": 32,
+        "pick": [
+          3.3,
+          -6.25,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3381,7 +3033,7 @@
     ],
     "created_bodies": [],
     "feature": 49,
-    "ms": 211.896514,
+    "ms": 45.452014999999996,
     "name": "Peg socket H1",
     "removed_bodies": [],
     "warning": null
@@ -3396,8 +3048,21 @@
     ],
     "created_bodies": [],
     "feature": 50,
-    "ms": 586.13085,
+    "ms": 129.117757,
     "name": "Socket chamfer H1",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 1.831026719408895e-15,
+        "edge": "F47:bottom|F49:side",
+        "index": 21,
+        "pick": [
+          5.0,
+          -3.25,
+          7.6
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3411,7 +3076,7 @@
     ],
     "created_bodies": [],
     "feature": 51,
-    "ms": 266.516082,
+    "ms": 29.998619,
     "name": "Clamp post H2",
     "removed_bodies": [],
     "warning": null
@@ -3426,8 +3091,21 @@
     ],
     "created_bodies": [],
     "feature": 52,
-    "ms": 279.71196100000003,
+    "ms": 177.74822600000002,
     "name": "Post root round H2",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 1.020439314654103e-14,
+        "edge": "F41:start|F51:side",
+        "index": 26,
+        "pick": [
+          21.7,
+          -6.25,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3441,7 +3119,7 @@
     ],
     "created_bodies": [],
     "feature": 53,
-    "ms": 286.676596,
+    "ms": 50.39366,
     "name": "Peg socket H2",
     "removed_bodies": [],
     "warning": null
@@ -3456,8 +3134,21 @@
     ],
     "created_bodies": [],
     "feature": 54,
-    "ms": 737.899058,
+    "ms": 166.994227,
     "name": "Socket chamfer H2",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 1.6011864169946884e-15,
+        "edge": "F51:bottom|F53:side",
+        "index": 22,
+        "pick": [
+          23.4,
+          -3.25,
+          7.6
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3471,7 +3162,7 @@
     ],
     "created_bodies": [],
     "feature": 55,
-    "ms": 334.523603,
+    "ms": 29.136987,
     "name": "Clamp post H3",
     "removed_bodies": [],
     "warning": null
@@ -3486,8 +3177,21 @@
     ],
     "created_bodies": [],
     "feature": 56,
-    "ms": 495.608983,
+    "ms": 161.717106,
     "name": "Post root round H3",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 3.552713678800501e-15,
+        "edge": "F41:start|F55:side",
+        "index": 27,
+        "pick": [
+          35.7,
+          -23.05,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3501,7 +3205,7 @@
     ],
     "created_bodies": [],
     "feature": 57,
-    "ms": 731.3970509999999,
+    "ms": 43.281221,
     "name": "Peg socket H3",
     "removed_bodies": [],
     "warning": null
@@ -3516,8 +3220,21 @@
     ],
     "created_bodies": [],
     "feature": 58,
-    "ms": 1027.9410209999999,
+    "ms": 104.08084099999999,
     "name": "Socket chamfer H3",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 8.881784197001252e-16,
+        "edge": "F55:bottom|F57:side",
+        "index": 5,
+        "pick": [
+          37.400000000000006,
+          -20.05,
+          7.6
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3558,19 +3275,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l1"
       ],
       "dimensions": [],
       "points": [
-        "l1.start",
         "l1.end"
       ]
     },
@@ -3583,20 +3295,15 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "a2"
       ],
       "dimensions": [],
       "points": [
         "a2.center",
-        "a2.start",
         "a2.end"
       ]
     },
@@ -3609,19 +3316,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -3634,20 +3336,15 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "a3"
       ],
       "dimensions": [],
       "points": [
         "a3.center",
-        "a3.start",
         "a3.end"
       ]
     },
@@ -3660,19 +3357,14 @@
     }
   },
   {
-    "constraints": [
-      "k5"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -3685,20 +3377,15 @@
     }
   },
   {
-    "constraints": [
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "a4"
       ],
       "dimensions": [],
       "points": [
         "a4.center",
-        "a4.start",
         "a4.end"
       ]
     },
@@ -3711,23 +3398,14 @@
     }
   },
   {
-    "constraints": [
-      "k7",
-      "k8"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k7",
-        "k8"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
-      "points": [
-        "l4.start",
-        "l4.end"
-      ]
+      "points": []
     },
     "curves": [
       "l4"
@@ -3760,19 +3438,14 @@
     }
   },
   {
-    "constraints": [
-      "k9"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k9"
-      ],
+      "constraints": [],
       "curves": [
         "l5"
       ],
       "dimensions": [],
       "points": [
-        "l5.start",
         "l5.end"
       ]
     },
@@ -3785,20 +3458,15 @@
     }
   },
   {
-    "constraints": [
-      "k10"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k10"
-      ],
+      "constraints": [],
       "curves": [
         "a6"
       ],
       "dimensions": [],
       "points": [
         "a6.center",
-        "a6.start",
         "a6.end"
       ]
     },
@@ -3811,19 +3479,14 @@
     }
   },
   {
-    "constraints": [
-      "k11"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k11"
-      ],
+      "constraints": [],
       "curves": [
         "l6"
       ],
       "dimensions": [],
       "points": [
-        "l6.start",
         "l6.end"
       ]
     },
@@ -3836,20 +3499,15 @@
     }
   },
   {
-    "constraints": [
-      "k12"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k12"
-      ],
+      "constraints": [],
       "curves": [
         "a7"
       ],
       "dimensions": [],
       "points": [
         "a7.center",
-        "a7.start",
         "a7.end"
       ]
     },
@@ -3862,19 +3520,14 @@
     }
   },
   {
-    "constraints": [
-      "k13"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k13"
-      ],
+      "constraints": [],
       "curves": [
         "l7"
       ],
       "dimensions": [],
       "points": [
-        "l7.start",
         "l7.end"
       ]
     },
@@ -3887,20 +3540,15 @@
     }
   },
   {
-    "constraints": [
-      "k14"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k14"
-      ],
+      "constraints": [],
       "curves": [
         "a8"
       ],
       "dimensions": [],
       "points": [
         "a8.center",
-        "a8.start",
         "a8.end"
       ]
     },
@@ -3913,23 +3561,14 @@
     }
   },
   {
-    "constraints": [
-      "k15",
-      "k16"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k15",
-        "k16"
-      ],
+      "constraints": [],
       "curves": [
         "l8"
       ],
       "dimensions": [],
-      "points": [
-        "l8.start",
-        "l8.end"
-      ]
+      "points": []
     },
     "curves": [
       "l8"
@@ -3969,7 +3608,7 @@
     ],
     "created_bodies": [],
     "feature": 60,
-    "ms": 1576.213536,
+    "ms": 204.20801899999998,
     "name": "Tongue",
     "removed_bodies": [],
     "warning": null
@@ -3984,8 +3623,21 @@
     ],
     "created_bodies": [],
     "feature": 61,
-    "ms": 1803.323803,
+    "ms": 415.256472,
     "name": "Tongue lead-in",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 2.185207731883591e-13,
+        "edge": "F60:side:l3|F60:start",
+        "index": 2,
+        "pick": [
+          19.5,
+          10.8,
+          21.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -3999,7 +3651,7 @@
     ],
     "created_bodies": [],
     "feature": 62,
-    "ms": 691.4417430000001,
+    "ms": 197.45764599999998,
     "name": "Tongue relief Atom",
     "removed_bodies": [],
     "warning": null
@@ -4014,7 +3666,7 @@
     ],
     "created_bodies": [],
     "feature": 63,
-    "ms": 683.297775,
+    "ms": 100.401699,
     "name": "Tongue relief GPS",
     "removed_bodies": [],
     "warning": null
@@ -4029,7 +3681,7 @@
     ],
     "created_bodies": [],
     "feature": 64,
-    "ms": 255.69102300000003,
+    "ms": 70.711254,
     "name": "Tongue relief USB",
     "removed_bodies": [],
     "warning": null
@@ -4044,7 +3696,7 @@
     ],
     "created_bodies": [],
     "feature": 65,
-    "ms": 457.34828799999997,
+    "ms": 63.597753000000004,
     "name": "Filler USB",
     "removed_bodies": [],
     "warning": null
@@ -4059,7 +3711,7 @@
     ],
     "created_bodies": [],
     "feature": 66,
-    "ms": 418.59510900000004,
+    "ms": 70.946288,
     "name": "Filler CAN",
     "removed_bodies": [],
     "warning": null
@@ -4074,7 +3726,7 @@
     ],
     "created_bodies": [],
     "feature": 67,
-    "ms": 699.9710230000001,
+    "ms": 143.067463,
     "name": "Arm gap C1",
     "removed_bodies": [],
     "warning": null
@@ -4089,7 +3741,7 @@
     ],
     "created_bodies": [],
     "feature": 68,
-    "ms": 405.86022199999996,
+    "ms": 88.19667000000001,
     "name": "Arm C1",
     "removed_bodies": [],
     "warning": null
@@ -4130,19 +3782,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -4155,19 +3802,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -4180,19 +3822,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
       "points": [
-        "l4.start",
         "l4.end"
       ]
     },
@@ -4205,19 +3842,14 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l5"
       ],
       "dimensions": [],
       "points": [
-        "l5.start",
         "l5.end"
       ]
     },
@@ -4230,23 +3862,14 @@
     }
   },
   {
-    "constraints": [
-      "k5",
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5",
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "l6"
       ],
       "dimensions": [],
-      "points": [
-        "l6.start",
-        "l6.end"
-      ]
+      "points": []
     },
     "curves": [
       "l6"
@@ -4286,7 +3909,7 @@
     ],
     "created_bodies": [],
     "feature": 70,
-    "ms": 505.72017000000005,
+    "ms": 83.09961,
     "name": "Hook C1",
     "removed_bodies": [],
     "warning": null
@@ -4301,8 +3924,21 @@
     ],
     "created_bodies": [],
     "feature": 71,
-    "ms": 540.83723,
+    "ms": 384.02207,
     "name": "Arm root round C1",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 3.552713678800501e-15,
+        "edge": "F41:start#[F43:blend(F41:side:a1|F41:start),F43:blend(F41:side:a2|F41:start),F43:blend(F41:side:a3|F41:start),F43:blend(F41:side:a4|F41:start),F43:blend(F41:side:l1|F41:start),F43:blend(F41:side:l2|F41:start),F43:blend(F41:side:l3|F41:start),F43:blend(F41:side:l4|F41:start),F45:side:a1,F45:side:a2,F45:side:a3,F45:side:a4,F45:side:l1,F45:side:l2,F45:side:l3,F45:side:l4,F48:blend(F41:start|F47:side),F52:blend(F41:start|F51:side),F56:blend(F41:start|F55:side),F60:side:a1,F60:side:a2,F60:side:a3,F60:side:a4]|F68:+y",
+        "index": 260,
+        "pick": [
+          3.3,
+          -32.6,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -4316,7 +3952,7 @@
     ],
     "created_bodies": [],
     "feature": 72,
-    "ms": 598.161261,
+    "ms": 103.721851,
     "name": "Arm gap C2",
     "removed_bodies": [],
     "warning": null
@@ -4331,7 +3967,7 @@
     ],
     "created_bodies": [],
     "feature": 73,
-    "ms": 583.308773,
+    "ms": 60.606754,
     "name": "Arm C2",
     "removed_bodies": [],
     "warning": null
@@ -4372,19 +4008,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -4397,19 +4028,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -4422,19 +4048,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
       "points": [
-        "l4.start",
         "l4.end"
       ]
     },
@@ -4447,19 +4068,14 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l5"
       ],
       "dimensions": [],
       "points": [
-        "l5.start",
         "l5.end"
       ]
     },
@@ -4472,23 +4088,14 @@
     }
   },
   {
-    "constraints": [
-      "k5",
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5",
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "l6"
       ],
       "dimensions": [],
-      "points": [
-        "l6.start",
-        "l6.end"
-      ]
+      "points": []
     },
     "curves": [
       "l6"
@@ -4528,7 +4135,7 @@
     ],
     "created_bodies": [],
     "feature": 75,
-    "ms": 353.714972,
+    "ms": 68.31914,
     "name": "Hook C2",
     "removed_bodies": [],
     "warning": null
@@ -4543,8 +4150,21 @@
     ],
     "created_bodies": [],
     "feature": 76,
-    "ms": 1154.169403,
+    "ms": 353.364281,
     "name": "Arm root round C2",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 3.552713678800501e-15,
+        "edge": "F41:start#[F43:blend(F41:side:a1|F41:start),F43:blend(F41:side:a2|F41:start),F43:blend(F41:side:a3|F41:start),F43:blend(F41:side:a4|F41:start),F43:blend(F41:side:l1|F41:start),F43:blend(F41:side:l2|F41:start),F43:blend(F41:side:l3|F41:start),F43:blend(F41:side:l4|F41:start),F45:side:a1,F45:side:a2,F45:side:a3,F45:side:a4,F45:side:l1,F45:side:l2,F45:side:l3,F45:side:l4,F48:blend(F41:start|F47:side),F52:blend(F41:start|F51:side),F56:blend(F41:start|F55:side),F60:side:a1,F60:side:a2,F60:side:a3,F60:side:a4]|F73:+y",
+        "index": 217,
+        "pick": [
+          22.1,
+          -32.6,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -4558,7 +4178,7 @@
     ],
     "created_bodies": [],
     "feature": 77,
-    "ms": 590.341056,
+    "ms": 102.418381,
     "name": "Arm gap T1",
     "removed_bodies": [],
     "warning": null
@@ -4573,7 +4193,7 @@
     ],
     "created_bodies": [],
     "feature": 78,
-    "ms": 517.981559,
+    "ms": 62.73548900000001,
     "name": "Arm T1",
     "removed_bodies": [],
     "warning": null
@@ -4614,19 +4234,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -4639,19 +4254,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -4664,19 +4274,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
       "points": [
-        "l4.start",
         "l4.end"
       ]
     },
@@ -4689,19 +4294,14 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l5"
       ],
       "dimensions": [],
       "points": [
-        "l5.start",
         "l5.end"
       ]
     },
@@ -4714,23 +4314,14 @@
     }
   },
   {
-    "constraints": [
-      "k5",
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5",
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "l6"
       ],
       "dimensions": [],
-      "points": [
-        "l6.start",
-        "l6.end"
-      ]
+      "points": []
     },
     "curves": [
       "l6"
@@ -4770,7 +4361,7 @@
     ],
     "created_bodies": [],
     "feature": 80,
-    "ms": 600.897335,
+    "ms": 60.069707,
     "name": "Hook T1",
     "removed_bodies": [],
     "warning": null
@@ -4785,8 +4376,21 @@
     ],
     "created_bodies": [],
     "feature": 81,
-    "ms": 1078.4005269999998,
+    "ms": 350.977628,
     "name": "Arm root round T1",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 3.972054645195637e-15,
+        "edge": "F41:start#[F43:blend(F41:side:a1|F41:start),F43:blend(F41:side:a2|F41:start),F43:blend(F41:side:a3|F41:start),F43:blend(F41:side:a4|F41:start),F43:blend(F41:side:l1|F41:start),F43:blend(F41:side:l2|F41:start),F43:blend(F41:side:l3|F41:start),F43:blend(F41:side:l4|F41:start),F45:side:a1,F45:side:a2,F45:side:a3,F45:side:a4,F45:side:l1,F45:side:l2,F45:side:l3,F45:side:l4,F48:blend(F41:start|F47:side),F52:blend(F41:start|F51:side),F56:blend(F41:start|F55:side),F60:side:a1,F60:side:a2,F60:side:a3,F60:side:a4]|F78:-y",
+        "index": 227,
+        "pick": [
+          17.0,
+          9.4,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -4800,7 +4404,7 @@
     ],
     "created_bodies": [],
     "feature": 82,
-    "ms": 465.39086499999996,
+    "ms": 90.111759,
     "name": "Arm gap T2",
     "removed_bodies": [],
     "warning": null
@@ -4815,7 +4419,7 @@
     ],
     "created_bodies": [],
     "feature": 83,
-    "ms": 617.562437,
+    "ms": 57.649761,
     "name": "Arm T2",
     "removed_bodies": [],
     "warning": null
@@ -4856,19 +4460,14 @@
     }
   },
   {
-    "constraints": [
-      "k1"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k1"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "l2.start",
         "l2.end"
       ]
     },
@@ -4881,19 +4480,14 @@
     }
   },
   {
-    "constraints": [
-      "k2"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k2"
-      ],
+      "constraints": [],
       "curves": [
         "l3"
       ],
       "dimensions": [],
       "points": [
-        "l3.start",
         "l3.end"
       ]
     },
@@ -4906,19 +4500,14 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l4"
       ],
       "dimensions": [],
       "points": [
-        "l4.start",
         "l4.end"
       ]
     },
@@ -4931,19 +4520,14 @@
     }
   },
   {
-    "constraints": [
-      "k4"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k4"
-      ],
+      "constraints": [],
       "curves": [
         "l5"
       ],
       "dimensions": [],
       "points": [
-        "l5.start",
         "l5.end"
       ]
     },
@@ -4956,23 +4540,14 @@
     }
   },
   {
-    "constraints": [
-      "k5",
-      "k6"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k5",
-        "k6"
-      ],
+      "constraints": [],
       "curves": [
         "l6"
       ],
       "dimensions": [],
-      "points": [
-        "l6.start",
-        "l6.end"
-      ]
+      "points": []
     },
     "curves": [
       "l6"
@@ -5012,7 +4587,7 @@
     ],
     "created_bodies": [],
     "feature": 85,
-    "ms": 473.375752,
+    "ms": 95.108278,
     "name": "Hook T2",
     "removed_bodies": [],
     "warning": null
@@ -5027,8 +4602,21 @@
     ],
     "created_bodies": [],
     "feature": 86,
-    "ms": 1350.3569360000001,
+    "ms": 549.9930280000001,
     "name": "Arm root round T2",
+    "picks": [
+      {
+        "body": "case lid",
+        "distance": 3.972054645195637e-15,
+        "edge": "F41:start#[F43:blend(F41:side:a1|F41:start),F43:blend(F41:side:a2|F41:start),F43:blend(F41:side:a3|F41:start),F43:blend(F41:side:a4|F41:start),F43:blend(F41:side:l1|F41:start),F43:blend(F41:side:l2|F41:start),F43:blend(F41:side:l3|F41:start),F43:blend(F41:side:l4|F41:start),F45:side:a1,F45:side:a2,F45:side:a3,F45:side:a4,F45:side:l1,F45:side:l2,F45:side:l3,F45:side:l4,F48:blend(F41:start|F47:side),F52:blend(F41:start|F51:side),F56:blend(F41:start|F55:side),F60:side:a1,F60:side:a2,F60:side:a3,F60:side:a4]|F83:-y",
+        "index": 238,
+        "pick": [
+          34.0,
+          9.4,
+          24.8
+        ]
+      }
+    ],
     "removed_bodies": [],
     "warning": null
   },
@@ -5698,7 +5286,7 @@
     ],
     "created_bodies": [],
     "feature": 88,
-    "ms": 9313.702856000002,
+    "ms": 2950.856703,
     "name": "Deboss",
     "removed_bodies": [],
     "warning": null
@@ -5745,7 +5333,7 @@
       "REF SMA bulkhead"
     ],
     "feature": 91,
-    "ms": 21.123699,
+    "ms": 12.446296,
     "name": "REF SMA thread",
     "removed_bodies": [],
     "warning": null
@@ -5761,7 +5349,7 @@
     ],
     "created_bodies": [],
     "feature": 92,
-    "ms": 78.860974,
+    "ms": 35.152837,
     "name": "REF SMA thread flat",
     "removed_bodies": [],
     "warning": null
@@ -5777,7 +5365,7 @@
     ],
     "created_bodies": [],
     "feature": 93,
-    "ms": 133.260035,
+    "ms": 24.419947,
     "name": "REF SMA flange (hex envelope)",
     "removed_bodies": [],
     "warning": null
@@ -5793,7 +5381,7 @@
     ],
     "created_bodies": [],
     "feature": 94,
-    "ms": 141.382643,
+    "ms": 20.713604,
     "name": "REF SMA body",
     "removed_bodies": [],
     "warning": null
@@ -5809,7 +5397,7 @@
     ],
     "created_bodies": [],
     "feature": 95,
-    "ms": 109.148014,
+    "ms": 34.798696,
     "name": "REF SMA nut (hex envelope)",
     "removed_bodies": [],
     "warning": null
@@ -5826,7 +5414,7 @@
       "REF pigtail coil"
     ],
     "feature": 96,
-    "ms": 38.32111,
+    "ms": 12.058281000000001,
     "name": "REF coil",
     "removed_bodies": [],
     "warning": null
@@ -5843,7 +5431,7 @@
     ],
     "created_bodies": [],
     "feature": 97,
-    "ms": 0.315728,
+    "ms": 0.33776999999999996,
     "name": "REF coil placement",
     "removed_bodies": [],
     "warning": null
@@ -5899,7 +5487,7 @@
     ],
     "component": 98,
     "component_name": "board",
-    "content_sha256": "74759e1a8eba2939c565721c1bc57090946758b41d113b1015be3d9d6c476aa9",
+    "content_sha256": "087665d28790d9071c6e63443b8326dc2ce27520743595e09981719fe7b40e67",
     "created_bodies": [
       "C_1206_3216Metric_box",
       "R_0805_2012Metric_box",
@@ -5924,7 +5512,22 @@
     "feature": 100,
     "name": "board",
     "occurrence": 99,
-    "path": "/home/hermes/work/atoms3r_ext_mockup/hardware/pcb-usb-modules/mech/trackencoder-usb-modules.step",
+    "path": "/home/hermes/work/te-case-lift/mech/trackencoder-usb-modules.step",
+    "step_import": {
+      "authorization": "Unknown",
+      "authors": [
+        "Pcbnew"
+      ],
+      "description": "KiCad electronic assembly",
+      "file_name": "trackencoder-usb-modules.step",
+      "organizations": [
+        "Kicad"
+      ],
+      "originating_system": "KiCad to STEP converter",
+      "preprocessor_version": "Open CASCADE STEP processor 7.9",
+      "schema": "AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }",
+      "time_stamp": "2026-11-30T15:12:16"
+    },
     "system": "KiCad to STEP converter",
     "transform": [
       [
@@ -5953,6 +5556,42 @@
       ]
     ],
     "warnings": []
+  },
+  {
+    "bodies": [
+      "case base",
+      "case lid",
+      "REF SMA bulkhead",
+      "REF pigtail coil",
+      "C_1206_3216Metric_box",
+      "R_0805_2012Metric_box",
+      "SOIC-8_3p9x4p9mm_P1p27mm_box",
+      "MAX-M10S_box",
+      "MAX-M10S_box (2)",
+      "MAX-M10S_box (3)",
+      "MAX-M10S_box (4)",
+      "MAX-M10S_box (5)",
+      "SOT-23_box",
+      "XY308_3P_box",
+      "XY308_3P_box (2)",
+      "XY308_3P_box (3)",
+      "XY308_3P_box (4)",
+      "AtomS3R_box",
+      "AtomS3R_box (2)",
+      "AtomS3R_box (3)",
+      "C_0805_2012Metric_box",
+      "C_0805_2012Metric_box (2)",
+      "board-mech_PCB"
+    ],
+    "changed_bodies": [
+      "AtomS3R_box (3)"
+    ],
+    "created_bodies": [],
+    "feature": 101,
+    "ms": 0.311149,
+    "name": "Atom at its measured height",
+    "removed_bodies": [],
+    "warning": null
   },
   {
     "active_sketch": null,
@@ -6075,13 +5714,13 @@
     ],
     "dirty": true,
     "hidden_origin": [],
-    "marker": 96,
+    "marker": 97,
     "metadata": {},
     "name": "Untitled",
     "params": [],
     "path": null,
     "redo": 0,
-    "revision": 356,
+    "revision": 282,
     "selection": [],
     "sketches": [
       {
@@ -6289,7 +5928,7 @@
       {
         "error": null,
         "id": 1,
-        "ms": 0.113134,
+        "ms": 0.296311,
         "name": "Base outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6299,7 +5938,7 @@
       {
         "error": null,
         "id": 2,
-        "ms": 85.714037,
+        "ms": 170.956055,
         "name": "Base block",
         "rolled_back": false,
         "suppressed": false,
@@ -6309,7 +5948,7 @@
       {
         "error": null,
         "id": 3,
-        "ms": 773.864436,
+        "ms": 431.80883,
         "name": "Base foot chamfer",
         "rolled_back": false,
         "suppressed": false,
@@ -6319,7 +5958,7 @@
       {
         "error": null,
         "id": 4,
-        "ms": 1030.641928,
+        "ms": 174.745095,
         "name": "Base rim chamfer outside",
         "rolled_back": false,
         "suppressed": false,
@@ -6329,7 +5968,7 @@
       {
         "error": null,
         "id": 5,
-        "ms": 0.067157,
+        "ms": 0.066767,
         "name": "Cavity outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6339,7 +5978,7 @@
       {
         "error": null,
         "id": 6,
-        "ms": 326.14988900000003,
+        "ms": 93.160997,
         "name": "Cavity",
         "rolled_back": false,
         "suppressed": false,
@@ -6349,7 +5988,7 @@
       {
         "error": null,
         "id": 7,
-        "ms": 1770.73374,
+        "ms": 216.23146500000001,
         "name": "Base rim chamfer inside",
         "rolled_back": false,
         "suppressed": false,
@@ -6359,7 +5998,7 @@
       {
         "error": null,
         "id": 8,
-        "ms": 150.319644,
+        "ms": 38.219359000000004,
         "name": "Standoff H1",
         "rolled_back": false,
         "suppressed": false,
@@ -6369,7 +6008,7 @@
       {
         "error": null,
         "id": 9,
-        "ms": 144.417122,
+        "ms": 31.998319,
         "name": "Peg H1",
         "rolled_back": false,
         "suppressed": false,
@@ -6379,7 +6018,7 @@
       {
         "error": null,
         "id": 10,
-        "ms": 646.2846119999999,
+        "ms": 142.43092700000003,
         "name": "Peg chamfer H1",
         "rolled_back": false,
         "suppressed": false,
@@ -6389,7 +6028,7 @@
       {
         "error": null,
         "id": 11,
-        "ms": 249.789552,
+        "ms": 45.49702,
         "name": "Standoff H2",
         "rolled_back": false,
         "suppressed": false,
@@ -6399,7 +6038,7 @@
       {
         "error": null,
         "id": 12,
-        "ms": 533.943299,
+        "ms": 42.733463,
         "name": "Peg H2",
         "rolled_back": false,
         "suppressed": false,
@@ -6409,7 +6048,7 @@
       {
         "error": null,
         "id": 13,
-        "ms": 857.5280779999999,
+        "ms": 165.25483999999997,
         "name": "Peg chamfer H2",
         "rolled_back": false,
         "suppressed": false,
@@ -6419,7 +6058,7 @@
       {
         "error": null,
         "id": 14,
-        "ms": 259.393588,
+        "ms": 30.8538,
         "name": "Standoff H3",
         "rolled_back": false,
         "suppressed": false,
@@ -6429,7 +6068,7 @@
       {
         "error": null,
         "id": 15,
-        "ms": 254.483205,
+        "ms": 41.195058,
         "name": "Peg H3",
         "rolled_back": false,
         "suppressed": false,
@@ -6439,7 +6078,7 @@
       {
         "error": null,
         "id": 16,
-        "ms": 385.311823,
+        "ms": 163.85668,
         "name": "Peg chamfer H3",
         "rolled_back": false,
         "suppressed": false,
@@ -6449,7 +6088,7 @@
       {
         "error": null,
         "id": 17,
-        "ms": 211.106788,
+        "ms": 32.250267,
         "name": "Atom support pad",
         "rolled_back": false,
         "suppressed": false,
@@ -6459,7 +6098,7 @@
       {
         "error": null,
         "id": 18,
-        "ms": 0.449401,
+        "ms": 0.082456,
         "name": "Ear left outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6469,7 +6108,7 @@
       {
         "error": null,
         "id": 19,
-        "ms": 287.73800700000004,
+        "ms": 44.397977999999995,
         "name": "Ear left",
         "rolled_back": false,
         "suppressed": false,
@@ -6479,7 +6118,7 @@
       {
         "error": null,
         "id": 20,
-        "ms": 0.078749,
+        "ms": 0.083529,
         "name": "Ear right outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6489,7 +6128,7 @@
       {
         "error": null,
         "id": 21,
-        "ms": 366.68779,
+        "ms": 37.983782,
         "name": "Ear right",
         "rolled_back": false,
         "suppressed": false,
@@ -6499,7 +6138,7 @@
       {
         "error": null,
         "id": 22,
-        "ms": 0.166535,
+        "ms": 0.14419300000000002,
         "name": "Tie tab outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6509,7 +6148,7 @@
       {
         "error": null,
         "id": 23,
-        "ms": 910.6294409999999,
+        "ms": 92.029823,
         "name": "Tie tab",
         "rolled_back": false,
         "suppressed": false,
@@ -6519,7 +6158,7 @@
       {
         "error": null,
         "id": 24,
-        "ms": 3.107507,
+        "ms": 0.060585,
         "name": "Notch USB outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6529,7 +6168,7 @@
       {
         "error": null,
         "id": 25,
-        "ms": 630.219967,
+        "ms": 73.61715000000001,
         "name": "Notch USB",
         "rolled_back": false,
         "suppressed": false,
@@ -6539,7 +6178,7 @@
       {
         "error": null,
         "id": 26,
-        "ms": 0.28716400000000003,
+        "ms": 0.091914,
         "name": "Notch CAN outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6549,7 +6188,7 @@
       {
         "error": null,
         "id": 27,
-        "ms": 842.607181,
+        "ms": 84.479225,
         "name": "Notch CAN",
         "rolled_back": false,
         "suppressed": false,
@@ -6559,7 +6198,7 @@
       {
         "error": null,
         "id": 28,
-        "ms": 0.15906199999999998,
+        "ms": 0.043983,
         "name": "Groove C1 outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6569,7 +6208,7 @@
       {
         "error": null,
         "id": 29,
-        "ms": 330.156229,
+        "ms": 69.52828099999999,
         "name": "Groove C1",
         "rolled_back": false,
         "suppressed": false,
@@ -6579,7 +6218,7 @@
       {
         "error": null,
         "id": 30,
-        "ms": 0.04702,
+        "ms": 0.041449,
         "name": "Groove C2 outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6589,7 +6228,7 @@
       {
         "error": null,
         "id": 31,
-        "ms": 436.733242,
+        "ms": 69.49949699999999,
         "name": "Groove C2",
         "rolled_back": false,
         "suppressed": false,
@@ -6599,7 +6238,7 @@
       {
         "error": null,
         "id": 32,
-        "ms": 0.187625,
+        "ms": 0.075714,
         "name": "Groove T1 outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6609,7 +6248,7 @@
       {
         "error": null,
         "id": 33,
-        "ms": 332.28424099999995,
+        "ms": 62.858151,
         "name": "Groove T1",
         "rolled_back": false,
         "suppressed": false,
@@ -6619,7 +6258,7 @@
       {
         "error": null,
         "id": 34,
-        "ms": 0.047639999999999995,
+        "ms": 0.046999,
         "name": "Groove T2 outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6629,7 +6268,7 @@
       {
         "error": null,
         "id": 35,
-        "ms": 203.542477,
+        "ms": 62.241512,
         "name": "Groove T2",
         "rolled_back": false,
         "suppressed": false,
@@ -6639,7 +6278,7 @@
       {
         "error": null,
         "id": 36,
-        "ms": 352.31005,
+        "ms": 102.827606,
         "name": "Pry slot left",
         "rolled_back": false,
         "suppressed": false,
@@ -6649,7 +6288,7 @@
       {
         "error": null,
         "id": 37,
-        "ms": 444.701939,
+        "ms": 101.796141,
         "name": "Pry slot right",
         "rolled_back": false,
         "suppressed": false,
@@ -6659,7 +6298,7 @@
       {
         "error": null,
         "id": 38,
-        "ms": 0.082907,
+        "ms": 0.439843,
         "name": "SMA D-hole outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6669,7 +6308,7 @@
       {
         "error": null,
         "id": 39,
-        "ms": 509.901962,
+        "ms": 134.55405000000002,
         "name": "SMA D-hole",
         "rolled_back": false,
         "suppressed": false,
@@ -6679,7 +6318,7 @@
       {
         "error": null,
         "id": 40,
-        "ms": 0.38377700000000003,
+        "ms": 0.37151399999999996,
         "name": "Lid outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6689,7 +6328,7 @@
       {
         "error": null,
         "id": 41,
-        "ms": 117.333221,
+        "ms": 15.172563,
         "name": "Lid plate",
         "rolled_back": false,
         "suppressed": false,
@@ -6699,7 +6338,7 @@
       {
         "error": null,
         "id": 42,
-        "ms": 693.932192,
+        "ms": 165.965777,
         "name": "Lid top chamfer",
         "rolled_back": false,
         "suppressed": false,
@@ -6709,7 +6348,7 @@
       {
         "error": null,
         "id": 43,
-        "ms": 955.11526,
+        "ms": 158.54036599999998,
         "name": "Lid seam chamfer",
         "rolled_back": false,
         "suppressed": false,
@@ -6719,7 +6358,7 @@
       {
         "error": null,
         "id": 44,
-        "ms": 0.15829000000000001,
+        "ms": 0.115229,
         "name": "Window outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6729,7 +6368,7 @@
       {
         "error": null,
         "id": 45,
-        "ms": 990.510517,
+        "ms": 67.745212,
         "name": "Atom window",
         "rolled_back": false,
         "suppressed": false,
@@ -6739,7 +6378,7 @@
       {
         "error": null,
         "id": 46,
-        "ms": 1220.6050369999998,
+        "ms": 187.158089,
         "name": "Window chamfer",
         "rolled_back": false,
         "suppressed": false,
@@ -6749,7 +6388,7 @@
       {
         "error": null,
         "id": 47,
-        "ms": 241.037451,
+        "ms": 29.388954,
         "name": "Clamp post H1",
         "rolled_back": false,
         "suppressed": false,
@@ -6759,7 +6398,7 @@
       {
         "error": null,
         "id": 48,
-        "ms": 293.60365,
+        "ms": 154.19007200000001,
         "name": "Post root round H1",
         "rolled_back": false,
         "suppressed": false,
@@ -6769,7 +6408,7 @@
       {
         "error": null,
         "id": 49,
-        "ms": 211.896514,
+        "ms": 45.452014999999996,
         "name": "Peg socket H1",
         "rolled_back": false,
         "suppressed": false,
@@ -6779,7 +6418,7 @@
       {
         "error": null,
         "id": 50,
-        "ms": 586.13085,
+        "ms": 129.117757,
         "name": "Socket chamfer H1",
         "rolled_back": false,
         "suppressed": false,
@@ -6789,7 +6428,7 @@
       {
         "error": null,
         "id": 51,
-        "ms": 266.516082,
+        "ms": 29.998619,
         "name": "Clamp post H2",
         "rolled_back": false,
         "suppressed": false,
@@ -6799,7 +6438,7 @@
       {
         "error": null,
         "id": 52,
-        "ms": 279.71196100000003,
+        "ms": 177.74822600000002,
         "name": "Post root round H2",
         "rolled_back": false,
         "suppressed": false,
@@ -6809,7 +6448,7 @@
       {
         "error": null,
         "id": 53,
-        "ms": 286.676596,
+        "ms": 50.39366,
         "name": "Peg socket H2",
         "rolled_back": false,
         "suppressed": false,
@@ -6819,7 +6458,7 @@
       {
         "error": null,
         "id": 54,
-        "ms": 737.899058,
+        "ms": 166.994227,
         "name": "Socket chamfer H2",
         "rolled_back": false,
         "suppressed": false,
@@ -6829,7 +6468,7 @@
       {
         "error": null,
         "id": 55,
-        "ms": 334.523603,
+        "ms": 29.136987,
         "name": "Clamp post H3",
         "rolled_back": false,
         "suppressed": false,
@@ -6839,7 +6478,7 @@
       {
         "error": null,
         "id": 56,
-        "ms": 495.608983,
+        "ms": 161.717106,
         "name": "Post root round H3",
         "rolled_back": false,
         "suppressed": false,
@@ -6849,7 +6488,7 @@
       {
         "error": null,
         "id": 57,
-        "ms": 731.3970509999999,
+        "ms": 43.281221,
         "name": "Peg socket H3",
         "rolled_back": false,
         "suppressed": false,
@@ -6859,7 +6498,7 @@
       {
         "error": null,
         "id": 58,
-        "ms": 1027.9410209999999,
+        "ms": 104.08084099999999,
         "name": "Socket chamfer H3",
         "rolled_back": false,
         "suppressed": false,
@@ -6869,7 +6508,7 @@
       {
         "error": null,
         "id": 59,
-        "ms": 0.135767,
+        "ms": 0.13251100000000002,
         "name": "Tongue outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6879,7 +6518,7 @@
       {
         "error": null,
         "id": 60,
-        "ms": 1576.213536,
+        "ms": 204.20801899999998,
         "name": "Tongue",
         "rolled_back": false,
         "suppressed": false,
@@ -6889,7 +6528,7 @@
       {
         "error": null,
         "id": 61,
-        "ms": 1803.323803,
+        "ms": 415.256472,
         "name": "Tongue lead-in",
         "rolled_back": false,
         "suppressed": false,
@@ -6899,7 +6538,7 @@
       {
         "error": null,
         "id": 62,
-        "ms": 691.4417430000001,
+        "ms": 197.45764599999998,
         "name": "Tongue relief Atom",
         "rolled_back": false,
         "suppressed": false,
@@ -6909,7 +6548,7 @@
       {
         "error": null,
         "id": 63,
-        "ms": 683.297775,
+        "ms": 100.401699,
         "name": "Tongue relief GPS",
         "rolled_back": false,
         "suppressed": false,
@@ -6919,7 +6558,7 @@
       {
         "error": null,
         "id": 64,
-        "ms": 255.69102300000003,
+        "ms": 70.711254,
         "name": "Tongue relief USB",
         "rolled_back": false,
         "suppressed": false,
@@ -6929,7 +6568,7 @@
       {
         "error": null,
         "id": 65,
-        "ms": 457.34828799999997,
+        "ms": 63.597753000000004,
         "name": "Filler USB",
         "rolled_back": false,
         "suppressed": false,
@@ -6939,7 +6578,7 @@
       {
         "error": null,
         "id": 66,
-        "ms": 418.59510900000004,
+        "ms": 70.946288,
         "name": "Filler CAN",
         "rolled_back": false,
         "suppressed": false,
@@ -6949,7 +6588,7 @@
       {
         "error": null,
         "id": 67,
-        "ms": 699.9710230000001,
+        "ms": 143.067463,
         "name": "Arm gap C1",
         "rolled_back": false,
         "suppressed": false,
@@ -6959,7 +6598,7 @@
       {
         "error": null,
         "id": 68,
-        "ms": 405.86022199999996,
+        "ms": 88.19667000000001,
         "name": "Arm C1",
         "rolled_back": false,
         "suppressed": false,
@@ -6969,7 +6608,7 @@
       {
         "error": null,
         "id": 69,
-        "ms": 0.09959900000000001,
+        "ms": 0.310127,
         "name": "Hook C1 outline",
         "rolled_back": false,
         "suppressed": false,
@@ -6979,7 +6618,7 @@
       {
         "error": null,
         "id": 70,
-        "ms": 505.72017000000005,
+        "ms": 83.09961,
         "name": "Hook C1",
         "rolled_back": false,
         "suppressed": false,
@@ -6989,7 +6628,7 @@
       {
         "error": null,
         "id": 71,
-        "ms": 540.83723,
+        "ms": 384.02207,
         "name": "Arm root round C1",
         "rolled_back": false,
         "suppressed": false,
@@ -6999,7 +6638,7 @@
       {
         "error": null,
         "id": 72,
-        "ms": 598.161261,
+        "ms": 103.721851,
         "name": "Arm gap C2",
         "rolled_back": false,
         "suppressed": false,
@@ -7009,7 +6648,7 @@
       {
         "error": null,
         "id": 73,
-        "ms": 583.308773,
+        "ms": 60.606754,
         "name": "Arm C2",
         "rolled_back": false,
         "suppressed": false,
@@ -7019,7 +6658,7 @@
       {
         "error": null,
         "id": 74,
-        "ms": 0.209417,
+        "ms": 0.060896,
         "name": "Hook C2 outline",
         "rolled_back": false,
         "suppressed": false,
@@ -7029,7 +6668,7 @@
       {
         "error": null,
         "id": 75,
-        "ms": 353.714972,
+        "ms": 68.31914,
         "name": "Hook C2",
         "rolled_back": false,
         "suppressed": false,
@@ -7039,7 +6678,7 @@
       {
         "error": null,
         "id": 76,
-        "ms": 1154.169403,
+        "ms": 353.364281,
         "name": "Arm root round C2",
         "rolled_back": false,
         "suppressed": false,
@@ -7049,7 +6688,7 @@
       {
         "error": null,
         "id": 77,
-        "ms": 590.341056,
+        "ms": 102.418381,
         "name": "Arm gap T1",
         "rolled_back": false,
         "suppressed": false,
@@ -7059,7 +6698,7 @@
       {
         "error": null,
         "id": 78,
-        "ms": 517.981559,
+        "ms": 62.73548900000001,
         "name": "Arm T1",
         "rolled_back": false,
         "suppressed": false,
@@ -7069,7 +6708,7 @@
       {
         "error": null,
         "id": 79,
-        "ms": 0.059963,
+        "ms": 0.196973,
         "name": "Hook T1 outline",
         "rolled_back": false,
         "suppressed": false,
@@ -7079,7 +6718,7 @@
       {
         "error": null,
         "id": 80,
-        "ms": 600.897335,
+        "ms": 60.069707,
         "name": "Hook T1",
         "rolled_back": false,
         "suppressed": false,
@@ -7089,7 +6728,7 @@
       {
         "error": null,
         "id": 81,
-        "ms": 1078.4005269999998,
+        "ms": 350.977628,
         "name": "Arm root round T1",
         "rolled_back": false,
         "suppressed": false,
@@ -7099,7 +6738,7 @@
       {
         "error": null,
         "id": 82,
-        "ms": 465.39086499999996,
+        "ms": 90.111759,
         "name": "Arm gap T2",
         "rolled_back": false,
         "suppressed": false,
@@ -7109,7 +6748,7 @@
       {
         "error": null,
         "id": 83,
-        "ms": 617.562437,
+        "ms": 57.649761,
         "name": "Arm T2",
         "rolled_back": false,
         "suppressed": false,
@@ -7119,7 +6758,7 @@
       {
         "error": null,
         "id": 84,
-        "ms": 0.250404,
+        "ms": 0.371875,
         "name": "Hook T2 outline",
         "rolled_back": false,
         "suppressed": false,
@@ -7129,7 +6768,7 @@
       {
         "error": null,
         "id": 85,
-        "ms": 473.375752,
+        "ms": 95.108278,
         "name": "Hook T2",
         "rolled_back": false,
         "suppressed": false,
@@ -7139,7 +6778,7 @@
       {
         "error": null,
         "id": 86,
-        "ms": 1350.3569360000001,
+        "ms": 549.9930280000001,
         "name": "Arm root round T2",
         "rolled_back": false,
         "suppressed": false,
@@ -7149,7 +6788,7 @@
       {
         "error": null,
         "id": 87,
-        "ms": 22.782061,
+        "ms": 15.312058,
         "name": "Deboss text",
         "rolled_back": false,
         "suppressed": false,
@@ -7159,7 +6798,7 @@
       {
         "error": null,
         "id": 88,
-        "ms": 9313.702856000002,
+        "ms": 2950.856703,
         "name": "Deboss",
         "rolled_back": false,
         "suppressed": false,
@@ -7169,7 +6808,7 @@
       {
         "error": null,
         "id": 91,
-        "ms": 21.123699,
+        "ms": 12.446296,
         "name": "REF SMA thread",
         "rolled_back": false,
         "suppressed": false,
@@ -7179,7 +6818,7 @@
       {
         "error": null,
         "id": 92,
-        "ms": 78.860974,
+        "ms": 35.152837,
         "name": "REF SMA thread flat",
         "rolled_back": false,
         "suppressed": false,
@@ -7189,7 +6828,7 @@
       {
         "error": null,
         "id": 93,
-        "ms": 133.260035,
+        "ms": 24.419947,
         "name": "REF SMA flange (hex envelope)",
         "rolled_back": false,
         "suppressed": false,
@@ -7199,7 +6838,7 @@
       {
         "error": null,
         "id": 94,
-        "ms": 141.382643,
+        "ms": 20.713604,
         "name": "REF SMA body",
         "rolled_back": false,
         "suppressed": false,
@@ -7209,7 +6848,7 @@
       {
         "error": null,
         "id": 95,
-        "ms": 109.148014,
+        "ms": 34.798696,
         "name": "REF SMA nut (hex envelope)",
         "rolled_back": false,
         "suppressed": false,
@@ -7219,7 +6858,7 @@
       {
         "error": null,
         "id": 96,
-        "ms": 38.32111,
+        "ms": 12.058281000000001,
         "name": "REF coil",
         "rolled_back": false,
         "suppressed": false,
@@ -7229,7 +6868,7 @@
       {
         "error": null,
         "id": 97,
-        "ms": 0.315728,
+        "ms": 0.33776999999999996,
         "name": "REF coil placement",
         "rolled_back": false,
         "suppressed": false,
@@ -7239,14 +6878,25 @@
       {
         "error": null,
         "id": 100,
-        "ms": 3.622163,
+        "ms": 6.9565030000000005,
         "name": "board",
         "rolled_back": false,
         "suppressed": false,
         "type": "BaseFeature",
         "warning": null
+      },
+      {
+        "error": null,
+        "id": 101,
+        "ms": 0.311149,
+        "name": "Atom at its measured height",
+        "rolled_back": false,
+        "suppressed": false,
+        "type": "MoveFeature",
+        "warning": null
       }
     ],
+    "timeline_folders": [],
     "undo": 200,
     "units": "mm"
   }

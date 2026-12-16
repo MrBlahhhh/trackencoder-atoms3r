@@ -37,9 +37,14 @@ BOARD_W, BOARD_D, BOARD_T = 39.0, 31.7, 1.6
 HOLES = {'H1': (3.30, 3.25), 'H2': (21.70, 3.25), 'H3': (35.70, 20.05)}   # 3.2 mm holes
 PIN_DEPTH = 2.0                       # deepest through-hole tail below the underside (estimate)
 ATOM_X0, ATOM_Y0, ATOM_X1, ATOM_Y1 = 0.4, 7.1, 24.4, 31.1
-ATOM_TOP = 15.4                       # above the board top (stl + header plastic)
+ATOM_TOP_NOMINAL = 15.4               # above the board top (stl + 2.5 mm header plastic), as in the JSON
+# Measured 2026-12-15 on the first built board: the Atom's top is 16.8 above the board top. The pin headers'
+# plastic stands 1.4 off the board there, so the Atom, its USB-C and the lid all sit 1.4 higher than nominal.
+ATOM_LIFT = 1.4
+ATOM_TOP = ATOM_TOP_NOMINAL + ATOM_LIFT
 SCREEN_C = (12.4, 19.1)               # screen / button centre
-USB_CX, USB_CZ = 12.4, 9.875          # USB-C cut-out centre: x, height above the board top
+USB_CX, USB_CZ_NOMINAL = 12.4, 9.875  # USB-C cut-out centre: x, height above the board top (JSON)
+USB_CZ = USB_CZ_NOMINAL + ATOM_LIFT
 GROVE_ZHI = 7.6                       # top of the Grove cut-out above the board top
 CAN_WIRE_X = (26.97, 29.51, 32.05)
 CAN_WIRE_Z = 2.5                      # wire centre above the board top (estimate)
@@ -140,8 +145,8 @@ TEXT_AT = (19.5, -2.0)                # centre: board x, board y (over the anten
 # =========================== DERIVED ===========================
 BOARD_BOT = FLOOR + STANDOFF_H                       # 6.0
 BOARD_TOP = BOARD_BOT + BOARD_T                      # 7.6
-RIM = round(BOARD_TOP + ATOM_TOP + ATOM_GAP, 3)      # 23.4: base top = lid underside
-TOP = RIM + LID_T                                    # 25.4
+RIM = round(BOARD_TOP + ATOM_TOP + ATOM_GAP, 3)      # 24.8: base top = lid underside
+TOP = RIM + LID_T                                    # 26.8
 CX0, CX1 = -CL_X, BOARD_W + CL_X
 CY0, CY1 = -CL_TOP, BOARD_D + CL_CABLE               # board y of the cavity's top / cable faces
 OX0, OX1, OY0, OY1 = CX0 - WALL, CX1 + WALL, CY0 - WALL, CY1 + WALL
@@ -158,6 +163,7 @@ WIN_Y0, WIN_Y1 = SCREEN_C[1] - WIN / 2, SCREEN_C[1] + WIN / 2
 SMA_HEX_AC = SMA_HEX_AF / math.cos(math.radians(30))   # across corners, 9.24
 
 BASE, LID = 'case base', 'case lid'
+ATOM_BODY = 'AtomS3R_box (3)'         # the Atom's solid in the flattened board STEP
 REF_SMA, REF_COIL = 'REF SMA bulkhead', 'REF pigtail coil'
 
 
@@ -463,6 +469,10 @@ def build_commands(with_board=True, with_refs=True, with_text=True):
     if with_board:
         S.cmd('file.insert_step', path=BOARD_STEP, name='board', flatten=True,
               matrix=[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, BOARD_BOT])
+        if ATOM_LIFT:
+            # The board STEP has the Atom at its nominal height; show it where it was measured.
+            S.cmd('solid.move', bodies=[ATOM_BODY], axis=[0, 0, 1], angle='0 deg', origin=[0, 0, 0],
+                  translate=[0, 0, ATOM_LIFT], name='Atom at its measured height')
     S.cmds = [c for c in S.cmds if c is not None]
     return S.cmds
 
