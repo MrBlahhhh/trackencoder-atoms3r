@@ -508,7 +508,8 @@ contract, also available locally at `C:/Projects/VTP/SPEC.md`.
   telemetry subscription flag, clears stale bus-rate telemetry, and matches
   legacy IDs without the extended-format marker. Those original findings are
   not reopened here; S2 and B1 describe remaining ordering/CCCD coverage gaps.
-- `19866b8` already adds app verification, makes the sweep nonpersistent,
+- `19866b8` already adds the app handshake (since replaced by a keyless
+  compatibility shim; nothing is verified), makes the sweep nonpersistent,
   republishes console config edits, checks console narrowing, excludes RTR
   payloads from RPM decoding, moves GPS parsing/configuration to one owner,
   qualifies PPS edges, locks gyro state, saturates bias subtraction, corrects
@@ -530,7 +531,7 @@ contract, also available locally at `C:/Projects/VTP/SPEC.md`.
   BLE and CAN source with simulated external APIs and the real vendored
   encoder. All assertions passed, reproducing the faulty outcomes recorded
   above. Harnesses/results are under
-  `C:/Users/matt/AppData/Local/Temp/atoms3r-audit-nuo8yty0/`; no tests or source
+  `<temp>/atoms3r-audit/`; no tests or source
   files were added to the repository.
 - No firmware upload, device connection, live CAN traffic, sensor acquisition
   or over-the-air conformance run was performed. Host probes establish the

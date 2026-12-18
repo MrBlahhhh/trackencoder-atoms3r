@@ -58,7 +58,7 @@ Action       s_actions[ACTIONS_N];
 uint8_t      s_act_head = 0, s_act_tail = 0, s_act_held = 0;
 portMUX_TYPE s_act_mux = portMUX_INITIALIZER_UNLOCKED;
 
-volatile bool s_want_publish  = false;   // a refused write left the phone's bytes in the attribute
+volatile bool s_want_publish  = false;   // a dropped write left the phone's bytes in the attribute
 
 // Host task.
 void action_push(ActionKind kind, const uint8_t* blob = nullptr, size_t len = 0) {
@@ -104,6 +104,7 @@ void publish_config() {
   s_config->setValue((uint8_t*)&cfg, sizeof cfg);
 }
 
+// Legacy handshake, kept for app compatibility only; nothing is checked.
 // The challenge and the verified byte differ per connection and the attribute
 // holds one value, so it is set for each reader. NimBLE calls onRead on the
 // host task just before copying the value into the response, and every read is
@@ -125,16 +126,8 @@ class AuthCb : public NimBLECharacteristicCallbacks {
 class ConfigCb : public NimBLECharacteristicCallbacks {
   void onRead(NimBLECharacteristic*, NimBLEConnInfo&) override { vtp_ble_note_peer(); }
 
-  // Dropped here, before anything is parked for loop(), unless this connection
-  // has verified. The write still succeeds at the ATT level: NimBLE-Arduino has
-  // no way for onWrite to return an error.
-  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo& ci) override {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
     vtp_ble_note_peer();
-    if (!appVerified(ci.getConnHandle())) {
-      Serial.println("[sl] config write refused: app not verified");
-      s_want_publish = true;   // put back what is running, so a read shows nothing changed
-      return;
-    }
     NimBLEAttValue v = c->getValue();
     action_push(ACT_APPLY, v.data(), v.size());
   }
@@ -159,15 +152,11 @@ void apply_config(const Action& a) {
 }
 
 class CommandCb : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo& ci) override {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
     vtp_ble_note_peer();
     NimBLEAttValue v = c->getValue();
     if (v.size() < 1) return;
     const uint8_t* p = v.data();
-    if (!appVerified(ci.getConnHandle())) {
-      Serial.printf("[sl] command %u refused: app not verified\n", (unsigned)p[0]);
-      return;
-    }
 
     switch (p[0]) {
       case SL_CMD_SAVE:

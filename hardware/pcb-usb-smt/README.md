@@ -36,7 +36,7 @@ python3 gen/check_stock.py  # stock and price per BOM line (network), then run "
 It needs KiCad 10 (`kicad-cli`, `kicad-python`), Java 17 and `~/Applications/freerouting-1.9.0.jar`.
 Freerouting is not fully repeatable from run to run on this board, so `build.sh` tries up to three pass limits
 and keeps the first result with 0 DRC violations, 0 unconnected and clean parity. `gen/generate.py` copies one
-footprint (USB-C) from `~/work/pressure-can-node/lib`. The last full run took one attempt, about three minutes.
+footprint (USB-C) from the shared pressure-can-node library. The last full run took one attempt, about three minutes.
 
 ## Board
 

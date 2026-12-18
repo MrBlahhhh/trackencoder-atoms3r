@@ -45,7 +45,7 @@ Frames were never blocked by this: only the flag was wrong.
 
 Host regressions pass (`python tests/host/run.py`), with a new case for the alert. The harness had
 stopped linking at b9 and compiling at b13; it has stubs for the log stream and `vTaskDelete` now.
-Flashed 2026-12-15 over USB (COM7, MAC `14:c1:9f:d3:7e:54`, app only at `0x10000`, hash verified).
+Flashed 2026-12-15 over USB (<COM>, MAC `<board-mac>`, app only at `0x10000`, hash verified).
 Before: `err=0 pass=1 ... BUS-NOT-OK`. After: `err=0 pass=1`, no `BUS-NOT-OK`, `rx=0/s` with no
 source confirmed on the bus.
 
@@ -147,7 +147,7 @@ figure will show it.
 b9 with the `vtp_log` task at 12,288 bytes in place of 6,144, plus `stk=` at the end
 of the console's ` | log` field: the task's stack high-water mark, in bytes free.
 
-Flashed 2026-11-27 at VIR over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at
+Flashed 2026-11-27 at VIR over USB (<COM>, MAC `<board-mac>`): app only at
 `0x10000`, hash verified. Bench, Moto on TrackEncoder 0.1.17, no GPS, no CAN bus:
 no panics in 60 s, `stk=5096`, so the compressor's peak is about 7.2 KB. 8 KB
 would have left about 1 KB. The phone reports `STREAMING` and decodes records
@@ -157,13 +157,13 @@ the planned fresh stream, not a fault. Not yet run with GPS or CAN traffic, or i
 the car.
 
 Reading the console from a pyserial script resets the Atom when the script closes
-COM13: twice on 11-27 the phone lost the link (status 8) a few seconds after a
+<COM>: twice on 11-27 the phone lost the link (status 8) a few seconds after a
 capture ended, and the uptime restarted at the close. Don't read the console
 while someone is testing with the phone.
 
 ## b9: one compressed log stream — 2026-11-27
 
-Flashed 2026-11-27 at VIR over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at `0x10000`, rebuilt from `847bdf5`, hash verified. Partition table read first, unchanged (factory 4 MB at `0x10000`): `captures/atoms3r-parttable-before-b9-20261127.bin`. The b8 app was read back first for a rollback: `captures/atoms3r-app-b8-before-b9-20261127.bin`, 1 MB from `0x10000`. Boots; a central connected within seconds (MTU 247, 2M PHY) and took plain VTP/1 IMU at 400 Hz (22 batches/s), heap flat at 172 KB. It never sent the `0x40` start, so the console showed no ` | log` field: the log stream itself is still untested. No GPS answered at boot and CAN read BUS-NOT-OK, so this was the Atom off the carrier or the car off.
+Flashed 2026-11-27 at VIR over USB (<COM>, MAC `<board-mac>`): app only at `0x10000`, rebuilt from `847bdf5`, hash verified. Partition table read first, unchanged (factory 4 MB at `0x10000`): `captures/atoms3r-parttable-before-b9-20261127.bin`. The b8 app was read back first for a rollback: `captures/atoms3r-app-b8-before-b9-20261127.bin`, 1 MB from `0x10000`. Boots; a central connected within seconds (MTU 247, 2M PHY) and took plain VTP/1 IMU at 400 Hz (22 batches/s), heap flat at 172 KB. It never sent the `0x40` start, so the console showed no ` | log` field: the log stream itself is still untested. No GPS answered at boot and CAN read BUS-NOT-OK, so this was the Atom off the carrier or the car off.
 
 esptool's write progress bar dies on the cp1252 console (`UnicodeEncodeError` in colorama) and the write stops with it. Set `PYTHONIOENCODING=utf-8` before `write-flash`.
 
@@ -202,7 +202,7 @@ compressor (about 165 KB) are in PSRAM.
 
 ## b8: one mbuf block per notification — 2026-11-27
 
-Flashed 2026-11-27 over USB (COM13, MAC `98:88:e0:0e:ec:38`): app only at `0x10000`, hash verified. Partition table read first (factory 4 MB at `0x10000`, unchanged). The b7 app was read back first: `captures/atoms3r-app-b7-before-b8-20261127.bin`, 1 MB from `0x10000`, for a rollback. Boots and samples (IMU 1,592/s, heap flat at 181 KB); not yet run with the phone or in the car.
+Flashed 2026-11-27 over USB (<COM>, MAC `<board-mac>`): app only at `0x10000`, hash verified. Partition table read first (factory 4 MB at `0x10000`, unchanged). The b7 app was read back first: `captures/atoms3r-app-b7-before-b8-20261127.bin`, 1 MB from `0x10000`, for a rollback. Boots and samples (IMU 1,592/s, heap flat at 181 KB); not yet run with the phone or in the car.
 
 In the LS3 on 2026-11-27 (Moto, IMU 400 Hz, GPS 25 Hz, Haltech at 410
 subscribed frames/s) the phone got 20 % of the IMU samples and all of the CAN
@@ -260,7 +260,7 @@ See [the verification note](../../docs/review-2026-10-06.md) for bench checks.
 | `vtp_can.cpp` | TWAI listen-only at the car's bit rate, subscription table with masks and periodic mode, the ring, batch encoder |
 | `vtp_shift.cpp` | shift light: per-car RPM decode tapped off the receive task, WS2812B render, the `l` and `w` console verbs |
 | `vtp_shiftble.cpp` | the shift light's own GATT service, the one the Android app talks to |
-| `appverify.cpp`, `appkey.h` | the app handshake, copied from esp32-shift-light-R53-mini: shift-light config and command writes need a verified app |
+| `appverify.cpp` | the legacy auth characteristic, kept for app compatibility only: no key, nothing checked |
 | `main.cpp` | boot order, the line console, and the one-line-a-second status |
 | `vtp_display.cpp`, `vtp_display_ui.h` | screen-board startup logo, SPI-only live dashboard and read-only mounting guide, no display calls on the Ext |
 | `display_logo.h` | generated, flash-resident RGB565 copies of the TrackEncoder medallion |
@@ -347,18 +347,18 @@ firmware upload must preserve the NVS region containing car/filter/zero settings
 
 - Production `pio run -e vtp`: passed, 1,016,451 bytes flash / 66,484 bytes
   static RAM. Images total 19,392 bytes in flash; the runtime sprite is 32 KB.
-- Connected LCD Atom: USB MAC `98:88:e0:0e:ec:38`, COM47, ESP32-S3-PICO-1,
+- Connected LCD Atom: USB MAC `<board-mac>`, <COM>, ESP32-S3-PICO-1,
   8 MB flash and 8 MB PSRAM. The user confirmed readable text and normal colours.
 - Full 8 MB pre-upload backup passed the device's MD5 check and matched the
   boot sector from independent ROM and stub reads. Capture:
-  `captures/atoms3r-9888e00eec38-before-lcd-20261005.bin` (ignored, retain locally).
+  `captures/atoms3r-<board-mac>-before-lcd-20261005.bin` (ignored, retain locally).
   SHA-256: `0945c47ec591becbcf4b52422dfbf091f754367b5feb2d1d679eee654bcf3399`.
 - This unit had the factory partition layout (`factory` at `0x10000`, NVS
   `0x9000`/`0x4000`, plus factory storage/assets), which differs from the
   project's `default_8MB.csv`. The standard uploader was stopped before any
   write. **Only the app at `0x10000` was installed**, hash verified, preserving
   the bootloader, partition table and factory assets. For this unchanged unit,
-  after building, use `esptool --chip esp32s3 --port COM47 write-flash 0x10000
+  after building, use `esptool --chip esp32s3 --port <COM> write-flash 0x10000
   .pio/build/vtp/firmware.bin`; do not use the standard multi-image upload
   without explicitly planning the partition migration.
 - BLE DIS reports `AtomS3R VTP rig` / `05_vtp b4 lcd vtp1@6a67515`. With the
@@ -518,14 +518,12 @@ console set.
 
 ## App verification
 
-The shift light's service does the R53 firmware's silent handshake: config
-and command writes count only from a connection that has answered the board's
-challenge with the shared app key (`sl_proto.h`, `appverify.cpp`). Reads and
-telemetry stay open, and so does the whole VTP service, so a logger that only
-speaks VTP never verifies and still gets everything. The Android app from 1.2,
-the web app from eb49c8b and the twins app verify; an older app can watch and
-not change anything, and the console says `[sl] config write refused: app not
-verified`.
+There is none. The shift light's service keeps the legacy auth characteristic
+(`SL_AUTH_UUID`, `sl_proto.h`, `appverify.cpp`) only so the TrackEncoder app's
+existing handshake still completes: a read returns a random challenge, any
+write is accepted, and the next read returns `SL_AUTH_VERIFIED`. No shared key
+exists and no app is authenticated. Any connected client may write config and
+commands, whether it did the handshake or not.
 
 ## Putting an unverified car on the bus
 
@@ -567,8 +565,7 @@ finding beside the spec section. Exit 1 is a MUST violated. Keep the report
 in `logs/`. Windows needs a BLE adapter Python's bleak can drive; the built-in
 radio usually is.
 
-**3. The app.** `TrackEncoder VTP` (`trackencoder-vtplab`, applicationId
-`com.trackencoder.vtplab`) installs beside the production app. Connect, watch
+**3. The app.** `TrackEncoder VTP` (the debug app) installs beside the production app. Connect, watch
 the IMU channels and the loss counters, then pull the USB cable mid-stream
 and check the counters say what happened.
 

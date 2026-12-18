@@ -6,9 +6,8 @@ Current firmware source is 05_vtp b7 at VTP 57b08f7 (BUGS.md); the old pin below
 
 Next: real-bus CAN census/rate/timestamp/ring measurements, a combined-stream soak, notification-pool/control-response behavior and a genuine GPS cold-start test. PCB ordering checks remain antenna placement/lead routing, clamp-to-buck margin, current supplier stock and factory polarity preview. No hardware result is inferred from the host regressions.
 
-The full plan lives in the app repo:
-[`trackencoder/docs/vtp-plan.md`](../trackencoder/docs/vtp-plan.md), with
-the reasoning in `vtp-evaluation.md` beside it. This file tracks only what
+The full plan lives in the private TrackEncoder app docs (the VTP plan), with
+the reasoning in the VTP evaluation beside it. This file tracks only what
 this repo owes that plan, and its state.
 
 Spec pinned to `6a67515254950592585965c80536b3c65378e136` (2026-09-01,

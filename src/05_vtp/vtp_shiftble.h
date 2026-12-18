@@ -1,6 +1,7 @@
 // The shift light's own GATT service: config, telemetry, a CAN sniffer stream,
-// a command channel and the app handshake, exactly as the Android app expects
-// them. Config and command writes need a verified app (sl_proto.h).
+// a command channel and the legacy handshake, exactly as the Android app expects
+// them. Config and command writes are accepted from any connected client
+// (sl_proto.h).
 //
 // A second service on the same NimBLE server the VTP device already runs. The
 // VTP attribute table is not touched and does not know this exists; the two

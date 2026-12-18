@@ -8,9 +8,8 @@ Nothing here is a product. It is an M5Stack AtomS3R Ext, some jumper wire and
 two modules that are already on a buy list, wired so the *firmware* work
 transfers to the real board one-for-one and the *hardware* does not have to.
 
-> Split out of the **Socketed Autosports Carrier** project
-> (`../socketed-autosports`), which is the 100 × 100 mm carrier this is
-> de-risking. That repo holds the schematic, the board, the module choices and
+> Split out of a private carrier-board project, the 100 × 100 mm carrier
+> this is de-risking. That repo holds the schematic, the board, the module choices and
 > the reasoning behind every pin. Read
 > `docs/gps-and-imu.md` and `docs/enclosure-and-mounting.md` there before
 > arguing with anything below.

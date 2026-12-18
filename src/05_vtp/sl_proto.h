@@ -42,7 +42,7 @@
 #define SL_TELEMETRY_UUID "6d5f0003-9c2b-4a7e-b8d3-5a1f2c4e8b70"  // notify
 #define SL_CANFRAME_UUID  "6d5f0004-9c2b-4a7e-b8d3-5a1f2c4e8b70"  // notify
 #define SL_COMMAND_UUID   "6d5f0005-9c2b-4a7e-b8d3-5a1f2c4e8b70"  // write
-#define SL_AUTH_UUID      "6d5f0006-9c2b-4a7e-b8d3-5a1f2c4e8b70"  // read challenge, write response
+#define SL_AUTH_UUID      "6d5f0006-9c2b-4a7e-b8d3-5a1f2c4e8b70"  // legacy handshake, no key (below)
 
 // No device name here on purpose. This board advertises under VTP_DEVICE_NAME
 // ("VTP-Atom"), set in vtp_device.h, because the VTP harness and the lab app
@@ -155,28 +155,17 @@ static_assert(sizeof(CanFrameRec) == 17, "CanFrameRec must stay 17 bytes");
 #define SL_MAX_FILTER   16
 #define SL_TELEMETRY_HZ 10
 
-// --- App verification ---------------------------------------------------------
-// The R53 firmware's handshake, byte for byte, so the same apps verify here.
-// Config and command writes count only from a connection that has answered this
-// board's challenge; from any other they are ignored. Per connection:
+// --- Legacy handshake ---------------------------------------------------------
+// Kept only so the TrackEncoder app's existing handshake completes. There is no
+// shared key and no client is authenticated: config and command writes are
+// accepted from any connected client. Per connection:
 //   1. Read SL_AUTH_UUID: 16 random bytes, fresh for every connection.
-//   2. Write back the first 16 bytes of HMAC-SHA256(key = SHIFTLIGHT_APP_KEY
-//      in appkey.h, message = "SLv1" || challenge).
-//   3. Read SL_AUTH_UUID again: one byte, SL_AUTH_VERIFIED, once the answer was
-//      right; the challenge again if it was not.
-// A 16-byte write succeeds at the ATT level, right or wrong: NimBLE-Arduino
-// gives a write callback no way to return an error, so step 3 is how an app
-// learns the outcome. Nothing is stored; it all ends with the connection.
-// Reads, telemetry and the whole VTP service stay open.
+//   2. Write anything back. The contents are not checked.
+//   3. Read SL_AUTH_UUID again: one byte, SL_AUTH_VERIFIED.
+// Nothing is stored; it all ends with the connection.
 
-#define SL_AUTH_PREFIX        "SLv1"
-#define SL_AUTH_PREFIX_LEN    4
 #define SL_AUTH_CHALLENGE_LEN 16
-#define SL_AUTH_RESPONSE_LEN  16
 #define SL_AUTH_VERIFIED      0x01
-// Wrong answers a connection gets before the board stops checking them. A
-// guess is a 1 in 2^128 shot, so this only keeps a script from filling the log.
-#define SL_AUTH_MAX_ATTEMPTS  5
 
 // An RPM reading older than this is reported as no reading. The strip goes dark
 // when the bus goes quiet rather than freezing at whatever the engine happened
